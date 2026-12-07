@@ -83,6 +83,22 @@ test("unsupported type clears prior valid values", async () => {
   assert.ok(Object.values(adapter.snapshot().values).every((value) => value === null));
 });
 
+test("multiline JSON clears prior values without consuming the expected sequence", async () => {
+  const adapter = createHostAdapter();
+  await ingestFixture(adapter, "v1-device-nominal.jsonl");
+  const message = JSON.parse(lines(await fixture("v1-device-nominal.jsonl"))[1]);
+  message.sequence = 2;
+
+  const rejected = adapter.ingest(JSON.stringify(message, null, 2));
+  assert.equal(rejected.issue.code, "MALFORMED_JSON");
+  assert.equal(rejected.acceptedSequence, 1);
+  assert.ok(Object.values(rejected.values).every((value) => value === null));
+
+  const recovered = adapter.ingest(`${JSON.stringify(message)}\r\n`);
+  assert.equal(recovered.inputStatus, "valid");
+  assert.deepEqual(recovered.values, validValues);
+});
+
 for (const [name, sequence] of [["duplicate", 1], ["reordered", 0]]) {
   test(`${name} sequence clears prior valid values`, async () => {
     const adapter = createHostAdapter();

@@ -66,8 +66,10 @@ function validInputValue(field, value) {
 }
 
 export function parseLine(line) {
+  const payload = line.endsWith("\n") ? line.slice(0, line.endsWith("\r\n") ? -2 : -1) : line;
+  if (/[\r\n]/.test(payload)) return { ok: false, error: errorMessage("MALFORMED_JSON") };
   let message;
-  try { message = JSON.parse(line); } catch { return { ok: false, error: errorMessage("MALFORMED_JSON") }; }
+  try { message = JSON.parse(payload); } catch { return { ok: false, error: errorMessage("MALFORMED_JSON") }; }
   const code = schemaCode(message);
   const errorSequence = Number.isSafeInteger(message?.sequence) && message.sequence >= 0
     ? message.sequence
