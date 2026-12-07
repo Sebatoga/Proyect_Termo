@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoGrid: Ciudad al Límite | Póster técnico</title>
+<style>
+  :root { --ink:#ecfeff; --muted:#b8d5d8; --navy:#071c22; --panel:#0d2a31; --panel2:#123941; --cyan:#2dd4bf; --blue:#7dd3fc; --green:#bef264; --amber:#fde68a; --line:#41636a; --space:5mm; --radius:3mm; }
+  @page { size: A1 landscape; margin: 0; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--navy); color:var(--ink); font-family:"Noto Sans","DejaVu Sans",sans-serif; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  .poster { width:841mm; min-height:594mm; padding:15mm 17mm 12mm; background:linear-gradient(145deg,var(--navy),var(--panel)); display:flex; flex-direction:column; gap:var(--space); }
+  header { display:grid; grid-template-columns: 1fr 0.48fr; gap:10mm; align-items:end; border-bottom:1px solid var(--line); padding-bottom:5mm; }
+  h1,h2,h3,p { margin:0; } h1 { font-size:55pt; line-height:1; letter-spacing:-.025em; } h1 span { color:var(--cyan); }
+  .lead { font-size:21pt; line-height:1.3; margin-top:3mm; max-width:190mm; } .header-note { font-size:15pt; line-height:1.4; color:var(--muted); }
+  .status { color:var(--amber); font-weight:700; }
+  .flow { display:grid; grid-template-columns:repeat(6,1fr); gap:3mm; }
+  .step { background:var(--panel2); border-radius:var(--radius); padding:3mm; font-size:13pt; line-height:1.3; } .step b { display:block; color:var(--cyan); font-size:15pt; margin-bottom:1mm; }
+  .columns { display:grid; grid-template-columns:1fr 1fr 1fr; gap:var(--space); flex:1; align-items:stretch; }
+  .column { display:flex; flex-direction:column; justify-content:space-between; gap:var(--space); min-width:0; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:5mm 6mm; }
+  h2 { color:var(--cyan); font-size:25pt; line-height:1.15; margin-bottom:4mm; }
+  h3 { color:var(--blue); font-size:16pt; line-height:1.2; margin:3mm 0 1.5mm; }
+  p,li { font-size:15pt; line-height:1.38; } p + p { margin-top:3mm; } ul,ol { margin:3mm 0 0; padding-left:5mm; } li + li { margin-top:2mm; }
+  .eq { background:var(--navy); padding:2.5mm 3.5mm; margin:2.5mm 0; font-size:16pt; line-height:1.4; font-weight:700; overflow-wrap:anywhere; }
+  .small { color:var(--muted); font-size:13pt; line-height:1.35; } strong { color:var(--ink); } .highlight { color:var(--green); font-weight:700; }
+  .chain { color:var(--ink); font-size:14pt; line-height:1.5; font-weight:700; } .chain span { color:var(--cyan); }
+  footer { border-top:1px solid var(--line); padding-top:3mm; display:grid; grid-template-columns:1fr 1fr 1fr; gap:var(--space); }
+  footer p { font-size:10.5pt; line-height:1.3; color:var(--muted); overflow-wrap:anywhere; }
+  @media screen and (max-width:1000px) { .poster { width:100%; min-height:0; padding:20px; } header,.columns,footer { grid-template-columns:1fr; } .flow { grid-template-columns:repeat(2,1fr); } h1 { font-size:38pt; } }
+</style>
+</head>
+<body>
+<main class="poster">
+  <header>
+    <div><h1>EcoGrid: <span>Ciudad al Límite</span></h1><p class="lead">Juego cooperativo de mesa para explorar decisiones de energía renovable, almacenamiento y conservación del agua.</p></div>
+    <p class="header-note">UNAL Manizales · Liga 4 · Mundo Renovable<br><span class="status">MVP híbrido en desarrollo</span><br>Modelos candidatos; integración física y validación científica pendientes.</p>
+  </header>
+  <div class="flow" aria-label="Flujo propuesto de seis rondas">
+    <div class="step"><b>01 · Demanda base</b>Revelar el escenario y la demanda.</div>
+    <div class="step"><b>02 · Alta temperatura</b>Considerar la condición térmica.</div>
+    <div class="step"><b>03 · Río bajo</b>Respetar el caudal disponible.</div>
+    <div class="step"><b>04 · Pico de demanda</b>Elegir prioridades y batería.</div>
+    <div class="step"><b>05 · Luz reducida</b>Ajustar la consigna hidro.</div>
+    <div class="step"><b>06 · Combinación</b>Confirmar y revisar consecuencias.</div>
+  </div>
+  <div class="columns">
+    <div class="column">
+      <section><h2>Propósito y ciclo</h2><p>El equipo decide cómo abastecer cargas críticas y no críticas con generación solar e hidroeléctrica de pasada y una batería limitada. Se propone un ciclo de <strong>seis rondas</strong>, con objetivo de 8–12 minutos reales; el intervalo simulado es distinto y sigue pendiente de calibración. [1, 3]</p><p>En cada ronda: escenario → condiciones de entrada → decisión de hidro, batería y prioridad → confirmación → resolución → explicación. La consola actual usa un ejemplo ficticio; no demuestra una partida física.</p></section>
+      <section><h2>Termodinámica · solar PV</h2><p class="small">Ecuaciones candidatas en SI; no son una línea base científica aceptada. [1, 2]</p><div class="eq">C<sub>th</sub> dT<sub>cel</sub>/dt = αAG − hA(T<sub>cel</sub> − T<sub>aire</sub>) − P<sub>elec</sub></div><div class="eq">P<sub>PV</sub> = AGη<sub>ref</sub> max[0, 1 − β(T<sub>cel</sub> − 25 °C)]</div><p>A: área (m²); G: irradiancia (W/m²); C<sub>th</sub>: capacidad térmica (J/K); h: convección (W/m²K); β: coeficiente (1/K). Panel homogéneo; coeficientes constantes, sin sombreado fino ni MPPT detallado.</p><p>El proxy de luz es adimensional y <strong>no es irradiancia</strong>; solo una calibración trazable podría convertirlo a G. Paso temporal y estabilidad de Euler requieren revisión. PVWatts no valida este balance transitorio. [1, 2]</p></section>
+      <section><h2>Arquitectura prevista</h2><p class="chain">Sensores y controles <span>→</span> ESP32-C6 <span>→</span> JSON Lines / USB <span>→</span> adaptador y validación <span>→</span> modelos y rondas <span>→</span> tablero y consola</p><p>El protocolo transporta datos, no reglas físicas. Una entrada inválida o desconectada no debe sustituirse silenciosamente. La ruta Web Serial está implementada en software; el puerto físico y la cadena completa siguen pendientes. [1, 3]</p></section>
+    </div>
+    <div class="column">
+      <section><h2>Fluidos · hidro de pasada</h2><p class="small">Relaciones candidatas, no validación de una instalación. [1, 2]</p><div class="eq">Q<sub>turb</sub> = clamp(Q<sub>req</sub>, 0, min[Q<sub>max</sub>, max(0, Q<sub>río</sub> − Q<sub>eco</sub>)])</div><div class="eq">H<sub>net</sub> = max(0, H<sub>bruta</sub> − K<sub>loss</sub> Q<sub>turb</sub>²)</div><div class="eq">P<sub>hidro</sub> = ηρg Q<sub>turb</sub> H<sub>net</sub></div><p>Q en m³/s; H en m; K<sub>loss</sub> en s²/m⁵; ρ en kg/m³; g en m/s²; potencia en W. Modelo estacionario por tick: sin embalse, golpe de ariete ni curva detallada de turbina. La pérdida ∝ Q² depende de supuestos y geometría; K no es universal. [1, 2]</p></section>
+      <section><h2>Batería y balance del bus</h2><p>Con energía E en kWh y Δt<sub>h</sub> = Δt<sub>s</sub>/3600:</p><div class="eq">Carga: E′ = E + P<sub>ch</sub> η<sub>ch</sub> Δt<sub>h</sub><br>Descarga: E′ = E − (P<sub>dis</sub>/η<sub>dis</sub>) Δt<sub>h</sub></div><div class="eq">P<sub>ren</sub> + P<sub>dis</sub> = P<sub>servida</sub> + P<sub>ch</sub> + P<sub>vertida</sub> + P<sub>pérdidas</sub></div><p>Potencias en kW. Se exige 0 ≤ E ≤ E<sub>max</sub>, límites de potencia y no cargar y descargar a la vez. Eficiencias y capacidades son provisionales, no mediciones. [1, 3]</p></section>
+      <section><h2>Límite ambiental</h2><p>El bypass satisface Q<sub>bypass</sub> ≥ min(Q<sub>río</sub>, Q<sub>eco</sub>). Si el río aporta menos que el mínimo, no se deriva ni se penaliza al jugador por esa escasez. [1]</p><p>Es una restricción simplificada: no representa hábitat, química, temperatura del río ni estacionalidad. El ejemplo Q<sub>eco</sub> = 1 m³/s es ficticio, no una norma ni valor de cuenca; faltan selección y revisión ambiental. [1, 2]</p></section>
+    </div>
+    <div class="column">
+      <section><h2>Estado de firmware y sensores</h2><p>El usuario reportó conexiones físicas del sketch, sin inspección independiente. ESP32-C6 es el objetivo; la portadora <strong>V1711 no está autenticada</strong>. El firmware Arduino compiló para ESP32-C6 genérico, pero no se cargó ni ejecutó en placa. [3, 4]</p><p><strong>No hay LDR conectada.</strong> GPIO0/ADC1_CH0 es candidato; su correspondencia con J1 pin 8 solo aplica si la portadora coincide con MuseLab nanoESP32-C6 v1.0. Perfil de luz deshabilitado, extremos y calibración pendientes. No hay lecturas reales de LDR ni DS18B20. [4]</p><p class="small">El esquema candidato usa divisor 3V3–LDR–ADC–10 kΩ–GND; el filtro de 0,1 µF no está inventariado. No se ha probado el montaje ni los LED. [4]</p></section>
+      <section><h2>Verificación de software</h2><ul><li><span class="highlight">Consola simulada:</span> seis rondas observadas en navegador con escenario ficticio; rechazo de consigna inválida y reinicio observados. No usa sensores ni serial real. [3]</li><li><span class="highlight">Web Serial host:</span> 15 pruebas de transporte/flujo y seis confirmaciones por el adaptador y puente con puerto falso; no prueba USB real. [5]</li><li><span class="highlight">Firmware en host:</span> 11 checks C++, parser 38/38, barrido numérico de 16 y runner 4/4; perfiles normal, estricto y sanitizado. [4]</li><li><span class="highlight">Salida LED en host:</span> 17 escenarios con parser de producción y fake de Serial/GPIO; no prueba LED físicos. [4]</li><li><span class="highlight">Compilación:</span> sketch Arduino para objetivo genérico PASS; advertencias en headers ESP-IDF empaquetados. [4]</li></ul><p><strong>Estos resultados no son HIL</strong>, validación científica, calibración ni prueba eléctrica.</p></section>
+      <section><h2>Próximos gates de validación</h2><ol><li>Identificar portadora, conectores y documentación; revisar esquema desenergizado, pinout y seguridad antes del banco.</li><li>Conectar y caracterizar sensores; medir extremos de luz, versionar calibración y comprobar rangos, desconexión y LEDs.</li><li>Cargar firmware, verificar serial real e integrar tablero y consola; ejecutar HIL y ensayo físico cuando existan precondiciones.</li><li>Reproducir cálculos independientes, análisis dimensional y casos límite; revisión competente PV, hidro, batería y ambiente antes de aceptar la ciencia. [1, 3, 4]</li></ol></section>
+    </div>
+  </div>
+  <footer>
+    <p><strong>Fuentes del proyecto</strong><br>[1] docs/02_MODELOS_FISICOS.md · contrato candidato.<br>[2] docs/11_INVESTIGACION_Y_FUENTES.md · alcance de fuentes.</p>
+    <p>[3] docs/08_ESTADO_DEL_PROYECTO.md · estado y pruebas.<br>[4] evidencias/ECO-109/ECO109-23-arduino-light-output-build.md.<br>[5] evidencias/ECO-109/ECO109-24-web-serial.md.</p>
+    <p><strong>Referencias técnicas documentadas</strong><br>JICA: openjicareport.jica.go.jp/pdf/12024899.pdf<br>Leon y Zhu: doi.org/10.1016/j.renene.2014.06.024<br>PVWatts: sam.nlr.gov/images/web_page_files/sam-help-2025-4-16.pdf<br>MuseLab: github.com/wuxx/nanoESP32-C6</p>
+  </footer>
+</main>
+</body>
+</html>
