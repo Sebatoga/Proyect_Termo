@@ -12,7 +12,9 @@ evidence.
 - Do not infer GPIO, flash, integrated LED, or either USB port function.
 - `SW761` remains excluded until its identity and electrical behavior are known.
 - Keep all six values `disconnected` until their individual bench gates pass.
-- No physics, gameplay, score, calibration mapping, baud, or timeout semantics.
+- No physics, gameplay, score, or calibration mapping. The console may use the
+  current sketch's 115200 baud provisionally; physical baud and input-silence
+  timeout remain unverified pending the host/device bench gate.
 
 ## ECO109-1 — Host-testable safe protocol emission
 
@@ -256,3 +258,21 @@ evidence.
 
 Remove `firmware/esp32-c6/` and this task entry, then revert only the related
 status/documentation lines. Existing Node protocol fixtures remain unchanged.
+
+## ECO109-24 — local Web Serial connection
+
+- [x] Add a browser-gesture port picker and a bounded UTF-8 JSONL stream reader
+  that delivers complete lines to the same host adapter/bridge callback as manual
+  JSONL input.
+- [x] Add separate host `output` v1 sequence, immediate/1000 ms heartbeats,
+  permanently `supply=off`, and a best-effort safe output on orderly close.
+- [x] Clear accepted host values and require a session reset after stream error,
+  end, or device disconnect. Do not add an input-silence threshold before bench
+  evidence establishes one.
+- [x] Keep the separate six-round simulation path unchanged.
+- Result: focused transport/controller/entry tests 15/15; full Vitest 227/227;
+  host references 101/101; Arduino output parser 17 scenarios; typecheck and
+  production build PASS. Static audit and test-junk checks report no findings.
+- [ ] Real browser permission/port, physical USB stream, board baud, LED polarity,
+  lease timing, LDR/temperature, input-silence timeout, and HIL remain NOT_RUN.
+- [ ] ECO-109 remains in progress until the physical/bench and G1 gates are met.

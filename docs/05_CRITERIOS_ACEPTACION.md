@@ -6,7 +6,30 @@ pueden usarse antes para regresión; no se contabilizan como aceptación final s
 la evidencia esperada. Los gates de seguridad previos a energizar o probar con
 personas permanecen vigentes.
 
-## Producto
+## Gates del producto operativo software-only (pivote 2026-12-03)
+Estos criterios describen el flujo digital local pedido por el usuario. El estado
+de SW-01–SW-09 y su evidencia se registran en `docs/21_PLAN_SOFTWARE_ONLY_48_72H.md`
+y `docs/08_ESTADO_DEL_PROYECTO.md`. ECO-401–405 cierran la aceptación técnica de la
+rebanada software-only, que puede llamarse prototipo digital jugable; no son
+aceptación de jugadores ni de producto académico.
+
+- SW-01: una partida cooperativa se ejecuta en un dispositivo, sin backend ni red externa; el navegador se sirve desde HTTP loopback.
+- SW-02: el flujo contiene exactamente seis rondas y permite iniciar, avanzar y completar cada una por interacción digital DOM.
+- SW-03: cada ronda ofrece decisiones digitales de hidro y batería; entradas inválidas se explican y no avanzan silenciosamente.
+- SW-04: cada confirmación válida presenta consecuencias visibles y explicables, rotuladas como provisionales mientras no haya validación científica.
+- SW-05: el resultado muestra scorecard y estado final; un error recuperable conserva estado coherente y permite continuar o reiniciar.
+- SW-06: reiniciar devuelve ronda, decisiones, resultados y mensajes al estado inicial definido; una nueva partida puede recorrer las seis rondas.
+- SW-07: DOM es autoritativo para interacción y estado; la escena Phaser no contiene reglas ni puede avanzar la partida.
+- SW-08: la rebanada se considera jugable como software al completar ECO-401–ECO-405 con evidencia de flujo; esto no valida comprensión humana ni balance.
+- SW-09: ningún gate software se interpreta como cumplimiento de Liga 4, aprobación docente o validación científica.
+
+El criterio oficial CA-36 más abajo sigue **NO SATISFECHO** por el pivote
+software-only: Liga 4 requiere mesa + electrónica con variables reales que afecten
+el juego. G-ACA-01 está reabierto; no consta aprobación del profesor. ECO-109/Web
+Serial no es parte de aceptación del jugador y permanece solo como diagnóstico
+opcional de software hasta cerrar el código asociado.
+
+## Criterios originales del producto híbrido y requisitos académicos
 - CA-01: juego cooperativo de mesa finalizable por 2–4 personas en seis rondas y 8–12 minutos, desde preparación hasta resultado.
 - CA-02: un usuario sin formación en termodinámica comprende objetivo y primer control en <=90 s en ensayo registrado con al menos 3 participantes (objetivo preliminar).
 - CA-03: cada cambio confirmado en tablero o control físico modifica una consigna o consecuencia relevante dentro de la misma ronda.

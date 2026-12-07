@@ -1,6 +1,7 @@
 # Registro de decisiones (ADR) y riesgos
 
 ## Decisiones tomadas por el equipo (base de proyecto)
+> **Estado operativo actual, 2026-12-03:** la instrucción del usuario pivota el producto a un juego digital cooperativo local y offline de seis rondas en un dispositivo. Este registro no constituye decisión del equipo ni aprobación docente. El criterio oficial híbrido de Liga 4 permanece y el pivote no lo satisface; G-ACA-01 está reabierto.
 - **ADR-001**: Nombre y género: *EcoGrid: Ciudad al Límite*, estrategia de gestión de renovables con crisis y supervivencia energética.
 - **ADR-002**: Público abierto; dificultades que permiten jugar sin formación previa.
 - **ADR-003**: Ingeniería tercera: ambiental (junto a termodinámica, fluidos y electrónica).
@@ -26,6 +27,10 @@
   usuario y una publicación comercial inaccesible sin login; todavía no autentica
   fabricante, pinout, revisión eléctrica, memoria, LED integrado ni funciones de
   sus dos conectores USB. Autoriza código C++ neutral y roles sin pines, no banco.
+  **Aclaración 2026-11-24:** el usuario confirma ESP32-C6 como SoC objetivo del
+  proyecto. Se compiló un test genérico ESP-IDF v5.4.3 para `esp32c6`; esto no
+  identifica la placa portadora ni confirma USB, pinout, tolerancias o cableado.
+  G1 sigue bloqueando asignación de pines y energización.
 - **ADR-013 (adoptada por instrucción del usuario, 2026-11-22)**: La validación
   científica independiente, reproducción de cálculos y aceptación integrada se
   programan para cuando el MVP esté completo y antes de la entrega académica.
@@ -36,19 +41,35 @@
   Checks de software pueden ejecutarse durante desarrollo; seguridad eléctrica,
   límites de entrada y precondiciones para energizar/probar con personas siguen
   siendo gates previos a esas actividades.
+- **ADR-014 (pivote dirigido por el usuario, 2026-12-03)**: El producto operativo
+  pasa a ser un juego cooperativo digital, local y offline en un único dispositivo,
+  con seis rondas, decisiones digitales de hidro y batería, consecuencias visibles,
+  scorecard, recuperación de errores y reinicio. DOM es autoritativo; `src/main.ts`
+  importa Phaser para renderizar una vista complementaria que no posee el estado de
+  partida. ECO-401–405 cerraron los gates de software y el flujo se observó completo
+  en navegador como prototipo jugable; esto no acredita validación humana, científica
+  ni académica.
+  La estimación es 60 horas, dentro de la ventana solicitada de 48–72, según
+  `docs/21_PLAN_SOFTWARE_ONLY_48_72H.md`. No altera ADR-010 ni el PDF: Liga 4 exige
+  mesa + electrónica y variables reales; el pivote no cumple ese requisito. No hay
+  aprobación docente ni validación de modelos. ECO-109/Web Serial queda fuera del
+  flujo principal y solo como diagnóstico de software opcional hasta cerrar el código.
 
-## Gate académico G-ACA-01 — CERRADO por corrección de alcance
+## Gate académico G-ACA-01 — REABIERTO / DESAJUSTE NO RESUELTO
 **Problema:** página 4, numeral 5, Liga 4: *«Sistema híbrido (juego de mesa + electrónica) donde variables reales (luz, calor ambiental, etc.) afecten el juego»*. El documento en página 1 admite juego físico, digital o híbrido en términos generales. NO presuponer que ese enunciado general deroga la exigencia específica.
 
-**Resolución (2026-10-23):** el equipo adoptó el formato híbrido específico de Liga 4. El gate se cierra porque ya no existe la desviación digital que requería consulta, **no** porque se haya obtenido permiso docente.
+**Resolución histórica (2026-10-23):** el equipo adoptó el formato híbrido específico de Liga 4. El gate se cerró entonces por corrección de alcance, no por permiso docente. Esa decisión histórica se conserva.
 
-- Autorización para producto 100 % digital: **NO OBTENIDA; ya no se solicita para el alcance vigente**.
-- Evidencia de cierre: ADR-010 y `docs/16_PLANTEAMIENTO_HIBRIDO_4_SEMANAS.md`.
+**Estado vigente (2026-12-03):** el usuario dirige un pivote software-only. El juego digital no satisface el requisito híbrido específico. El gate queda reabierto; no consta consulta ni aprobación del profesor y no se presume que el curso acepte el pivote.
+
+- Autorización para producto 100 % digital: **NO OBTENIDA; el pivote actual no tiene aprobación docente registrada**.
+- Evidencia del cierre histórico de 2026-10-23: ADR-010 y `docs/16_PLANTEAMIENTO_HIBRIDO_4_SEMANAS.md`. El gate está reabierto desde 2026-12-03 por el pivote software-only.
 
 ## Riesgos y mitigaciones
 | ID | Riesgo | Impacto | Tratamiento |
 |---|---|---|---|
-| R01 | Volver a tratar la consola digital como producto principal | crítico | Aplicar ADR-010 y verificar tablero, electrónica y variables reales |
+| R01 | Confundir producto operativo software-only con cumplimiento de Liga 4 | crítico | Mantener G-ACA-01 reabierto y registrar explícitamente el requisito híbrido incumplido |
+| R20 | Presentar modelos provisionales como validados o atribuir aceptación más allá del prototipo software | crítico | Rotular valores/modelos/umbrales provisionales; conservar evidencia ECO-401–405 del flujo jugable y no inferir aceptación humana, científica o académica |
 | R02 | Simulación científicamente incorrecta | crítico | modelos SI, casos independientes, revisión experta, balances |
 | R03 | Demasiado alcance | alto | MVP estrictamente priorizado; limitar escenas y eventos |
 | R04 | Juego aburrido o poco entendible | alto | pruebas con jugadores ajenos al equipo; tutorial corto |

@@ -1,6 +1,29 @@
-# Arquitectura híbrida y contratos v0.2
+# Arquitectura y contratos v0.2
 
-## Objetivo
+## Producto operativo software-only — pivote 2026-12-03
+El flujo operativo es una partida local offline de seis rondas en un dispositivo.
+DOM conserva autoridad sobre interacción y estado presentado; `src/main.ts` importa
+Phaser para renderizar una vista complementaria que no posee estado ni reglas de
+partida. Phaser forma parte del bootstrap actual, por lo que no se afirma que la app
+funcione si falta esa dependencia. Las decisiones digitales de hidro y batería
+entran en la sesión existente; se observaron consecuencias, scorecard, rechazo recuperable, reset y
+replay determinista sin requerir hardware, Web Serial, servidor remoto o red. El
+informe manual y los checks de esa rebanada están en
+`evidencias/ECO-401/software-game-2026-12-03.md`. Esto cierra los gates de software
+ECO-401–405 dentro del alcance verificado, no la aceptación humana/teclado ni los
+gates científicos o académicos. Los módulos de
+`src/application/round-session/createPhysicalRoundSession.ts`,
+`src/console/physicalSimulation.ts`, `src/console/physicalScenario.ts`,
+`src/simulation/` y la scorecard se reutilizan en ese flujo; los valores, modelos,
+umbrales y resultados continúan provisionales.
+
+ECO-109/Web Serial queda fuera del flujo principal. Hasta cerrar el código asociado,
+puede conservarse solo como diagnóstico de software opcional, sin incidencia en la
+sesión digital principal. Este pivote no satisface ni reemplaza la exigencia de
+Liga 4 (mesa + electrónica + variables reales); no hay aprobación docente y los
+modelos/valores/umbrales siguen provisionales.
+
+## Contrato híbrido histórico (no es el flujo operativo actual)
 Separar adquisición física, transporte, adaptación, dominio científico, reglas por rondas y presentación. El flujo obligatorio es: sensores/controles → firmware → protocolo USB serial → adaptador host → dominio TypeScript puro → reglas por rondas → consola/feedback.
 
 ## Propuesta de árbol futuro (no implementada por HYBRID-001)
@@ -74,6 +97,27 @@ sin wiring y no existe aún un manifiesto productivo.
 ECO104-11 centraliza el orden de seis rondas y sus claves semánticas en un
 manifiesto de aplicación profundamente inmutable. Continúa marcado como
 provisional: no define efectos, magnitudes, balance, ciencia ni solvencia.
+
+## Puente provisional de entradas físicas normalizadas
+
+`createPhysicalHostBridge.ts` consume snapshots ya normalizados por
+`src/infrastructure/host-adapter/`, sin abrir serial. Requiere una política
+inyectada: rango de temperatura interpretado en °C, rango de hydroSetpoint como
+fracción, bandas de lightProxy que seleccionan irradiancias ficticias y fracciones
+por `loadPriority`. Las bandas no calibran la luz. `maximumReceiptAgeMs` mide el
+tiempo entre la recepción por la aplicación y la confirmación; el protocolo no
+trae hora de adquisición, por lo que esto no acredita frescura del sensor.
+
+El puente valida replay, rango y control `confirm`; los datos de una ronda se
+preparan en una sesión candidata reconstruida con el historial ya comprometido.
+Solo sustituye el estado físico cuando la nueva resolución y su scorecard
+terminan con éxito. El contador de protocolo registra la secuencia host aceptada
+al recibirla, mientras que una resolución rechazada no avanza la ronda. Una
+desconexión bloquea el puente hasta `reset()`, que reinicia conjuntamente estado
+físico e identidad de secuencia. La política y todas las salidas siguen siendo
+provisionales. La consola alimenta el puente desde líneas JSON pegadas manualmente
+o desde Web Serial; ambas rutas llaman el mismo handler de ingreso del adaptador.
+El transporte navegador y su puerto falso no prueban conexión a hardware.
 
 BOOTSTRAP-009 conecta `main.ts` exclusivamente a una fuente local simulada,
 autorizada y etiquetada. Los botones cargan una entrada fija no calibrada y la
@@ -150,6 +194,58 @@ señales y ADC se diseñan dentro del rango declarado de 3,3 V; la alimentación
 entrada USB se trata por separado.
 El pinout versionado nace después de identidad, matriz de compatibilidad, revisión
 del esquema desenergizado y banco incremental.
+
+ECO109-22 añade un sketch Arduino de código en
+`firmware/esp32-c6/arduino/ecogrid_c6/` basado en los GPIO del ejemplo aportado por
+el usuario. Esos números no se promueven a pinout adoptado: la compatibilidad de la
+portadora sigue pendiente y no existe sensor de luz conectado. El sketch compiló
+con Arduino CLI 1.6.0/core 3.3.4 para el objetivo genérico, pero no se cargó ni
+ejecutó en una placa. El perfil de luz permanece deshabilitado y el host bloquea
+el puente de rondas hasta recibir entradas calibradas.
+
+ECO109-23 añade recepción de comandos LED `output` v1 con ArduinoJson, secuencia
+host independiente y lease de 3000 ms. La conexión serial real entre consola y
+firmware todavía no está implementada; el modo físico sigue sin inputs aceptables.
+
+## ECO109-24 — transporte Web Serial provisional
+
+**Lectura de diseño:** flujo operativo de conexión dentro del panel de dispositivo
+existente; conservar sus controles nativos, colores, espaciado y estados. La acción
+principal es conectar el ESP32-C6 desde un navegador compatible. La página conserva
+el scroll del documento; el panel USB permanece en el flujo existente, antes de la
+entrada manual JSONL y la observación host.
+
+El botón de conexión llama `navigator.serial.requestPort()` durante el gesto del
+usuario y abre a 115200 baud, según el sketch provisional actual. Cada línea
+completa del stream pasa por el mismo handler que las líneas pegadas: adaptador
+canónico, observación de dispositivo y puente de ronda separado. Las lecturas
+manuales quedan deshabilitadas mientras el puerto está abierto; el modo de seis
+rondas por controles directos no cambia.
+
+La consola transmite `output` v1 al abrir el puerto y luego cada 1000 ms. La
+secuencia host es independiente de la secuencia del dispositivo. El suministro se
+mantiene apagado en todos los comandos. Con entradas válidas, conexión e indicador
+de entradas reflejan el snapshot aceptado; con entradas inválidas, desconectadas o
+sin validar, se envía el estado de alerta. El comando final al cerrar normalmente
+apaga conexión y suministro; una pérdida abrupta queda protegida por el lease de
+firmware de 3000 ms. Ninguna de estas órdenes prueba la polaridad o el LED físico.
+
+| Estado y condición | Presentación y acción | Entrada/salida | Salida prohibida | Transición |
+|---|---|---|---|---|
+| No disponible: navegador sin `navigator.serial` o sin contexto seguro | Mensaje de incompatibilidad; se conserva la entrada manual | Ninguna | No fingir puerto abierto | Usar navegador compatible/local o entrada manual |
+| Desconectado | Botón USB disponible; valores del adaptador vacíos | Solicitud de puerto solo tras pulsar el botón | No resolver rondas | Solicitud del usuario |
+| Selección/ apertura | Botón USB bloqueado y estado de conexión en curso | Prompt del navegador y `open({ baudRate: 115200 })` | No aceptar líneas manuales en paralelo | Abre, cancela o falla |
+| Abierto, sin snapshot válido | Espera de primera trama; valores vacíos o hello pendiente | Lectura por chunks; heartbeat LED con alerta y suministro off | No afirmar datos válidos ni resolución | Línea completa válida, inválida o cierre |
+| Abierto, snapshot válido | Campos de transporte visibles; el puente conserva su confirmación explícita | `inputs` por el adaptador; heartbeat LED con entrada OK y suministro off | No interpretar `lightProxy` como irradiancia ni encender suministro | Nueva línea, reset o cierre |
+| Abierto, línea inválida/desconectada | Valores borrados y motivo junto al panel | La línea completa se entrega al parser canónico; heartbeat LED de alerta | No reutilizar el último snapshot | Línea válida, reset o cierre |
+| Reader termina, error fatal o evento `disconnect` | Valores borrados; cierre explícito y reconexión disponible | Se detienen heartbeats y se liberan reader/writer antes de cerrar | No reportar conexión activa ni resolver con el snapshot anterior | Nueva solicitud de puerto; el puente requiere reset tras desconexión |
+| Cierre solicitado | Se intenta escribir el comando seguro y luego cerrar el stream | `connection=off`, `inputStatus=alert`, `supply=off`, `reserveAlert=on` | No cerrar con locks activos ni afirmar aceptación física del comando | Desconectado |
+
+No se fija un watchdog de silencio host→firmware en este corte: el manual
+`docs/18_MANUAL_HARDWARE.md` reserva baud/timeout de adquisición para evidencia de
+banco. El evento real de desconexión y los errores/fin del stream sí invalidan y
+limpian los valores. El silencio con puerto aún abierto permanece pendiente de
+medición y no se presentará como verificado.
 
 ## Dependencias y principios
 - TypeScript strict, módulos pequeños y funciones puras para fórmulas.

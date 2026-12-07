@@ -29,6 +29,15 @@
   marcada `V1711`, una sonda DS18B20 de 2 m y el inventario detallado abajo. La
   variante disponible de 2 m sustituye el candidato documental previo de 1 m.
   La fuente comercial de la placa no expuso especificaciones sin iniciar sesión.
+- Investigación pública del 2026-11-24 encontró `wuxx/nanoESP32-C6` de MuseLab,
+  cuyo README describe USB-UART CH343 y un USB nativo en dos conectores. El esquema
+  solo aplica si el ejemplar físico coincide con la revisión/documentación.
+- También se encontró UNIT Electronics PULSAR Nano ESP32-C6, una variante distinta
+  con USB-C único y gestión de batería/SD/Qwiic. No usar datos de esa placa para la
+  unidad reportada `V1711` sin identificación visual coincidente.
+- La aparición de `V1.0 V1711` en un issue de terceros es una mención de usuario,
+  no una identificación del fabricante. G1 sigue exigiendo fotografías del
+  ejemplar, marcajes de chip y conectores, y cotejo antes de seleccionar pinout.
 
 ## Cómo interpretar la evidencia
 
@@ -78,7 +87,7 @@ variante; por eso el costo y la disponibilidad comprables quedan pendientes.
 | 2 | 1 | Protoboard MB102, 830 puntos | 13.900 | 13.900 | 28 | [Electronilab, 2026-10-27](https://electronilab.co/tienda/protoboard-adhesiva-mb102-830-puntos-16-5cm-x-5-5cm/) |
 | 3 | 1 | Juego de 60 jumpers macho-macho | 7.500 | 7.500 | 8 | [Electronilab, 2026-10-27](https://electronilab.co/tienda/65-cables-conectores-para-protoboard-macho-macho/) |
 | 4 | 1 | Sonda DS18B20 de tres cables y 2 m reportada como disponible; sustituye la opción documental previa de 1 m | ya disponible según usuario | N/A | reportada | inventario humano 2026-11-15; referencia/pinout por inspeccionar |
-| 5 | 1 | LDR desnuda de 5 mm; variante seleccionada 10–20 kΩ a 10 lux; sin AO/DO ni LM393. La página mostró COP 605 y 422 artículos en stock, sin atribución verificable a la variante | PENDIENTE | PENDIENTE | PENDIENTE para la variante | [Electrónicos Caldas, consulta 2026-11-03](https://www.electronicoscaldas.com/es/sensores-de-luz-visible/177-serie-de-fotoresistencias-o-ldr-de-nte-con-diametros-5mm-12mm-y-20-mm.html#/993-diametro-5_mm/1294-resistencia_ldr-10000_a_20000_10_k_a_20_k) |
+| 5 | 1 | LDR desnuda de 5 mm; variante candidata 10–20 kΩ a 10 lux, sin AO/DO ni LM393. GPIO0/ADC1_CH0 candidato, J1 pin 8 solo si coincide con MuseLab v1.0. Añadir 0.1 µF ADC→GND (no inventariado) | PENDIENTE | PENDIENTE | PENDIENTE para la variante | [Electrónicos Caldas, consulta 2026-11-03](https://www.electronicoscaldas.com/es/sensores-de-luz-visible/177-serie-de-fotoresistencias-o-ldr-de-nte-con-diametros-5mm-12mm-y-20-mm.html#/993-diametro-5_mm/1294-resistencia_ldr-10000_a_20000_10_k_a_20_k) |
 | 6 | 1 | Potenciómetro lineal B10K, 15 mm | 1.500 | 1.500 | 135 | [Electronilab, 2026-10-27](https://electronilab.co/tienda/potenciometro-lineal-b-10k-ohm-15mm/) |
 | 7 | 1 | Perilla de 15 × 17 mm | 2.800 | 2.800 | 43 | [Electronilab, 2026-10-27](https://electronilab.co/tienda/perilla-metalica-aluminio-para-potenciometro-knob-15x17mm/) |
 | 8 | 6 | Pulsador 12 × 12 amarillo, a 440 cada uno | 440 | 2.640 | 195 | [Electronilab, 2026-10-27](https://electronilab.co/tienda/micro-boton-pulsador-switch-de-4-pines-12x12x7-3mm-b3f-4055-amarillo/) |
@@ -87,6 +96,8 @@ variante; por eso el costo y la disponibilidad comprables quedan pendientes.
 | 11 | 1 | Placa universal FR-4 de 7 × 9 cm | 4.500 | 4.500 | 51 | [Electronilab, 2026-10-27](https://electronilab.co/tienda/placa-universal-doble-fibra-de-vidrio-fr-4-7cm-x-9cm/) |
 |  |  | **Subtotal de las ocho partidas convencionales sin controlador** |  | **COP 34.880** | no revalidada | snapshot 2026-10-27 |
 |  |  | Dos resistencias de 4,7 kΩ y dos de 10 kΩ, 1/4 W y 5 %, como candidatos de banco (una de uso y una de repuesto por valor) | PENDIENTE | PENDIENTE | PENDIENTE | especificación candidata, no cotización |
+|  |  | 4 resistencias serie LED, candidato 1 kΩ 1/4 W cada una; valor final sujeto a Vf/brillo | PENDIENTE | PENDIENTE | PENDIENTE | no están en el inventario reportado |
+|  |  | 1 capacitor cerámico 0.1 µF para nodo ADC LDR→GND | PENDIENTE | PENDIENTE | PENDIENTE | recomendado para filtrado; no está inventariado |
 |  |  | Cableado, fijaciones y etiquetas según esquema final | PENDIENTE | PENDIENTE | PENDIENTE | cantidad y cotización pendientes |
 |  |  | **Total vigente** |  | **PENDIENTE** |  | **sensores, pasivos y envío sin cotización confirmada** |
 

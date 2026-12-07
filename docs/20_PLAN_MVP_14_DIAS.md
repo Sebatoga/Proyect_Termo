@@ -1,4 +1,10 @@
-# Plan de choque del MVP híbrido — 14 días
+# Plan histórico del MVP híbrido — 14 días
+
+> **Sustituido operativamente el 2026-12-03** por instrucción del usuario. El plan
+> vigente es [`docs/21_PLAN_SOFTWARE_ONLY_48_72H.md`](21_PLAN_SOFTWARE_ONLY_48_72H.md),
+> con estimación de 60 horas. Este documento se conserva como historia del alcance
+> híbrido previo. La sustitución no implica aprobación docente: el requisito de
+> Liga 4 sigue explícito y no satisfecho por el pivote digital.
 
 **Ventana:** 2026-11-18 a 2026-12-02  
 **Objetivo:** completar una rebanada híbrida demostrable en la que una entrada

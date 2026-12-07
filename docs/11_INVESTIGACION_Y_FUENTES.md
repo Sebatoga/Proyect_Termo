@@ -19,10 +19,23 @@ No declarar que estos libros/páginas fueron consultados por el equipo hasta rev
 | K_loss hidráulico | SRC-022/024; expediente ECO-002 | 0.1 s²/m⁵ de ejemplo | `Q²` está acotado a hipótesis y geometría de la fuente; no justifica un `K_loss` universal ni el modelo EcoGrid | Física/calibración pendientes |
 | Qeco | SRC-009–012; expediente ECO-002 | 1 m³/s de ejemplo | No es norma ni valor para una cuenca elegida; SRC-012 se limita al río Bogotá | Escenario/revisión ambiental pendientes |
 | Sensor de luz/temperatura | Sin datasheet de componente seleccionado | No adoptar aún | Requiere inventario, ficha aplicable y calibración; el proxy de luz no equivale a irradiancia | ECO-108/G1 pendiente |
-| Microcontrolador/USB | Sin documentación autenticada para la unidad reportada | No adoptar aún | Requiere identificación, ficha, pinout y pruebas de banco | ECO-108/G1 pendiente |
+| Microcontrolador/USB | SoC ESP32-C6 confirmado como objetivo; portadora reportada `Nano ESP32-C6 V1.0`/`V1711`, sin fuente cotejada | Target genérico `esp32c6`; no adoptar USB/pines aún | Las fuentes candidatas de MuseLab y UNIT Electronics describen variantes distintas. Requiere cotejo físico antes de pinout o banco | ECO-108/G1 pendiente |
 
 ## Criterios
 Usar bibliografía de ingeniería de calidad; no usar materiales sin atribución. Si la física simplificada no corresponde al texto exacto, citar qué es derivación y qué es supuesto. La reproducción y revisión independiente se harán en el gate final del MVP (ADR-013); no confundir checks de desarrollo ni comparación contra código idéntico con validación independiente. La BOM enlaza cada modelo exacto con datasheet archivado, proveedor, costo observado y fecha; una fuente candidata no prueba disponibilidad.
+
+## Fuentes candidatas de hardware — identificación pendiente
+
+| Fuente | Qué declara | Límite para EcoGrid |
+|---|---|---|
+| MuseLab, `nanoESP32-C6`, README y esquema, `https://github.com/wuxx/nanoESP32-C6/blob/master/README_en.md`, `https://github.com/wuxx/nanoESP32-C6/blob/master/hardware/nanoESP32C6.pdf` | Describe un módulo ESP32-C6-WROOM-1, un USB-UART CH343 y un segundo USB nativo; el esquema del repositorio permite preparar una comparación de referencias y conexiones | El repositorio no autentica por sí solo que la unidad reportada `V1711` sea esta revisión. No se asignan GPIO ni se conecta hardware hasta comparar ambas caras, componentes, conectores y marcajes de la unidad real |
+| UNIT Electronics, repositorio PULSAR C6, `https://github.com/UNIT-Electronics-MX/UNIT_NANO_ESP32_C6` | Describe otro producto llamado PULSAR Nano ESP32-C6, con una sola interfaz USB-C y circuito de batería/SD/Qwiic | No se presume que corresponda a la unidad `V1711`; sus características difieren del esquema MuseLab y no deben mezclarse en el BOM o pinout |
+
+La mención textual de `V1.0 V1711` en
+`https://github.com/wuxx/nanoESP32-C6/issues/7` no es una identificación del
+fabricante ni prueba de que la placa disponible sea MuseLab.
+G1 requiere evidencia visual del ejemplar y una comparación con una fuente que
+coincida en componentes y conectores; todavía no se energizó ni se probó el banco.
 
 ## Fuentes públicas consultadas — ECO-002
 

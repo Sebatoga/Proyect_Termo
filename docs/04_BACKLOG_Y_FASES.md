@@ -2,28 +2,48 @@
 
 **Estados permitidos:** PENDIENTE · EN CURSO · BLOQUEADA · EN REVISIÓN · HECHA (con evidencia). No marcar HECHA sin prueba y verificación de aceptación.
 
+## Epic activa ECO-401–ECO-406 — software-only, 2026-12-03
+La instrucción del usuario establece el objetivo operativo digital y local descrito
+en `docs/21_PLAN_SOFTWARE_ONLY_48_72H.md` (60 h estimadas dentro de 48–72 h, no
+horas efectivamente trabajadas). La ejecución manual en navegador y los checks
+registrados en `evidencias/ECO-401/software-game-2026-12-03.md` sustentan el cierre
+de ECO-401–405 como gates de software. Esto no satisface Liga 4, no tiene aprobación
+docente, no valida ciencia ni reemplaza juego humano, QA de teclado o hardware.
+
+| ID | Tarea | Criterio de salida | Estado |
+|---|---|---|---|
+| ECO-401 | Consolidar flujo DOM de partida digital local | Inicio y seis rondas coherentes en navegador local, sin servidor remoto/red | HECHA — partida digital de seis rondas observada; evidencia ECO-401 del 2026-12-03 |
+| ECO-402 | Completar decisiones digitales por ronda | Hidro y batería decidibles y confirmables; entrada inválida visible sin avance | HECHA — seis rondas con decisiones digitales; hydro=4 dejó ronda/historial en 1/0 |
+| ECO-403 | Conectar consecuencias provisionales | Cada resolución muestra cambios y explicación sin etiquetar modelos como validados | HECHA — consecuencias y scorecard observadas; valores/modelos/outcomes provisionales |
+| ECO-404 | Cerrar resultados y recuperación | Scorecard, error recuperable y reinicio limpio observables | HECHA — resultado, reset a ronda 1/historia vacía y replay idéntico de seis registros |
+| ECO-405 | Verificar aceptación y primera partida | Flujo completo y checks de software documentados, con límites restantes visibles | HECHA — checks y recorrido software registrados; teclado manual NOT_RUN, ciencia/humano/academia/hardware fuera de este cierre |
+| ECO-406 | Reconciliar documentación y cierre | Estado, trazabilidad y registro IA actualizados; desajuste académico y pendientes explícitos | HECHA — documentación y evidencia actualizadas en este corte |
+
+ECO-109/Web Serial queda fuera de estas tareas del flujo principal y solo puede
+mantenerse como diagnóstico opcional de software hasta cerrar el código asociado.
+
 ## F0 — Definición, acuerdo y contrato científico
 | ID | Tarea | Criterio de salida | Estado |
 |---|---|---|---|
 | ECO-001 | Auditar entorno/repo/OpenCode, fuente académica | informe entorno, versiones y pendientes | HECHA — rama `blocked`, evidencia `20261021T031528Z` |
 | ECO-002 | Revisar hipótesis, unidades y bibliografía de modelos | fórmulas con referencia, ejemplos y límites aprobables | BLOQUEADA para aceptación científica — la validación/revisión independiente se programa al cierre del MVP (ADR-013); entretanto el gate 03 sigue bloqueado y el expediente no es baseline |
-| ECO-003 | Prototipo en TS puro de tick y pruebas de conservación | harness mínimo TS+Vitest y vectores independientes (si precisa, iniciar ECO-101 antes) | PENDIENTE — puede avanzar como prototipo con modelos/datos provisionales; pruebas de regresión no equivalen a validación científica final |
+| ECO-003 | Prototipo en TS puro de tick y pruebas de conservación | harness mínimo TS+Vitest y vectores independientes (si precisa, iniciar ECO-101 antes) | EN CURSO — reloj y tick de generación puros separados; comprobados flujo y balance térmico, falta integración con reloj, bus/batería y conservación completa; revisión final pendiente |
 | ECO-004 | Definir medidas ambientales y score anti-trampa | métrica no trivial, balanceada, testeable | EN REVISIÓN — ECO004-11 impide victoria con demanda positiva/servicio cero (`NO_SERVICE`) y ECO004-12 confirma que igualdad exacta con ambos umbrales provisionales cuenta como cumplimiento; balance y aceptación ambiental se evalúan al cierre del MVP (ADR-013) |
-| ECO-005 | Corregir el alcance a sistema híbrido Liga 4 | ADR-010 y contrato trazables, sin atribuir permiso docente | HECHA — corrección documental 2026-10-23 |
+| ECO-005 | Corregir el alcance a sistema híbrido Liga 4 | ADR-010 y contrato trazables, sin atribuir permiso docente | HECHA históricamente — corrección documental 2026-10-23; requisito reabierto como desajuste por pivote de usuario 2026-12-03 |
 | ECO-006 | Cerrar requisitos para pitch de hasta 7 min | storyboard, principios, diagrama y reporte IA | EN REVISIÓN — PDF y guion generados; falta ensayo y revisión humana |
 
 ## F1 — Rebanada vertical jugable
 | ID | Tarea | Criterio de salida | Estado |
 |---|---|---|---|
 | ECO-101 | Evaluar consola local web y establecer bootstrap productivo | stack ratificado, app raíz tipada y checks reproducibles; operación offline local verificada | HECHA — stack adoptado, aplicación tipada, checks y operación local/offline verificados; gameplay, ciencia y hardware permanecen en sus tareas/gates |
-| ECO-102 | Modelos mínimos PV térmico + hidro de pasada en SI | tests de fórmulas, calor, caudal ecológico y límites | PENDIENTE |
-| ECO-103 | Bus eléctrico, batería y control prioridades | balance por tick y SOC límites, pruebas | PENDIENTE |
-| ECO-104 | Secuencia sembrada de seis rondas con eventos mínimos | reproducible y sin eventos imposibles de superar | PENDIENTE — lifecycle, composición y manifiesto provisional canónicos; ECO104-12 handoff inmutable/replay, ECO104-13 exposición cerrada, ECO104-14 snapshots inmutables por estado y ECO104-15 rechazo fail-closed del wrap uint32; sin efectos, solvencia, balance o aceptación |
-| ECO-105 | Consola local secundaria: variables, alertas y causalidad | loop legible sin mapa ni arte final | PENDIENTE — ECO105-12/13/14 verifican en Chrome render literal de `calibrationVersion`, `error.detail` visible y su anuncio aria-live; siguen pendientes revisión humana UX, alertas causales e integración de producto |
-| ECO-106 | Puntuación, derrota, victoria y resultados explicables | 5 escenarios prueba con resultados comprensibles | PENDIENTE |
+| ECO-102 | Modelos mínimos PV térmico + hidro de pasada en SI | tests de fórmulas, calor, caudal ecológico y límites | EN CURSO — candidatos provisionales y pruebas de vectores/límites; sin calibración ni validación científica independiente |
+| ECO-103 | Bus eléctrico, batería y control prioridades | balance por tick y SOC límites, pruebas | EN CURSO — despacho provisional integrado con rondas; modos auto, reserva, descarga e inactiva probados; revisar balance físico al cierre |
+| ECO-104 | Secuencia sembrada de seis rondas con eventos mínimos | reproducible y sin eventos imposibles de superar | EN CURSO — manifiesto canónico aplicado a seis condiciones ficticias con efectos provisionales en demanda, PV e hidro; solvencia y balance de gameplay pendientes |
+| ECO-105 | Consola local secundaria: variables, alertas y causalidad | loop legible sin mapa ni arte final | EN CURSO — copy causal integrado; en `nmvj`, seis clics reales mostraron explicaciones distintas y el error de consigna no avanzó ronda/historial. Capturas full-page a 390px, 1440px y 1920px revisadas sin clipping u overflow visible; 1920px se completó en el reintento autorizado. Revisión manual de teclado y revisión humana UX pendientes |
+| ECO-106 | Puntuación, derrota, victoria y resultados explicables | 5 escenarios prueba con resultados comprensibles | EN CURSO — scorecard canónica integrada en la sesión física provisional y se muestra en consola; revisar umbrales y balance al cierre |
 | ECO-107 | Prueba E2E/HIL y jugabilidad híbrida | seis rondas sin pérdida silenciosa de entradas | PENDIENTE |
 | ECO-108 | Inventario/BOM y spike de banco | componentes, costos, datasheets y sensor/control→USB registrados | EN CURSO — inventario físico reportado, incluida `Nano ESP32-C6 V1.0`/`V1711` y sonda DS18B20 de 2 m; inspección, documentación aplicable, pinout, USB y banco pendientes |
-| ECO-109 | Firmware, calibración y protocolo USB serial | mensajes versionados; rangos, error y timeout reproducibles | EN CURSO — ECO109-1/2 núcleo y runner host PASS; ECO109-3/4 límites del serializador, ECO109-5/18 identificador, ECO109-6 interoperabilidad, ECO109-7/19 runner y perfil estricto, ECO109-8 argumentos inválidos, ECO109-9 sanitizers opcionales, ECO109-10 argumentos CLI, ECO109-11 barrida numérica, ECO109-12 enteros JSON seguros, ECO109-13 separación transporte/rangos físicos, ECO109-14 errores/dirección/recovery, ECO109-15 desconexión parcial, ECO109-16 rechazo de snapshot parcial y ECO109-17 alias seguro cubiertos en host; sin Arduino, GPIO, USB, sensores ni calibración |
+| ECO-109 | Firmware, calibración y protocolo USB serial | mensajes versionados; rangos, error y timeout reproducibles | EN CURSO — encoder v1, sketch Arduino y parser LED con lease 3 s compilan para FQBN genérico. La consola integra Web Serial provisional a 115200 del sketch, entrada por adaptador/puente canónicos y salida LED cada 1 s con suministro siempre apagado. `npm test` 227/227, `test:host-references` 101/101, parser LED 17, typecheck/build PASS. Sin placa/puerto real, LDR instalado/calibrado, prueba de LEDs, timeout de silencio medido, ni cierre G1 |
 | ECO-110 | Tablero, controles, LEDs y carcasa | montaje protegido y causal, con cableado fijo y seguridad | PENDIENTE — prototipo A4 y hoja reproducible de observación de flujo preparados; reporte previo de 2 participantes sigue parcial; faltan repetición real, montaje, dimensiones y seguridad física |
 
 ECO105-1 añade observabilidad técnica del input simulado aceptado y seis trazas
@@ -43,7 +63,14 @@ adaptador canónico: presenta seis valores y estado válido/inválido/desconecta
 limpia valores al fallar y no modifica la partida. Focalizadas 6/6, Vitest
 102/102, contraste 10/10, typecheck, build, browser 390/320, offline y puerto
 1/1 pasaron. No abre puerto serial ni representa hardware conectado. ECO-105
-continúa **PENDIENTE**: faltan alertas causales de gameplay e integración física.
+permanece **EN CURSO**. El copy causal se verificó mediante seis clics reales y
+un replay con batería `auto`; esto no acredita integración física. En el replay
+`idle`, la última ronda mostró un caudal limitado por el río a 0.5 m3/s y 16.02
+kW no atendidos como carga no crítica. Capturas full-page posteriores a 390px,
+1440px y 1920px se inspeccionaron sin clipping u overflow visible, además del
+error hidro inválido sin avance. La captura final a 1920px se completó en el
+reintento autorizado y consta en `evidencias/ECO-105/browser-qa/connection-check.md`.
+La revisión humana UX sigue pendiente, sin declaración de compliance.
 ECO105-8 corrige el reinicio: limpia también el búfer de texto para que no se
 reprocese accidentalmente la sesión descartada; Chrome lo aserta.
 ECO105-9 mueve el foco de vuelta al textarea vacío y verifica en Chrome tanto
@@ -60,15 +87,43 @@ presenta como texto literal, sin crear nodos ni ejecutar handlers. ECO105-13
 extiende esa regresión a `error.detail` visible y ECO105-14 verifica también el
 anuncio `aria-live`. Ninguna cubre una auditoría de seguridad general, ejecución
 de tecnologías asistivas ni sustituye revisión humana de UX.
+ECO105-15 agrega a cada resultado confirmado una explicación causal basada en la
+condición de escenario y las salidas de generación/despacho observadas. La sesión
+`nmvj` mostró las seis explicaciones, verificó rechazo de consigna fuera de rango,
+reinicio y el resultado final. Se capturaron/revisaron vistas full-page a 390px,
+1440px y 1920px; la de 1920px se completó en el reintento autorizado. ECO-105
+permanece EN CURSO hasta completar la revisión manual de teclado y la revisión
+humana UX.
 
 ## F2 — Calidad de experiencia e integración
 | ID | Tarea | Criterio de salida | Estado |
 |---|---|---|---|
-| ECO-201 | Señalización del tablero y feedback accesible | texto/icono/LED, no solo color | PENDIENTE |
-| ECO-202 | Tutorial no técnico y modo información avanzada | jugador nuevo aprende en ≤90 s en prueba | PENDIENTE |
+| ECO-201 | Señalización del tablero y feedback accesible | texto/icono/LED, no solo color | PENDIENTE — faltan validación de hardware/LED y confirmación humana |
+| ECO-202 | Tutorial no técnico y modo información avanzada | jugador nuevo aprende en ≤90 s en prueba | PENDIENTE — requiere playtest humano cronometrado; ECO202-1 y ECO202-2 no lo sustituyen |
 | ECO-203 | Afinar demanda, dificultad y clima | curvas jugables, documentado y comprobable | PENDIENTE |
 | ECO-204 | Accesibilidad y legibilidad de tablero/consola | pruebas a distancia y con teclado donde aplique | PENDIENTE — foco, grupo semántico, 7 contrastes y reflow 390/320 px verificados; faltan pruebas humanas, asistivas y a distancia |
 | ECO-205 | Sensibilidad de parámetros y validación independiente | tablas/gráficas de error y límites | PENDIENTE — ejecutar en el gate final del MVP conforme a ADR-013 |
+
+### ECO202-1 — preparación del primer playtest humano digital
+
+- Criterio: protocolo en español con tarea neutral, privacidad/consentimiento,
+  moderación, medidas exploratorias, preparación local y hoja de observación vacía.
+- Estado: **HECHA** — `docs/22_PROTOCOLO_PLAYTEST_DIGITAL.md` está preparado;
+  `npm run test:docs-links` pasó 7/7 y `npm run check:docs-links` informó 134
+  Markdown, 43 enlaces y 0 rotos. La sesión digital permanece `NOT_RUN`. Esto no
+  cierra ECO-202 ni CA-02.
+
+### ECO202-2 — ajuste responsivo y verificación de UI
+
+- Estado: **EN REVISIÓN / VERIFICACIÓN PENDIENTE**. El ajuste CSS permite que los
+  controles diagnósticos opcionales `#confirm-simulated-round` y
+  `#reset-simulated-session` compartan fila a 390 px; los controles principales
+  del jugador no cambiaron. Evidencia: `evidencias/ECO-401/ECO202-2-final-20261204/ECO202-2-verification-20261204.md`.
+- La evidencia automatizada y de DOM no es aceptación visual final ni humana. Dos
+  rondas previas de revisión visual independientes solicitaron revisión (`REVISE`);
+  no se reiniciaron ni se sustituyeron por esta continuación. ECO-202 sigue
+  **PENDIENTE** hasta que un playtest humano confirme el criterio de aprendizaje
+  en ≤90 segundos; ECO-201 conserva pendientes de hardware/LED y confirmación humana.
 
 ## F3 — Pitch, feria y cierre
 | ID | Tarea | Criterio de salida | Estado |
@@ -84,6 +139,12 @@ reutiliza esa ruta en la evidencia offline y documenta la operación; ECO304-3
 mantiene privado el mapa de archivos verificados. ECO-304 permanece **PENDIENTE**
 hasta ejecutar el recorrido humano en el equipo objetivo.
 
+ECO303-2 actualizó el contenido Web Serial del póster y regeneró el PDF A1
+horizontal y su PNG de inspección: `evidencias/ECO-303/poster-render.md`.
+El render cabe en una página y se inspeccionó sin recortes; ECO-303 sigue
+**PENDIENTE** hasta incorporar solo resultados científicamente validados y cerrar
+la revisión humana/guion.
+
 ## Reglas de secuenciación
 1. La validación científica independiente se ejecuta al completar el MVP y antes de su aceptación final (ADR-013). Se permite avanzar con prototipos y datos claramente provisionales; no se presentan como validados ni se usan para afirmar resultados reales.
 2. F1 solo se da por terminada cuando hay partida jugable de principio a fin.
@@ -96,12 +157,12 @@ rebanada acordada y documentación de alcance/limitaciones. El gate final cient�
 playtesting y aceptación se ejecutan entonces y antes de afirmar cumplimiento o
 entregar; no se trasladan después de la entrega.
 
-## Rebaseline ejecutable de cuatro semanas
+## Rebaseline ejecutable de cuatro semanas (histórico)
 
-> **Sustituido operativamente el 2026-11-18:** el usuario fijó una ventana de dos
-> semanas. El plan vigente es
-> [`docs/20_PLAN_MVP_14_DIAS.md`](20_PLAN_MVP_14_DIAS.md). La tabla histórica de
-> cuatro semanas se conserva como referencia de procedencia.
+> **Sustituido operativamente el 2026-11-18** por el plan híbrido de 14 días, y
+> nuevamente sustituido el 2026-12-03 por el plan software-only de 48–72 horas:
+> [`docs/21_PLAN_SOFTWARE_ONLY_48_72H.md`](21_PLAN_SOFTWARE_ONLY_48_72H.md).
+> Se conservan estas ventanas como historia, no como alcance operativo vigente.
 
 | Semana | Trabajo principal | Gate observable y evidencia mínima |
 |---|---|---|

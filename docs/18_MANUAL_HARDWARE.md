@@ -25,16 +25,34 @@
 - **Estado:** provisional; el usuario reportó una `Nano ESP32-C6 V1.0` marcada
   `V1711`, una sonda DS18B20 de 2 m y los componentes inventariados en la BOM.
   Esto sustituye como unidad disponible la anterior variante documental de 1 m.
-  G1/ECO-108 mantienen pendientes inspección, documentación aplicable y banco.
-- **Existe hoy:** este contrato documental y la posibilidad de preparar trabajo
-  independiente del hardware. BOOT-003 añadió un
-  [simulador local JSON Lines v1](../tools/device-simulator/) ejecutable.
-- **No existe por inferencia:** inspección independiente, compatibilidad cerrada,
-  protocolo USB integrado, pinout eléctrico, carcasa, cableado, calibración,
-  banco aprobado ni HIL. Existe sólo un núcleo C++ host-testable sin wiring.
+  El usuario confirma ESP32-C6 como SoC objetivo; G1/ECO-108 mantienen pendientes
+  autenticación de la portadora exacta, documentación aplicable, inspección y banco.
+- El usuario reporta que conectó la parte física descrita por el sketch de prueba.
+  Esta afirmación no sustituye inspección independiente, evidencia de continuidad
+  ni ensayo de banco. El sketch no define una entrada de luz y el usuario confirmó
+  que ese sensor no está conectado.
+- Hay documentación pública candidata para una placa MuseLab `nanoESP32-C6` con
+  USB-UART CH343 y USB nativo, y para un producto UNIT PULSAR distinto con batería
+  y un único USB-C. Ninguna se aplica a la unidad `V1711` hasta cotejar fotos y
+  marcajes físicos; no asignar pines ni conectar periféricos basándose en la etiqueta.
+- **Existe hoy:** este contrato documental, el
+  [simulador local JSON Lines v1](../tools/device-simulator/), el encoder C++
+  host-testable, el transporte Web Serial provisional de la consola y un sketch Arduino provisional en
+  `firmware/esp32-c6/arduino/ecogrid_c6/`. El sketch compila para FQBN genérico
+  `esp32:esp32:esp32c6:FlashMode=dio,CDCOnBoot=default`; conserva GPIO del ejemplo
+  aportado y no constituye pinout autenticado ni prueba de ejecución en la placa.
+  La consola abre al gesto de usuario a 115200 baud, valor tomado del sketch actual;
+  fixtures/puertos falsos verifican software, no el puerto del equipo.
+- **No existe por inferencia:** inspección independiente, identidad autenticada
+  de la portadora, compatibilidad USB/pinout eléctrico, sensor de luz conectado,
+  sketch Arduino cargado/ejecutado, calibración, banco aprobado, carcasa,
+  cableado verificado, puerto serial físico ni HIL. El test app ESP-IDF genérico
+  compila solo el encoder; el host recibe `lightProxy` desconectado y bloquea
+  cualquier ronda incompleta.
 - **No congela:** fabricante real de placa, revisión eléctrica, pinout, números
   de pin, función de los dos USB, memoria, LED integrado, valores finales de
-  resistencias, rangos, tolerancias, baud rate, timeout ni dimensiones.
+  resistencias, rangos, tolerancias, baud rate físico, timeout de adquisición ni
+  dimensiones.
 
 ### Inventario reportado el 2026-11-15
 
@@ -43,6 +61,8 @@ estado eléctrico aún deben verificarse mediante inspección y banco.
 
 - 1 `Nano ESP32-C6 V1.0`, marca `V1711`, SoC ESP32-C6 declarado.
 - 1 sonda DS18B20 de tres cables y 2 m; 1 potenciómetro de 10 kΩ con perilla.
+- El sketch de prueba no incluye entrada ni GPIO de luz; el usuario confirmó que
+  no hay un sensor de luz conectado. Esta ausencia bloquea snapshots para juego.
 - 7 componentes `SW761` sin tipo ni comportamiento identificados: quedan fuera
   del esquema y firmware hasta conseguir documentación o medición segura.
 - 8 LEDs difusos de 5 mm: 2 amarillos, 2 azules, 2 rojos y 2 verdes.
@@ -133,6 +153,51 @@ montaje:
   El valor de 10 kΩ, la tensión, la polaridad y el mapeo final quedan pendientes
   de caracterización. No existe LM393 ni salida digital integrada.
 
+### ECO109-23 — mapa y esquema candidato del sketch
+
+Las asignaciones siguientes conservan el código aportado. La columna de header
+aplica solo si la placa coincide con el esquema público MuseLab `nanoESP32-C6
+v1.0` (rev. A2); el marcaje `V1711` no autentica esa revisión. No conectar usando
+solo esta tabla sin cotejar el ejemplar y sus headers. Fuentes: [datasheet
+ESP32-C6](https://documentation.espressif.com/esp32-c6_datasheet_en.html) y
+[esquema MuseLab v1.0, rev. A2](https://github.com/wuxx/nanoESP32-C6/blob/ec1ea9f216f65787982682930222ccacfdeb77f2/hardware/nanoESP32C6.pdf).
+
+| Función | GPIO | Header si coincide con MuseLab v1.0 | Conexión candidata |
+|---|---:|---|---|
+| LDR / proxy de luz | 0 / ADC1_CH0 | J1 pin 8 | 3V3 → LDR → nodo ADC/GPIO0 → 10 kΩ → GND; 0.1 µF del nodo a GND |
+| Potenciómetro hidro | 1 / ADC1_CH1 | J1 pin 9 | extremos a 3V3 y GND; cursor a GPIO1 |
+| DS18B20 DATA | 2 / GPIO2 | J6 pin 2 | VDD a 3V3, GND a GND, DATA a GPIO2; pull-up 4.7 kΩ entre DATA y 3V3 |
+| Pulsador suministro/confirm | 22 | J6 pin 8 | entre GPIO22 y GND; el sketch usa `INPUT_PULLUP` |
+| Pulsador modo batería | 11 | J1 pin 12 | entre GPIO11 y GND; el sketch usa `INPUT_PULLUP` |
+| Pulsador prioridad | 10 | J1 pin 11 | entre GPIO10 y GND; el sketch usa `INPUT_PULLUP` |
+| LED conexión | 7 | J1 pin 7 | GPIO7 → RLED → ánodo; cátodo a GND |
+| LED entradas | 3 | J6 pin 3 | GPIO3 → RLED → ánodo; cátodo a GND |
+| LED suministro | 18 | J6 pin 12 | GPIO18 → RLED → ánodo; cátodo a GND |
+| LED alerta/reserva | 20 | J6 pin 10 | GPIO20 → RLED → ánodo; cátodo a GND |
+
+```text
+3V3 ── LDR ──┬── GPIO0 / ADC1_CH0 (J1 pin 8, solo en la portadora candidata)
+              ├── 10 kΩ ── GND
+              └── 0.1 µF ─ GND (filtro recomendado; no está inventariado)
+
+3V3 ── 4.7 kΩ ──┬── DATA DS18B20
+                 └── GPIO2
+DS18B20 VDD ── 3V3       DS18B20 GND ── GND
+
+Potenciómetro: 3V3 ── extremo; GND ── extremo; cursor ── GPIO1
+Pulsadores: GPIO11, GPIO10 y GPIO22 ── contacto ── GND
+LEDs activos en alto: GPIO7/3/18/20 ── 1 kΩ ── ánodo LED; cátodo ── GND
+```
+
+Los cuatro resistores de 1 kΩ, 1/4 W son una recomendación conservadora de
+desarrollo, no parte del inventario; limitan a ≤3.3 mA incluso con la cota
+idealizada Vf=0. La corriente real se calcula como `(3.3 V - Vf)/1 kΩ` y la
+visibilidad debe verificarse con los LEDs reales antes de energizar. No sustituir
+por 120 Ω o 200 Ω sin recalcular. El GPIO0 es un candidato ADC1_CH0 libre en el
+sketch, pero la conexión a J1 pin 8 solo se ha documentado para la placa MuseLab
+v1.0. El perfil de calibración del firmware está deshabilitado hasta medir los
+extremos oscuros/claros y guardar su versión; la LDR no está conectada todavía.
+
 La camisa de acero de la sonda puede añadir retardo térmico en aire ambiente. La
 prueba debe conservar muestras y tiempo de estabilización antes de fijar reglas.
 La LDR se denomina siempre `proxy de luz calibrado para gameplay`; no mide por
@@ -141,10 +206,12 @@ inferencia lux, irradiancia ni W/m².
 Hasta identificar la placa, toda señal y nodo ADC se limita conservadoramente al
 rango candidato de 3,3 V; no se presume tolerancia a 5 V. La posible alimentación
 de entrada por USB se registra por separado y no determina la tensión lógica.
-Los botones pueden tener roles provisionales activos en bajo, con polarización
-externa por definir: no se presumen pull-ups internos. Las resistencias LED se
-derivan de Vf, corriente y límites verificados; se usa driver externo solo si el
-presupuesto de corriente observado lo requiere.
+El sketch configura los pulsadores activos en bajo con `INPUT_PULLUP`; es una
+decisión de software candidata, no una observación de contactos en la placa. En
+banco, comprobar reposo HIGH/pulsación LOW, rebote y desconexión. Si el estado
+queda flotante o ambiguo, revisar la polarización antes de añadir resistores
+externos. Las resistencias LED se derivan de Vf, corriente y límites verificados;
+se usa driver externo solo si el presupuesto de corriente observado lo requiere.
 
 ## No comprar todavía
 
@@ -225,6 +292,26 @@ representar firmware→host. La dirección, confirmación de órdenes, reinicio 
 `sequence`, catálogo estable de errores y semántica exacta de los valores deben
 cerrarse en ECO-109 con fixtures y pruebas.
 
+ECO109-24 añade a la consola un transporte Web Serial que solicita el puerto solo
+desde el botón del usuario, abre con el `Serial.begin(115200)` del sketch actual,
+encuadra chunks UTF-8 en JSONL acotado y pasa cada línea al parser/adaptador
+canónico. El comando `output` host usa una secuencia separada, envía heartbeat
+inmediato y cada 1000 ms frente al lease de firmware de 3000 ms, y mantiene
+`supply=off` en todos los estados. El cierre normal intenta enviar el estado seguro;
+un unplug no puede confirmar salida y queda sujeto al lease. Los tests usan un
+puerto falso; no acreditan enumeración, permiso, baud real, LED, ACK ni USB físico.
+
+No se ha definido un timeout por silencio de entrada: el manual requiere evidencia
+de banco antes de fijar ese valor. El evento `disconnect`, fin de stream o error
+fatal sí invalida el adaptador y exige reiniciar la sesión host; una pausa con el
+puerto aún abierto no se clasifica automáticamente como desconexión.
+
+La secuencia `output` empieza en cero para cada objeto de conexión. Un cierre limpio
+envía `connection=off` y libera la sesión de salida del firmware. Tras un corte
+abrupto, el firmware puede rechazar la secuencia inicial hasta que expire el lease;
+las salidas permanecen seguras y el siguiente heartbeat posterior a la expiración
+puede iniciar una sesión nueva. No existe ACK de salida en v1.
+
 El simulador mantiene ambos sentidos separados: `emit-device nominal` y
 `emit-device disconnected` reproducen los fixtures `v1-device-*.jsonl`, mientras
 `emit-host nominal` reproduce `v1-host-output-nominal.jsonl`. Los comandos y la
@@ -235,10 +322,12 @@ validación estructural genérica. HOST-002 añadió un
 dirección y limpia valores no actuales, sin fijar ACK, timeout, baud rate, puerto,
 driver ni reconexión. ECO-109 continúa pendiente y debe cerrar esas decisiones.
 
-**No fijar todavía baud rate ni timeout.** Ambos dependen de la plataforma, la
-carga observada y la recuperación requerida. Mientras no exista ese gate, el
-adaptador debe diseñarse para recibir configuración explícita y mostrar la
-desconexión, no para ocultarla con constantes arbitrarias.
+El único valor usado por la implementación de navegador es 115200 baud, copiado
+del sketch provisional actual para que ambos extremos de software coincidan. No es
+una decisión de hardware autenticada y debe confirmarse en el host/placa reales.
+No se fija timeout de silencio de entrada; depende de frecuencia efectiva, carga y
+recuperación observadas en banco. El lease LED host→firmware de 3000 ms sí es un
+contrato provisional explícito del sketch, no un timeout de adquisición.
 
 ## Plan de calibración y acondicionamiento
 
@@ -378,6 +467,9 @@ serial, calibración, electrónica, HIL ni modelos científicos.
 - Crear fixtures `hello`, `inputs`, `output` y `error`, incluidos inválidos.
 - Mantener fixtures y simulador determinista alineados mientras evolucione el contrato.
 - Probar framing, esquema, `sequence`, versiones y errores.
+- Probar el transporte Web Serial y su composición con el adaptador usando streams
+  falsos; ejecutar selección de puerto, baud, unplug y lease LED en banco antes de
+  atribuir esas propiedades al hardware real.
 - Modelar `valid`, `invalid` y `disconnected` en adaptador y consola.
 - Diseñar formularios de inventario, compra, calibración, banco y HIL.
 - Construir un tablero de cartón y ensayar flujo con tarjetas claramente

@@ -2,9 +2,21 @@
 
 **Fuente primaria:** `referencias/Proyecto Termodinamica y MF 2026-2.pdf`, págs. 1–4; esta matriz es interpretación de requisitos, no transcripción completa. Consultar el PDF ante cualquier discrepancia.
 
+## Overlay del pivote operativo — 2026-12-03
+El producto pedido por el usuario es software-only, local offline, cooperativo y de
+seis rondas en un dispositivo. Esta decisión de producto no cambia la fuente
+académica. R13 permanece **NO SATISFECHO** por ausencia del juego de mesa y la
+integración electrónica con variables reales; G-ACA-01 se reabre. No se registra
+aprobación docente. Los requisitos R01–R15 continúan sujetos a su evidencia y ningún
+test del flujo digital constituye validación de ciencia, hardware o aceptación del
+curso. Los módulos de simulación/UI existentes se reutilizaron; ECO-401–405 están
+cerradas como gates de software y el flujo completo se observó como prototipo jugable.
+Esto no cierra R13 ni los gates humanos, científicos, de hardware o académicos. Ver
+backlog ECO-401–406 y plan de 48–72 horas.
+
 | ID | Fuente del PDF | Requisito derivado | Solución/archivo | Evidencia prevista | Estado |
 |---|---|---|---|---|---|
-| R01 | p.1, §1, «Alcance técnico mínimo» | fenómeno termo + fluidos activos | `docs/02_MODELOS_FISICOS.md`, `src/domain` futuro | tests+gráficas | PENDIENTE |
+| R01 | p.1, §1, «Alcance técnico mínimo» | fenómeno termo + fluidos activos | `docs/02_MODELOS_FISICOS.md`, candidatos en `src/simulation/` | tests+gráficas | EN CURSO — simulación provisional; integración híbrida y validación pendientes |
 | R02 | p.1, §1, «Alcance técnico mínimo» | hipótesis, I/O, ecuaciones, unidades, límites, validación | `docs/02_MODELOS_FISICOS.md`, `docs/09_PLAN_PRUEBAS.md` | anexos técnicos | PENDIENTE |
 | R03 | p.1, «Propósito formativo» | balances de masa/energía, calor, flujo, presión, eficiencia, entropía como conocimiento aplicable | modelos pertinentes y explicación de alcance | evaluación final de conceptos realmente implementados | PENDIENTE — gate final |
 | R04 | p.2, Regla I | no trivia; termo+fluidos determinan juego | `docs/01_GDD.md`, escenarios | capturas y pruebas de acciones | PENDIENTE |
@@ -16,13 +28,13 @@
 | R10 | p.3, Entregable 2 | modelo, comparación esperado/real, casos límite, código, manual, IA, aportes | `docs/09_PLAN_PRUEBAS.md`, `docs/10_ENTREGABLES_ACADEMICOS.md` | anexos/pruebas; checklist de revisión documental ECO-302 (`NOT_RUN`) | PENDIENTE |
 | R11 | p.3, Entregable 2 | feria, stand y póster | `docs/10_ENTREGABLES_ACADEMICOS.md` | póster + ensayo | PENDIENTE |
 | R12 | p.4, §5, Liga 4 | termo aplicada a energía alternativa | PV con proxy de luz y efecto térmico; batería/bus | modelo, pruebas y comparación | PENDIENTE / ECO-002 BLOQUEADA |
-| R13 | p.4, §5, Liga 4 | **juego de mesa + electrónica; variables reales afectan el juego** | `docs/16_PLANTEAMIENTO_HIBRIDO_4_SEMANAS.md`, tablero, sensores, controles y consola secundaria | prueba causal por ronda | CONTRATO ADOPTADO; PROTOTIPO PENDIENTE |
+| R13 | p.4, §5, Liga 4 | **juego de mesa + electrónica; variables reales afectan el juego** | Históricamente `docs/16_PLANTEAMIENTO_HIBRIDO_4_SEMANAS.md`; producto operativo actual software-only | prueba causal física por ronda | **NO SATISFECHO por pivote 2026-12-03; G-ACA-01 REABIERTO, sin aprobación docente** |
 | R14 | p.3, Seguridad | operación segura para aula/feria | baja tensión, carcasa, cableado fijo; sin agua/calor/batería de potencia | inspección y checklist | PENDIENTE |
 | R15 | p.2, Evaluación | rigor, integración, coherencia, hardware/software, validación, calidad | `docs/05_CRITERIOS_ACEPTACION.md` | revisión conjunta al cierre del MVP | PENDIENTE — gate final |
 
 ## Brechas conscientes
-- La consola digital es secundaria: no sustituye tablero, electrónica, controles físicos ni variables reales.
-- ADR-004 y la solicitud de permiso digital se conservan solo como historia sustituida por ADR-010; G-ACA-01 cerró por corrección de alcance, no por autorización docente.
+- El producto operativo ya no trata la consola como secundaria: es software-only, pero por ello no satisface R13 ni sustituye tablero, electrónica, controles físicos o variables reales exigidos por Liga 4.
+- ADR-004 y la solicitud original de permiso digital se conservan como historia sustituida por ADR-010. G-ACA-01 cerró históricamente en 2026-10-23 por corrección de alcance, no por autorización docente; se reabrió el 2026-12-03 por el pivote software-only.
 - Entropía y ciclos de potencia aparecen en propósito/evaluación como contenidos de la disciplina, pero Liga 4 no exige implementar **todos** los fenómenos. Evitar atribuir a un modelo PV/hidro una simulación de entropía no desarrollada.
 - Fechas en el documento son sugeridas; confirmar en clase.
 

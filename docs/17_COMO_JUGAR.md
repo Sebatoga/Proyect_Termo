@@ -1,11 +1,54 @@
 # Cómo jugar EcoGrid: Ciudad al Límite
 
-> **Manual público provisional — BOOT-001.** Este documento describe el flujo
-> objetivo del juego para poder ensayarlo, no una versión terminada. Las reglas
-> dependen del inventario y las decisiones humanas del gate G1, de la revisión
-> científica ECO-002 y de playtesting. Los componentes, umbrales y valores que
-> siguen pendientes no deben completarse por intuición ni presentarse como
-> definitivos.
+> **Manual del prototipo digital local — 2026-12-03.** El flujo de seis rondas
+> descrito primero ya se observó en navegador. Sus valores, modelos, criterios
+> ambientales y resultados son provisionales. Esta evidencia acredita una
+> rebanada de software, no aceptación académica híbrida, validez científica,
+> comprensión de jugadores, accesibilidad de teclado ni hardware.
+
+## Partida digital local
+
+La partida es cooperativa en un solo dispositivo y no requiere cuenta, servidor
+remoto, red ni hardware. Usa los controles digitales de hidro y batería que muestra
+la consola, revisa la ronda y confirma la decisión. Repite el flujo en orden hasta
+resolver las seis rondas y consultar la scorecard final. Los nombres y condiciones
+son base, temperatura alta, río bajo, pico de demanda, luz reducida y combinación
+final. Las consecuencias y porcentajes son salidas del modelo provisional, no
+predicciones ni medidas de una instalación.
+
+Para abrir la versión local, desde la raíz del repositorio ejecuta:
+
+```bash
+npm run build
+npm run serve:offline
+```
+
+Abre `http://127.0.0.1:4174/` en el navegador de ese equipo. El comando sirve la
+build local; no habilita conexión física ni es necesario mantener conexión a
+Internet durante la partida. Los pasos de salud y cierre del servidor están en el
+[manual operativo del README](../README.md#consola-local-desde-una-build-estática).
+
+En cada ronda, acuerda una decisión de hidro y un modo de batería, usa los controles
+digitales disponibles y confirma. Si la entrada hidro no es válida, corrígela y
+vuelve a confirmar: el rechazo observado de `hydro=4` conservó la ronda 1 y dejó
+el historial vacío (`1/0`). Al terminar, revisa el resultado provisional y usa
+reiniciar para volver a la ronda 1 con historial vacío. Una repetición con las
+mismas decisiones reprodujo idénticos los seis registros.
+
+La ejecución manual de Omowright del 2026-12-03 terminó con 92.74% de cobertura
+crítica y 90.83% total; mostró “objetivos alcanzados” con el criterio ambiental
+según el modelo provisional. Es un resultado de software y no demuestra que esos
+umbrales, valores o reglas sean científicamente válidos o estén aceptados.
+Capturas de inicio, entrada inválida, partida completa y reinicio, junto con la
+traza, están en
+[`evidencias/ECO-401/software-game-2026-12-03.md`](../evidencias/ECO-401/software-game-2026-12-03.md).
+
+## Referencia histórica de mesa e integración híbrida
+
+Las secciones siguientes conservan el flujo, componentes y criterios previstos
+para el producto híbrido académico. No son instrucciones de uso del prototipo
+digital ni evidencia de que exista hardware funcional. El requisito de Liga 4,
+la validación científica, el playtesting y la aceptación humana siguen abiertos.
 
 ## El juego en un minuto
 
@@ -31,8 +74,9 @@ guiado. Todavía no certifica una partida física completa porque:
   revisión y no forman una baseline científica aceptada.
 - **El balance está pendiente:** duración, dificultad, perfiles de misión y
   umbrales de victoria requieren playtesting reproducible.
-- **El hardware no está seleccionado:** no se afirma que existan sensores,
-  controles, LEDs, carcasa, firmware o montaje disponibles y funcionales.
+- **El hardware no está identificado para G1:** existe inventario reportado y
+  fuentes candidatas para la placa, pero la identidad de la unidad, sensores,
+  controles, LEDs, firmware, carcasa y montaje no están cotejados ni probados.
 
 Cuando falte electrónica, una persona facilitadora puede usar tarjetas rotuladas
 como simulación de mesa. Esto ensaya el flujo, no el hardware ni su calibración.

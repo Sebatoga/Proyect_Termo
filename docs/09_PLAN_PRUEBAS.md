@@ -7,6 +7,83 @@ pueden ejecutarse durante desarrollo como regresiones, sin llamarlos validación
 científica. Seguridad, calibración de entrada y límites de runtime deben
 satisfacerse antes de energizar hardware o introducir datos físicos.
 
+## Verificación del producto software-only (pivote 2026-12-03)
+La rebanada local offline cubre inicio, seis rondas, decisiones digitales de
+hidro/batería, consecuencias visibles, scorecard, rechazo recuperable y reinicio.
+DOM es la ruta autoritativa; `src/main.ts` importa Phaser para una vista
+complementaria que no posee reglas ni estado de partida, pero la dependencia sigue
+siendo necesaria para el bootstrap actual. La partida fue observada manualmente y
+los checks de software se registran a continuación y en
+`evidencias/ECO-401/software-game-2026-12-03.md`. ECO-401–405 quedan cerradas solo
+como gates de software. Ningún resultado equivale a validación científica,
+aceptación del curso o cumplimiento híbrido de Liga 4.
+
+### Resultados observados el 2026-12-03
+
+- Omowright: hydro=4 rechazado, ronda/historial permanecieron en 1/0; seis rondas
+  con decisiones digitales; resultado provisional 92.74% crítico y 90.83% total,
+  “objetivos alcanzados” con criterio ambiental según el modelo provisional; reset
+  a ronda 1 e historial vacío; replay idéntico con los mismos seis registros; 0
+  errores de consola. Capturas y traza están enlazadas en el informe ECO-401.
+- `npm test`: 230/230. Pruebas focalizadas serial/entry: 13/13 en cuatro archivos.
+  `npm run typecheck`: PASS. `npm run test:host-references`: 101/101.
+- `npm run test:contrast`: 11/11. `npm run test:docs-links`: 7/7.
+  `npm run check:docs-links`: 133 archivos Markdown, 38 enlaces, 0 rotos.
+- `npm run test:browser-smoke`: PASS con Chrome 158, 390/320 sin overflow y 0
+  errores JavaScript. `npm run test:offline-smoke`: exit 0; scan de 89 archivos
+  actuales de source/config y 3 built, 8 solicitudes locales/data, 0 errores
+  JavaScript y página visible 1000 ms tras cerrar el servidor.
+- Build: PASS con el warning existente de Vite por el bundle Phaser de 1,253.94
+  kB. LSP no disponible.
+- QA manual de teclado: `NOT_RUN`; la acción Tab previa fue denegada y no se
+  reintentó. No se afirma accesibilidad de teclado ni revisión asistiva.
+
+Los checks anteriores son resultados reportados para el corte del 2026-12-03;
+no se reejecutan como parte de la preparación del protocolo de usuarios. Valores,
+modelos, umbrales y outcome son provisionales. La evidencia no establece
+comprensión, aceptación humana, validez científica ni aceptación académica.
+
+### Playtest humano digital — preparación
+
+El primer playtest de la partida digital local está **NOT_RUN**. El protocolo
+moderado y la ficha vacía están preparados en
+[`docs/22_PROTOCOLO_PLAYTEST_DIGITAL.md`](22_PROTOCOLO_PLAYTEST_DIGITAL.md); se
+aplicarán a un grupo cooperativo de 2–4 personas y no sustituirán CA-02, cuyo
+criterio preliminar requiere al menos tres participantes. El reporte parcial de
+papel ECO-110 y el protocolo ECO-004 tienen propósitos distintos y no se combinarán
+con datos del prototipo digital.
+
+### ECO202-2 — verificación responsiva de la UI, 2026-12-04
+
+El ajuste de `src/console/physicalSimulation.css` afecta solo la disposición de
+los controles diagnósticos opcionales `#confirm-simulated-round` y
+`#reset-simulated-session`; permite que compartan fila a 390 px. Los controles
+principales del jugador no se modificaron. La build posterior al CSS pasó; el
+contraste 1/1 y frontend draft guard (un archivo, limpio) también pasaron después
+del cambio. `npm test` 232/232 y typecheck PASS son anteriores al CSS y no se
+repitieron. El build mantiene el warning Vite del chunk Phaser de 1,255.23 kB.
+
+El DOM Playwright fresco confirmó las dimensiones y posiciones a 390×844, el
+apilado diagnóstico a 320×640 y 1440×900, ausencia de overflow de documento y
+texto en los casos probados y cero errores de consola de producción. El estrés de
+espaciado a 320 px conservó `clientWidth=scrollWidth=305`. El detector sin reflow
+devolvió `[]` a 1440 y 390 px; su modo con reflow falló también en una fixture
+mínima con `Unexpected token ';'`, por lo que se clasifica como fallo de detector.
+Detalles: [informe de verificación ECO202-2](../evidencias/ECO-401/ECO202-2-final-20261204/ECO202-2-verification-20261204.md).
+
+Este corte no es aceptación visual final ni humana. Dos revisiones visuales
+independientes previas reportaron `REVISE`. No se capturaron screenshots y no se
+intentó Tab por instrucción del usuario; el script `test:browser-smoke` se omitió
+porque escribe una captura. LSP no disponible. ECO-202 sigue **PENDIENTE** hasta
+un playtest humano que mida aprendizaje en ≤90 s. ECO-201 sigue pendiente de
+validación de hardware/LED y confirmación humana. No es auditoría WCAG completa,
+prueba de teclado, hardware, ciencia ni aprobación académica; ADR-014 continúa
+operativa y no hubo cambio de alcance.
+
+ECO-109/Web Serial queda fuera del flujo principal de jugador. Hasta cerrar el
+código asociado, sus pruebas solo son diagnósticos opcionales de software, no
+aceptación del juego ni verificación de hardware.
+
 ## Secuencia del gate final
 1. **Referencia independiente:** cálculo manual/hoja de cálculo o fuente fiable, con unidades y supuestos.
 2. **Banco:** sensores y controles con calibración, ruido, rangos, extremos y desconexión.
@@ -22,6 +99,17 @@ simulador, adaptador host, scorecard, validación del paquete ECO-004 y runner d
 firmware host. Es una vía cómoda para repetir contratos de software sin buscar
 comandos por carpeta; no ejecuta Vitest, navegador, smoke offline, firmware en
 placa, ciencia, hardware ni revisión humana.
+
+`npm run test:browser-smoke` construye la app y sirve `dist` con Vite preview
+antes de lanzar Chromium; comprueba el flujo visible y layout a 390/320 px. Si el
+navegador no está en `PATH`, puede seleccionarse un ejecutable compatible con
+`ECOGRID_CHROME_BIN=/ruta/al/chrome-headless-shell`. Esto sigue siendo QA de
+software local, no prueba de USB ni HIL.
+
+`npm run test:offline-smoke` también reconstruye `dist`; comprueba el scan estático
+de recursos y una ejecución local sin solicitudes externas, incluida persistencia
+de la página durante 1 s después de cerrar el servidor. No acredita `file://`, HIL,
+hardware, calibración ni uso prolongado.
 
 Los registros futuros de recepción, compatibilidad y banco usan las
 [plantillas ECO-108](../evidencias/ECO-108/README.md). Sus estados permitidos son
@@ -144,6 +232,16 @@ de parseo y secuencia sin depender de escenarios del simulador.
 HOST-004 conserva las regresiones fail-closed y añade Vitest para importar el
 adaptador de infraestructura, observar el arranque desconectado, el borrado ante
 JSON inválido y snapshots estructuralmente desacoplados.
+
+ECO-109 añade `createPhysicalHostBridge`, que consume snapshots ya normalizados,
+exige una política de rangos/bandas inyectada y prepara la siguiente ronda en una
+sesión candidata antes de reemplazar el estado activo. `tests/physicalHostBridge.test.ts`
+cubre bandas proxy ficticias, prioridad, confirm, replay, desconexión, edad desde
+recepción y rollback ante rechazo del modelo. La consola permite ensayar el puente
+pegando JSON Lines o mediante Web Serial; ambos usan el mismo handler de la app.
+Los tests con streams falsos comprueban framing, lifecycle y heartbeat, pero no
+demuestran permiso/puerto real, edad de adquisición, calibración ni hardware. El
+timeout por silencio de entrada sigue pendiente de medición de banco.
 
 ECO109-1 añade un núcleo C++17 compilable en host, sin Arduino ni GPIO. Sus tests
 exigen bytes exactos para `hello` y `inputs/disconnected`, rechazo de identificador
@@ -328,6 +426,16 @@ ECO105-14 comprueba además la ruta separada `#device-announcement` (`role=statu
 descendientes SVG ni ejecución del mismo handler. La aserción de DOM no verifica
 cuándo o cómo lo anuncia una tecnología asistiva.
 
+ECO105-15 se ejercitó manualmente en la sesión BrowserSkill `nmvj`: seis
+confirmaciones mostraron explicaciones distintas y vinculadas a las salidas por
+ronda; hydro=4 fue rechazado sin avanzar; reset dejó la historia vacía. El replay
+`auto` mostró carga de 30 kW en las cinco primeras rondas y descarga de 16.02 kW
+en la última para cubrir déficit, según el historial visible. Capturas full-page
+posteriores a 390px, 1440px y 1920px se inspeccionaron; la de 1920px se completó
+en el reintento autorizado. El primer Tab de la verificación manual fue rechazado
+por BrowserSkill (`observation_required`) y no se intentó por otra vía. No se
+declara validación de lector de pantalla ni revisión humana.
+
 ECO109-14 comprueba que el adaptador rechaza `output` en sentido dispositivo→host,
 limpia valores previamente aceptados y puede recuperarse con la siguiente
 secuencia esperada; también verifica que un mensaje `error` expone su código y
@@ -359,6 +467,39 @@ ECO109-19 ejecuta el mismo fixture, parser y barrido numérico con
 `npm run test:firmware:strict`, que agrega `-O2 -Wconversion -Wsign-conversion
 -Wshadow -Wformat=2` al compile host C++17 con warnings-as-errors. Sigue siendo
 GCC host; no compila el target Arduino/ESP32-C6.
+ECO109-20 serializa un snapshot `inputs` de valores finitos y enums permitidos,
+compara el stream `hello` + `inputs` byte a byte con un fixture sintético y valida
+ambos mensajes por el parser Node canónico. El encoder no determina unidades,
+calibración ni rangos físicos, y el check es solo C++ host.
+ECO109-20 serializa un snapshot C++ `inputs` válido con valores finitos y enums de
+batería/prioridad, compara hello+inputs con `v1-device-nominal-inputs.jsonl` byte
+a byte y valida el stream con el parser Node. Unidades, rangos físicos y
+calibración quedan fuera del encoder. La compilación del encoder para ESP32-C6 se
+cubre por separado en ECO109-21.
+
+ECO109-21 compila `firmware/esp32-c6/idf_test/` con ESP-IDF v5.4.3 para
+`esp32c6`, incluyendo bootloader, encoder y aserciones existentes. Verifica
+compilación/link del target y tamaño de partición; la configuración desactiva
+las consolas UART y USB Serial/JTAG. No ejecuta las aserciones en hardware, no
+flashea, no prueba USB/GPIO/sensores y no cierra G1. La ejecución local observada
+está en `evidencias/ECO-109/ECO109-21-idf-target-build.md`.
+
+ECO109-22 añade un encoder C++ de estados por entrada y un stream parcial con
+`lightProxy` desconectado. El parser acepta el JSONL, pero el adaptador/host
+integration limpian todos los campos, exigen reset y no llaman al resolutor. Las
+pruebas host conservan fixtures válidos y desconectados byte a byte. La regresión
+no compila Arduino, no observa USB, GPIO, sensores, calibración ni hardware; el
+sensor de luz continúa ausente. Los resultados están en
+`evidencias/ECO-109/ECO109-22-code-only-arduino-adaptation.md`.
+
+ECO109-23 añade el lector de comandos host `output` v1, con esquema cerrado,
+framing JSONL acotado, secuencia independiente y lease de 3000 ms. La prueba host
+`npm run test:firmware:output` usa ArduinoJson 7.4.2 real y un fake acotado para
+Serial/GPIO: 17 casos cubren LF/CRLF, fragmentación, varios frames, malformados,
+extensiones no estándar, estados inseguros, replay, tamaño y expiración. El sketch
+se compiló con Arduino CLI 1.6.0/core 3.3.4, sin cargarlo; el perfil LDR permanece
+`pending` y todas las pruebas de placa, calibración, LED físico y HIL siguen NOT_RUN.
+Resultados observados: `evidencias/ECO-109/ECO109-23-arduino-light-output-build.md`.
 
 Evidencia local final tras `727c36b` el 2026-11-03: scorecard y paquete ejecutaron
 67/67 pruebas PASS y la suite conjunta con simulador/adaptador ejecutó 94/94
