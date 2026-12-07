@@ -1,0 +1,317 @@
+{
+  "command": "image-diff",
+  "dimensionsMatch": true,
+  "reference": {
+    "width": 390,
+    "height": 844
+  },
+  "actual": {
+    "width": 390,
+    "height": 844
+  },
+  "totalPixels": 329160,
+  "diffPixels": 59908,
+  "diffRatio": 0.182,
+  "similarityScore": 82,
+  "alphaChannelIntact": true,
+  "hotspots": [
+    {
+      "gridX": 3,
+      "gridY": 2,
+      "x": 146,
+      "y": 211,
+      "width": 49,
+      "height": 105,
+      "diffRatio": 0.7671
+    },
+    {
+      "gridX": 1,
+      "gridY": 2,
+      "x": 48,
+      "y": 211,
+      "width": 49,
+      "height": 105,
+      "diffRatio": 0.7624
+    },
+    {
+      "gridX": 2,
+      "gridY": 2,
+      "x": 97,
+      "y": 211,
+      "width": 49,
+      "height": 105,
+      "diffRatio": 0.7584
+    },
+    {
+      "gridX": 1,
+      "gridY": 1,
+      "x": 48,
+      "y": 105,
+      "width": 49,
+      "height": 106,
+      "diffRatio": 0.725
+    },
+    {
+      "gridX": 2,
+      "gridY": 1,
+      "x": 97,
+      "y": 105,
+      "width": 49,
+      "height": 106,
+      "diffRatio": 0.7085
+    },
+    {
+      "gridX": 1,
+      "gridY": 0,
+      "x": 48,
+      "y": 0,
+      "width": 49,
+      "height": 105,
+      "diffRatio": 0.7049
+    },
+    {
+      "gridX": 2,
+      "gridY": 0,
+      "x": 97,
+      "y": 0,
+      "width": 49,
+      "height": 105,
+      "diffRatio": 0.7004
+    },
+    {
+      "gridX": 3,
+      "gridY": 1,
+      "x": 146,
+      "y": 105,
+      "width": 49,
+      "height": 106,
+      "diffRatio": 0.6976
+    },
+    {
+      "gridX": 3,
+      "gridY": 0,
+      "x": 146,
+      "y": 0,
+      "width": 49,
+      "height": 105,
+      "diffRatio": 0.657
+    },
+    {
+      "gridX": 4,
+      "gridY": 1,
+      "x": 195,
+      "y": 105,
+      "width": 48,
+      "height": 106,
+      "diffRatio": 0.4614
+    },
+    {
+      "gridX": 4,
+      "gridY": 0,
+      "x": 195,
+      "y": 0,
+      "width": 48,
+      "height": 105,
+      "diffRatio": 0.4147
+    },
+    {
+      "gridX": 7,
+      "gridY": 0,
+      "x": 341,
+      "y": 0,
+      "width": 49,
+      "height": 105,
+      "diffRatio": 0.3125
+    },
+    {
+      "gridX": 7,
+      "gridY": 1,
+      "x": 341,
+      "y": 105,
+      "width": 49,
+      "height": 106,
+      "diffRatio": 0.3125
+    },
+    {
+      "gridX": 7,
+      "gridY": 2,
+      "x": 341,
+      "y": 211,
+      "width": 49,
+      "height": 105,
+      "diffRatio": 0.3125
+    },
+    {
+      "gridX": 7,
+      "gridY": 3,
+      "x": 341,
+      "y": 316,
+      "width": 49,
+      "height": 106,
+      "diffRatio": 0.3125
+    },
+    {
+      "gridX": 7,
+      "gridY": 4,
+      "x": 341,
+      "y": 422,
+      "width": 49,
+      "height": 105,
+      "diffRatio": 0.3125
+    },
+    {
+      "gridX": 7,
+      "gridY": 5,
+      "x": 341,
+      "y": 527,
+      "width": 49,
+      "height": 106,
+      "diffRatio": 0.3125
+    },
+    {
+      "gridX": 7,
+      "gridY": 6,
+      "x": 341,
+      "y": 633,
+      "width": 49,
+      "height": 105,
+      "diffRatio": 0.3125
+    },
+    {
+      "gridX": 7,
+      "gridY": 7,
+      "x": 341,
+      "y": 738,
+      "width": 49,
+      "height": 106,
+      "diffRatio": 0.3125
+    },
+    {
+      "gridX": 5,
+      "gridY": 0,
+      "x": 243,
+      "y": 0,
+      "width": 49,
+      "height": 105,
+      "diffRatio": 0.2763
+    },
+    {
+      "gridX": 0,
+      "gridY": 2,
+      "x": 0,
+      "y": 211,
+      "width": 48,
+      "height": 105,
+      "diffRatio": 0.2676
+    },
+    {
+      "gridX": 0,
+      "gridY": 0,
+      "x": 0,
+      "y": 0,
+      "width": 48,
+      "height": 105,
+      "diffRatio": 0.2509
+    },
+    {
+      "gridX": 0,
+      "gridY": 1,
+      "x": 0,
+      "y": 105,
+      "width": 48,
+      "height": 106,
+      "diffRatio": 0.2362
+    },
+    {
+      "gridX": 4,
+      "gridY": 2,
+      "x": 195,
+      "y": 211,
+      "width": 48,
+      "height": 105,
+      "diffRatio": 0.1656
+    },
+    {
+      "gridX": 5,
+      "gridY": 2,
+      "x": 243,
+      "y": 211,
+      "width": 49,
+      "height": 105,
+      "diffRatio": 0.1348
+    },
+    {
+      "gridX": 6,
+      "gridY": 2,
+      "x": 292,
+      "y": 211,
+      "width": 49,
+      "height": 105,
+      "diffRatio": 0.1298
+    },
+    {
+      "gridX": 6,
+      "gridY": 0,
+      "x": 292,
+      "y": 0,
+      "width": 49,
+      "height": 105,
+      "diffRatio": 0.1282
+    },
+    {
+      "gridX": 2,
+      "gridY": 3,
+      "x": 97,
+      "y": 316,
+      "width": 49,
+      "height": 106,
+      "diffRatio": 0.0698
+    },
+    {
+      "gridX": 1,
+      "gridY": 3,
+      "x": 48,
+      "y": 316,
+      "width": 49,
+      "height": 106,
+      "diffRatio": 0.0682
+    },
+    {
+      "gridX": 3,
+      "gridY": 3,
+      "x": 146,
+      "y": 316,
+      "width": 49,
+      "height": 106,
+      "diffRatio": 0.0556
+    },
+    {
+      "gridX": 0,
+      "gridY": 3,
+      "x": 0,
+      "y": 316,
+      "width": 48,
+      "height": 106,
+      "diffRatio": 0.0233
+    },
+    {
+      "gridX": 4,
+      "gridY": 3,
+      "x": 195,
+      "y": 316,
+      "width": 48,
+      "height": 106,
+      "diffRatio": 0.0047
+    },
+    {
+      "gridX": 5,
+      "gridY": 3,
+      "x": 243,
+      "y": 316,
+      "width": 49,
+      "height": 106,
+      "diffRatio": 0.0016
+    }
+  ],
+  "summary": "82/100 similarity; 59908/329160 pixels differ; 33 hotspot region(s)."
+}

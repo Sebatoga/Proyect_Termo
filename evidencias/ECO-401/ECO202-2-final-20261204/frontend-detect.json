@@ -1,0 +1,146 @@
+[
+  {
+    "ruleId": "straggler",
+    "name": "Straggler",
+    "category": "quality",
+    "severity": "advisory",
+    "message": "\"no.\" appears alone on the last of 2 lines.",
+    "fixHint": "Use text-wrap: pretty or edit the ending so the last line has company.",
+    "snippet": "<p> Esperando una entrada validada. Progreso: ronda 1 de 6. Motivo: DEVICE_DISCONNEC",
+    "location": {
+      "kind": "element",
+      "selector": "#console-status",
+      "rect": {
+        "x": 136.5,
+        "y": 1697.86,
+        "width": 960,
+        "height": 68
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 813
+      },
+      "file": "http://127.0.0.1:4180/"
+    }
+  },
+  {
+    "ruleId": "straggler",
+    "name": "Straggler",
+    "category": "quality",
+    "severity": "advisory",
+    "message": "\"paso.\" appears alone on the last of 2 lines.",
+    "fixHint": "Use text-wrap: pretty or edit the ending so the last line has company.",
+    "snippet": "<p> Completa la acción habilitada; el foco avanzará al siguiente paso.",
+    "location": {
+      "kind": "element",
+      "selector": "#simulation-actions-help",
+      "rect": {
+        "x": 632.5,
+        "y": 2279.86,
+        "width": 447,
+        "height": 44
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 813
+      },
+      "file": "http://127.0.0.1:4180/"
+    }
+  },
+  {
+    "ruleId": "straggler",
+    "name": "Straggler",
+    "category": "quality",
+    "severity": "advisory",
+    "message": "\"determinista.\" appears alone on the last of 3 lines.",
+    "fixHint": "Use text-wrap: pretty or edit the ending so the last line has company.",
+    "snippet": "<p> Usa valores fijos no calibrados y un resolver sin efectos de energía, puntuación",
+    "location": {
+      "kind": "element",
+      "selector": "#main-content > section:nth-of-type(2) > div:nth-of-type(2) > div > p:nth-of-type(2)",
+      "rect": {
+        "x": 153.5,
+        "y": 2320.86,
+        "width": 447,
+        "height": 66
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 813
+      },
+      "file": "http://127.0.0.1:4180/"
+    }
+  },
+  {
+    "ruleId": "straggler",
+    "name": "Straggler",
+    "category": "quality",
+    "severity": "advisory",
+    "message": "\"arriba.\" appears alone on the last of 3 lines.",
+    "fixHint": "Use text-wrap: pretty or edit the ending so the last line has company.",
+    "snippet": "<p> Esta guía corresponde a la prueba técnica simulada, no a la partida local de arr",
+    "location": {
+      "kind": "element",
+      "selector": "#round-guide-introduction > p:nth-of-type(1)",
+      "rect": {
+        "x": 33,
+        "y": 1926.97,
+        "width": 309,
+        "height": 66
+      },
+      "viewport": {
+        "width": 390,
+        "height": 757
+      },
+      "file": "http://127.0.0.1:4180/"
+    }
+  },
+  {
+    "ruleId": "straggler",
+    "name": "Straggler",
+    "category": "quality",
+    "severity": "advisory",
+    "message": "\"aceptada.\" appears alone on the last of 2 lines.",
+    "fixHint": "Use text-wrap: pretty or edit the ending so the last line has company.",
+    "snippet": "<p> Aún no hay una entrada simulada aceptada.",
+    "location": {
+      "kind": "element",
+      "selector": "#accepted-input-summary",
+      "rect": {
+        "x": 33,
+        "y": 3290.31,
+        "width": 309,
+        "height": 44
+      },
+      "viewport": {
+        "width": 390,
+        "height": 757
+      },
+      "file": "http://127.0.0.1:4180/"
+    }
+  },
+  {
+    "ruleId": "straggler",
+    "name": "Straggler",
+    "category": "quality",
+    "severity": "advisory",
+    "message": "\"hardware.\" appears alone on the last of 7 lines.",
+    "fixHint": "Use text-wrap: pretty or edit the ending so the last line has company.",
+    "snippet": "<p> Solo snapshots aceptados con confirm=true pueden resolver una ronda. Pueden prov",
+    "location": {
+      "kind": "element",
+      "selector": "#device-physical-simulation > p:nth-of-type(1)",
+      "rect": {
+        "x": 33,
+        "y": 4852.22,
+        "width": 309,
+        "height": 154
+      },
+      "viewport": {
+        "width": 390,
+        "height": 757
+      },
+      "file": "http://127.0.0.1:4180/"
+    }
+  }
+]
