@@ -118,7 +118,7 @@ test("firmware host runner supports the optimized strict-warning profile", () =>
     assert.equal(result.error, undefined);
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /profile=optimized-strict/);
-    assert.match(result.stdout, /fixture=byte-identical parser=36\/36 numeric_sweep=16/);
+    assert.match(result.stdout, /fixture=byte-identical parser=38\/38 numeric_sweep=16/);
     assert.deepEqual(readdirSync(isolatedTmp), [], "runner must remove its temporary build directory");
   } finally {
     rmSync(testDirectory, { recursive: true, force: true });

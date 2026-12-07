@@ -5,9 +5,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <iostream>
 #include <limits>
 #include <string>
+
+void runInputEncoderTests();
 
 namespace {
 
@@ -213,77 +214,11 @@ void handlesUint32MaximumAndExactBufferCapacity() {
 
 }  // namespace
 
-int main(int argumentCount, char** arguments) {
-  if (argumentCount == 2 && std::string(arguments[1]) == "--emit-disconnected") {
-    char hello[256]{};
-    char inputs[768]{};
-    if (!ecogrid::firmware::encodeHello(hello, sizeof(hello), 0, 0, "sim-v1")
-        || !ecogrid::firmware::encodeDisconnectedInputs(inputs, sizeof(inputs), 1, 100, "sim-v1")) {
-      return 1;
-    }
-    std::cout << hello << inputs;
-    return 0;
-  }
-  if (argumentCount == 2 && std::string(arguments[1]) == "--emit-boundary") {
-    char hello[256]{};
-    char inputs[768]{};
-    const auto maximum = std::numeric_limits<std::uint32_t>::max();
-    const std::string calibrationVersion(ecogrid::firmware::kMaxCalibrationVersionLength, 'v');
-    if (!ecogrid::firmware::encodeHello(
-            hello, sizeof(hello), maximum, maximum, calibrationVersion.c_str())
-        || !ecogrid::firmware::encodeDisconnectedInputs(
-            inputs, sizeof(inputs), maximum, maximum, calibrationVersion.c_str())) {
-      return 1;
-    }
-    std::cout << hello << inputs;
-    return 0;
-  }
-  if (argumentCount == 2 && std::string(arguments[1]) == "--emit-numeric-sweep") {
-    constexpr std::array<std::uint32_t, 16> values = {
-        0,
-        1,
-        9,
-        10,
-        99,
-        100,
-        999,
-        1000,
-        9999,
-        10000,
-        99999,
-        100000,
-        2147483647,
-        2147483648,
-        std::numeric_limits<std::uint32_t>::max() - 1,
-        std::numeric_limits<std::uint32_t>::max(),
-    };
-
-    for (std::size_t index = 0; index < values.size(); ++index) {
-      char hello[256]{};
-      char inputs[768]{};
-      const auto sequence = values[index];
-      const auto uptime = values[values.size() - index - 1];
-      if (!ecogrid::firmware::encodeHello(
-              hello, sizeof(hello), sequence, uptime, "sweep-v1")
-          || !ecogrid::firmware::encodeDisconnectedInputs(
-              inputs, sizeof(inputs), sequence, uptime, "sweep-v1")) {
-        return 1;
-      }
-      std::cout << hello << inputs;
-    }
-    return 0;
-  }
-  if (argumentCount != 1) {
-    std::cerr << "Usage: protocol-test "
-                 "[--emit-disconnected|--emit-boundary|--emit-numeric-sweep]\n";
-    return 2;
-  }
-
+void runProtocolCoreTests() {
   encodesHelloExactly();
   encodesDisconnectedInputsExactly();
   encodesCalibrationVersionAliasedInsideOutput();
   rejectsUnsafeCalibrationVersions();
   failsClosedWhenTheBufferIsTooSmall();
   handlesUint32MaximumAndExactBufferCapacity();
-  std::cout << "ECO109_PROTOCOL_TESTS=PASS tests=6\n";
 }

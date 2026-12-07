@@ -6,9 +6,11 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { INPUT_FIELDS, parseLine } from "../src/infrastructure/device-protocol/protocol.mjs";
+import { createRoundHostIntegration } from "../src/application/round-session/roundHostIntegration.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixturePath = join(root, "tools/device-simulator/fixtures/v1-device-disconnected.jsonl");
+const nominalInputsFixturePath = join(root, "tools/device-simulator/fixtures/v1-device-nominal-inputs.jsonl");
 const runnerArguments = process.argv.slice(2);
 const supportedArguments = new Set(["--sanitizers", "--strict"]);
 if (runnerArguments.some((argument) => !supportedArguments.has(argument))) {
@@ -49,12 +51,14 @@ try {
     ...(useSanitizers ? ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"] : []),
     "firmware/esp32-c6/protocol_v1.cpp",
     "firmware/esp32-c6/protocol_v1_test.cpp",
+    "firmware/esp32-c6/protocol_v1_inputs_test.cpp",
+    "firmware/esp32-c6/protocol_v1_host_runner.cpp",
     "-o",
     executable,
   ]);
 
   const unitOutput = run(executable).toString("utf8");
-  assert.equal(unitOutput, "ECO109_PROTOCOL_TESTS=PASS tests=6\n");
+  assert.equal(unitOutput, "ECO109_PROTOCOL_TESTS=PASS tests=11\n");
 
   const invalidArguments = spawnSync(executable, ["--unexpected"], {
     cwd: root,
@@ -65,7 +69,7 @@ try {
   assert.equal(invalidArguments.stdout, "");
   assert.equal(
     invalidArguments.stderr,
-    "Usage: protocol-test [--emit-disconnected|--emit-boundary|--emit-numeric-sweep]\n",
+    "Usage: protocol-test [--emit-disconnected|--emit-nominal-inputs|--emit-partial|--emit-boundary|--emit-numeric-sweep]\n",
   );
 
   const emitted = run(executable, ["--emit-disconnected"]);
@@ -88,6 +92,59 @@ try {
       { value: null, status: "disconnected" },
     ])),
   );
+
+  const nominalInputs = run(executable, ["--emit-nominal-inputs"]);
+  assert.deepEqual(
+    nominalInputs,
+    readFileSync(nominalInputsFixturePath),
+    "firmware inputs output must match the nominal fixture byte-for-byte",
+  );
+  const nominalInputLines = nominalInputs.toString("utf8").trimEnd().split(/\r?\n/);
+  assert.equal(nominalInputLines.length, 2, "expected hello followed by one valid inputs snapshot");
+  const nominalInputParsed = nominalInputLines.map(parseLine);
+  assert.ok(nominalInputParsed.every((result) => result.ok), "nominal firmware inputs must pass the canonical parser");
+  assert.equal(nominalInputParsed[0].message.type, "hello");
+  assert.equal(nominalInputParsed[1].message.type, "inputs");
+  if (nominalInputParsed[1].message.type !== "inputs") throw new Error("Expected valid firmware inputs message.");
+  assert.deepEqual(
+    Object.fromEntries(INPUT_FIELDS.map((field) => [field, nominalInputParsed[1].message.values[field]])),
+    {
+      lightProxy: { value: 0.5, status: "valid" },
+      temperature: { value: 24.5, status: "valid" },
+      hydroSetpoint: { value: 0.25, status: "valid" },
+      batteryMode: { value: "idle", status: "valid" },
+      loadPriority: { value: "balanced", status: "valid" },
+      confirm: { value: true, status: "valid" },
+    },
+  );
+
+  const partialLines = run(executable, ["--emit-partial"]).toString("utf8").trimEnd().split("\n");
+  assert.equal(partialLines.length, 2);
+  const partial = partialLines.map(parseLine);
+  assert.ok(partial.every((result) => result.ok));
+  assert.equal(partial[1].message.status, "disconnected");
+  assert.deepEqual(partial[1].message.values, {
+    lightProxy: { value: null, status: "disconnected" },
+    temperature: { value: 24.5, status: "valid" },
+    hydroSetpoint: { value: 0.25, status: "valid" },
+    batteryMode: { value: "charge", status: "valid" },
+    loadPriority: { value: "balanced", status: "valid" },
+    confirm: { value: true, status: "valid" },
+  });
+  let resolutions = 0;
+  const integration = createRoundHostIntegration({
+    manifest: { schemaVersion: "round-lifecycle-manifest/v1", rounds: Array.from({ length: 6 }, (_, index) => ({
+      id: `round-${index}`, event: { type: "synthetic", data: { key: "test" } },
+    })) },
+    seed: "test", resolverVersion: "test", resolve: () => { resolutions += 1; return {}; },
+  });
+  partialLines.forEach((line) => integration.ingest(line));
+  const blocked = integration.confirm("token");
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.reason, "SESSION_RESET_REQUIRED");
+  assert.equal(blocked.state.adapter.transport, "disconnected");
+  assert.ok(Object.values(blocked.state.adapter.values).every((value) => value === null));
+  assert.equal(resolutions, 0);
 
   const boundaryLines = run(executable, ["--emit-boundary"])
     .toString("utf8")
@@ -149,11 +206,11 @@ try {
     assert.equal(inputs.status, "disconnected");
   }
 
-  const parserMessageCount = parsed.length + boundaryParsed.length + sweepParsed.length;
+  const parserMessageCount = parsed.length + nominalInputParsed.length + boundaryParsed.length + sweepParsed.length;
   const instrumentation = useSanitizers ? " sanitizers=address,undefined" : "";
   const profile = useStrictProfile ? " profile=optimized-strict" : "";
   console.log(
-    `ECO109_HOST_VERIFICATION=PASS compiler=g++17${profile}${instrumentation} unit_tests=6 `
+    `ECO109_HOST_VERIFICATION=PASS compiler=g++17${profile}${instrumentation} unit_tests=11 `
       + `fixture=byte-identical parser=${parserMessageCount}/${parserMessageCount} `
       + `numeric_sweep=${sweepValues.length}`,
   );

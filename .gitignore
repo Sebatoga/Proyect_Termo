@@ -5,5 +5,10 @@
 /node_modules/
 /dist/
 
+# ESP-IDF-generated configuration and build output for the generic C6 test app
+/firmware/esp32-c6/idf_test/build/
+/firmware/esp32-c6/idf_test/sdkconfig
+/firmware/esp32-c6/idf_test/sdkconfig.old
+
 # Local CodeGraph index (machine-specific)
 .codegraph/
