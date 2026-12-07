@@ -20,6 +20,12 @@ function run(command, args) {
 }
 
 function browserCommand() {
+  const requested = process.env.ECOGRID_CHROME_BIN;
+  if (requested) {
+    const result = spawnSync(requested, ["--version"], { encoding: "utf8", timeout: 5_000 });
+    if (result.status === 0) return { command: requested, version: result.stdout.trim() };
+    throw new Error(`Requested Chrome executable failed: ${requested}`);
+  }
   for (const command of ["google-chrome", "chromium", "chromium-browser"]) {
     const result = spawnSync(command, ["--version"], { encoding: "utf8", timeout: 5_000 });
     if (result.status === 0) return { command, version: result.stdout.trim() };
@@ -34,20 +40,24 @@ async function builtFiles(directory) {
 }
 
 async function staticScan() {
-  const tracked = run("git", ["ls-files"]).split("\n").filter((file) => /(?:\.html|\.css|\.tsx?|package\.json|tsconfig.*\.json|vite\.config\.ts)$/.test(file) || /^src\/.*\.m(?:j|t)s$/.test(file));
+  const sources = run("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]).split("\0").filter((file) => /(?:\.html|\.css|\.tsx?|package\.json|tsconfig.*\.json|vite\.config\.ts)$/.test(file) || /^src\/.*\.m(?:j|t)s$/.test(file));
   const built = (await builtFiles(dist)).filter((file) => /\.(?:html|css|js)$/.test(file));
   const externalResource = /(?:\b(?:src|href)\s*=|url\s*\(|\b(?:fetch|importScripts)\s*\(|\.open\s*\(\s*["'](?:GET|POST)["']\s*,)\s*["']?\s*(?:https?:)?\/\//i;
   const authoredNetworkApi = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b/;
   const failures = [];
-  for (const file of tracked) {
-    const text = await readFile(path.join(root, file), "utf8");
+  let scannedSources = 0;
+  for (const file of sources) {
+    let text;
+    try { text = await readFile(path.join(root, file), "utf8"); }
+    catch (error) { if (error.code === "ENOENT") continue; throw error; }
+    scannedSources++;
     if (externalResource.test(text) || authoredNetworkApi.test(text)) failures.push(file);
   }
   for (const file of built) {
     if (externalResource.test(await readFile(file, "utf8"))) failures.push(path.relative(root, file));
   }
   if (failures.length) throw new Error(`Forbidden external resource or authored network API: ${failures.join(", ")}`);
-  return { tracked: tracked.length, built: built.length };
+  return { sources: scannedSources, built: built.length };
 }
 
 function startChrome(command, profile) {
@@ -55,11 +65,22 @@ function startChrome(command, profile) {
 }
 
 function stopChrome(chrome) {
-  if (!chrome || chrome.exitCode !== null) return Promise.resolve();
+  if (!chrome || chrome.exitCode !== null || chrome.signalCode !== null) return Promise.resolve();
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => { try { process.kill(-chrome.pid, "SIGKILL"); } catch {} reject(new Error("Chrome cleanup timed out")); }, 3_000);
-    chrome.once("exit", () => { clearTimeout(timer); resolve(); });
-    try { process.kill(-chrome.pid, "SIGTERM"); } catch (error) { clearTimeout(timer); reject(error); }
+    let timer;
+    const onExit = () => { clearTimeout(timer); resolve(); };
+    const fail = (error) => { clearTimeout(timer); chrome.removeListener("exit", onExit); reject(error); };
+    const signal = (name) => {
+      try { process.kill(-chrome.pid, name); }
+      catch (error) { if (error.code !== "ESRCH") { fail(error); return false; } }
+      return true;
+    };
+    chrome.once("exit", onExit);
+    if (!signal("SIGTERM")) return;
+    timer = setTimeout(() => {
+      if (!signal("SIGKILL")) return;
+      timer = setTimeout(() => fail(new Error("Chrome cleanup timed out waiting for exit after SIGKILL")), 3_000);
+    }, 3_000);
   });
 }
 
@@ -125,6 +146,8 @@ async function main() {
   let cdp;
   let profile;
   let cleanupError;
+  let report;
+  let success;
   try {
     server = await startLocalConsole({ buildRoot: dist, host, port });
     const owner = await fetch(productUrl, { signal: AbortSignal.timeout(3_000) });
@@ -159,11 +182,8 @@ async function main() {
     const finalInventory = [...requests.values()];
     if (finalInventory.some(({ url }) => /^https?:/i.test(url) && new URL(url).origin !== new URL(productUrl).origin) || failures.length || errors.length) throw new Error(`Post-shutdown network/runtime failure: ${JSON.stringify({ failures: failures.length, errors: errors.length })}`);
     const lines = finalInventory.map(({ type, status, url }) => `- ${status} ${type} ${url}`);
-    const report = `# ECO-101 offline static production smoke\n\n- Definition: no Internet or external resource dependency while served by a loopback static server.\n- Browser: \`${browser.version}\`.\n- Result: PASS; ${finalInventory.length} product requests, ${errors.length} JavaScript/console errors.\n- Canvas: ${loaded.canvasWidth} × ${loaded.canvasHeight}; displayed ${loaded.rectWidth} × ${loaded.rectHeight}.\n- Static scan: ${scan.tracked} committed source/config files and ${scan.built} built HTML/CSS/JS files.\n- Post-shutdown: shell/canvas remained present for 1,000 ms (${offline.rectWidth} × ${offline.rectHeight}); no refresh was attempted.\n\n## Request inventory\n\n${lines.join("\n")}\n\n## Reproduce\n\n\`npm run test:offline-smoke\`\n\`node --test evidencias/ECO-101/offline-static-smoke/offline-smoke-negative.test.mjs\`\n\n## Limits\n\nNo claim is made for file://, service-worker caching, refresh after shutdown, other browsers, serial/hardware, gameplay, physics, accessibility, or prolonged performance. Generic dormant loader APIs and metadata inside bundled Phaser/Vite are not external resource references; attempted requests are enforced dynamically.\n`;
-    await mkdir(evidenceDir, { recursive: true });
-    await writeFile(path.join(evidenceDir, "report.md"), report);
-    console.log(`CHROME_VERSION=${browser.version}`);
-    console.log(`OFFLINE_STATIC_SMOKE=PASS requests=${finalInventory.length} canvas=${loaded.canvasWidth}x${loaded.canvasHeight} displayed=${loaded.rectWidth}x${loaded.rectHeight} javascript_errors=${errors.length} post_shutdown_ms=1000 static_scan=${scan.tracked}+${scan.built}`);
+    report = `# ECO-101 offline static production smoke\n\n- Definition: no Internet or external resource dependency while served by a loopback static server.\n- Browser: \`${browser.version}\`.\n- Result: PASS; ${finalInventory.length} product requests, ${errors.length} JavaScript/console errors.\n- Canvas: ${loaded.canvasWidth} × ${loaded.canvasHeight}; displayed ${loaded.rectWidth} × ${loaded.rectHeight}.\n- Static scan: ${scan.sources} worktree source/config files and ${scan.built} built HTML/CSS/JS files.\n- Post-shutdown: shell/canvas remained present for 1,000 ms (${offline.rectWidth} × ${offline.rectHeight}); no refresh was attempted.\n\n## Request inventory\n\n${lines.join("\n")}\n\n## Reproduce\n\n\`npm run test:offline-smoke\`\n\`node --test evidencias/ECO-101/offline-static-smoke/offline-smoke-negative.test.mjs\`\n\n## Limits\n\nNo claim is made for file://, service-worker caching, refresh after shutdown, other browsers, serial/hardware, gameplay, physics, accessibility, or prolonged performance. Generic dormant loader APIs and metadata inside bundled Phaser/Vite are not external resource references; attempted requests are enforced dynamically.\n`;
+    success = `OFFLINE_STATIC_SMOKE=PASS requests=${finalInventory.length} canvas=${loaded.canvasWidth}x${loaded.canvasHeight} displayed=${loaded.rectWidth}x${loaded.rectHeight} javascript_errors=${errors.length} post_shutdown_ms=1000 static_scan=${scan.sources}+${scan.built}`;
   } finally {
     cdp?.close();
     if (server) try { await server.close(); } catch (error) { if (error.code !== "ERR_SERVER_NOT_RUNNING") cleanupError = error; }
@@ -171,6 +191,10 @@ async function main() {
     if (profile) try { await rm(profile, { recursive: true, force: true }); } catch (error) { cleanupError ??= error; }
   }
   if (cleanupError) throw new Error(`Cleanup failed: ${cleanupError.message}`);
+  await mkdir(evidenceDir, { recursive: true });
+  await writeFile(path.join(evidenceDir, "report.md"), report);
+  console.log(`CHROME_VERSION=${browser.version}`);
+  console.log(success);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

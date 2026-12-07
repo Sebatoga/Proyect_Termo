@@ -1,7 +1,12 @@
+export interface FocusableActionTarget {
+  readonly disabled: boolean;
+  focus(): void;
+}
+
 export interface SimulatedActionTargets {
-  readonly load: HTMLButtonElement;
-  readonly confirm: HTMLButtonElement;
-  readonly reset: HTMLButtonElement;
+  readonly load: FocusableActionTarget;
+  readonly confirm: FocusableActionTarget;
+  readonly reset: FocusableActionTarget;
 }
 
 export function focusNextSimulatedAction(targets: SimulatedActionTargets): void {

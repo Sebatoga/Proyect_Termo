@@ -1,0 +1,91 @@
+:root {
+  color-scheme: light;
+  --page: #f1f6f2;
+  --text: #102b28;
+  --player: #ffffff;
+  --technical: #e2eee8;
+  --input: #ffffff;
+  --notice: #fff4da;
+  --blocking: #ffe9e7;
+  --border: #476b61;
+  --accent: #126052;
+  --success: #126052;
+  --warning: #805000;
+  --error: #9c2525;
+  --control-text: #102b28;
+  --control-surface: #e0eee7;
+  --control-hover: #c8e2d5;
+  --control-active: #b0d4c3;
+  --primary-text: #102333;
+  --primary-surface: #cee7ff;
+  --primary-hover: #b7daf7;
+  --primary-active: #9ac7ed;
+  --danger-text: #8b1e1e;
+  --danger-surface: #fff1ef;
+  --danger-hover: #ffdad6;
+  --danger-active: #ffc4bd;
+  --disabled-text: #465c55;
+  --disabled-surface: #d6e1da;
+  --focus: #171717;
+  --selection-text: #ffffff;
+  --selection: #165c50;
+  --scrollbar: #476b61;
+  --canvas: #102a2a;
+  /* Four-pixel base; larger steps are 8, 12, 16, 24, 32 and 48px. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.5rem;
+  --space-4: 0.75rem;
+  --space-5: 0.75rem;
+  --space-6: 1rem;
+  --space-7: 1rem;
+  --space-8: 1.5rem;
+  --space-9: 2rem;
+  --space-10: 3rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --type-small: 0.9rem;
+  --type-body: 1rem;
+  --type-mobile: 17px;
+  --type-lead: 1.1rem;
+  --type-h3: 1.375rem;
+  --type-h2: 1.75rem;
+  --type-h1: clamp(2.1875rem, 6vw, 3.5rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #071817;
+    --text: #eef7f4;
+    --player: #102a2a;
+    --technical: #1d302b;
+    --input: #071817;
+    --notice: #2a2619;
+    --blocking: #351d1d;
+    --border: #8fc9bb;
+    --accent: #9ee5d4;
+    --success: #9ee5d4;
+    --warning: #f2cf74;
+    --error: #ffbaba;
+    --control-text: #eef7f4;
+    --control-surface: #23443d;
+    --control-hover: #315b51;
+    --control-active: #3c7063;
+    --primary-text: #102333;
+    --primary-surface: #80c5f4;
+    --primary-hover: #a5daf9;
+    --primary-active: #65aee0;
+    --danger-text: #ffcccc;
+    --danger-surface: #512525;
+    --danger-hover: #6d3030;
+    --danger-active: #853939;
+    --disabled-text: #c4d5ce;
+    --disabled-surface: #344941;
+    --focus: #f5f5f5;
+    --selection-text: #071817;
+    --selection: #9ee5d4;
+    --scrollbar: #8fc9bb;
+    --canvas: #102a2a;
+  }
+}

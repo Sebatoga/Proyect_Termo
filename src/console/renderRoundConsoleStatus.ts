@@ -1,7 +1,12 @@
 import type { RoundConsoleViewModel } from "./createRoundConsoleViewModel";
 
+export interface RoundConsoleStatusTarget {
+  textContent: string | null;
+  dataset: { confirmationAvailable?: string };
+}
+
 export function renderRoundConsoleStatus(
-  target: HTMLElement,
+  target: RoundConsoleStatusTarget,
   viewModel: RoundConsoleViewModel,
 ): void {
   target.textContent = [

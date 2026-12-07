@@ -3,8 +3,11 @@ import Phaser from "phaser";
 import { createSimulatedRoundSession } from "./application/round-session/createSimulatedRoundSession";
 import { ConsoleBootstrapScene } from "./ConsoleBootstrapScene";
 import { createDeviceObservationViewModel } from "./console/createDeviceObservationViewModel";
+import { mountDeviceSerialConnection } from "./console/deviceSerialConnection";
 import { createRoundConsoleViewModel } from "./console/createRoundConsoleViewModel";
 import { focusNextSimulatedAction } from "./console/focusNextSimulatedAction";
+import { mountPhysicalHostSimulation } from "./console/physicalHostSimulation";
+import { mountPhysicalSimulation } from "./console/physicalSimulation";
 import { renderDeviceObservation } from "./console/renderDeviceObservation";
 import { renderProvisionalRoundGuide } from "./console/renderProvisionalRoundGuide";
 import { renderRoundConsoleStatus } from "./console/renderRoundConsoleStatus";
@@ -12,11 +15,21 @@ import { renderSessionNotice } from "./console/renderSessionNotice";
 import { renderSimulatedObservation } from "./console/renderSimulatedObservation";
 import { createGameConfig } from "./createGameConfig";
 import { createHostAdapter } from "./infrastructure/host-adapter/hostAdapter.mjs";
+import "./theme.css";
 import "./styles.css";
+import "./console/diagnostics.css";
+import "./console/physicalSimulation.css";
+
+const physicalRoot = document.querySelector<HTMLElement>("#physical-simulation");
+if (physicalRoot === null) throw new Error("Missing physical simulation section.");
+mountPhysicalSimulation(physicalRoot);
+const physicalHostRoot = document.querySelector<HTMLElement>("#device-physical-simulation");
+if (physicalHostRoot === null) throw new Error("Missing host physical simulation section.");
+const physicalHostSimulation = mountPhysicalHostSimulation(physicalHostRoot);
 
 const statusTarget = document.querySelector<HTMLElement>("#console-status");
 if (statusTarget === null) throw new Error("Missing console status target.");
-const roundGuideContainer = document.querySelector<HTMLElement>("#round-guide");
+const roundGuideContainer = document.querySelector<HTMLElement>("#round-scenario");
 const roundGuideTitle = document.querySelector<HTMLElement>("#round-guide-title");
 const roundGuideQuestion = document.querySelector<HTMLElement>("#round-guide-question");
 if (roundGuideContainer === null || roundGuideTitle === null || roundGuideQuestion === null) {
@@ -113,6 +126,8 @@ renderSession();
 
 let deviceAdapter = createHostAdapter();
 let processedDeviceLines = 0;
+let serialActive = false;
+let deviceSerial: ReturnType<typeof mountDeviceSerialConnection> | null = null;
 const deviceTargets = Object.freeze({
   status: deviceStatus,
   summary: deviceSummary,
@@ -126,34 +141,73 @@ const renderDevice = (): void => {
     deviceTargets,
     createDeviceObservationViewModel(snapshot, processedDeviceLines),
   );
-  processDeviceButton.disabled = false;
-  disconnectDeviceButton.disabled = processedDeviceLines === 0 || snapshot.transport === "disconnected";
+  processDeviceButton.disabled = serialActive;
+  deviceLines.disabled = serialActive;
+  disconnectDeviceButton.disabled = serialActive || processedDeviceLines === 0 || snapshot.transport === "disconnected";
   resetDeviceButton.disabled = processedDeviceLines === 0;
+  deviceSerial?.refreshControls();
+};
+
+const ingestDeviceLine = (line: string) => {
+  const snapshot = deviceAdapter.ingest(line);
+  processedDeviceLines += 1;
+  physicalHostSimulation.ingest(snapshot, performance.now());
+  return snapshot;
 };
 
 processDeviceButton.addEventListener("click", () => {
+  if (serialActive) return;
   const lines = deviceLines.value
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
-  for (const line of lines) {
-    deviceAdapter.ingest(line);
-    processedDeviceLines += 1;
-  }
+  for (const line of lines) ingestDeviceLine(line);
   renderDevice();
 });
 disconnectDeviceButton.addEventListener("click", () => {
+  if (serialActive) return;
   deviceAdapter.disconnect();
+  physicalHostSimulation.disconnect();
   renderDevice();
 });
 resetDeviceButton.addEventListener("click", () => {
   deviceAdapter = createHostAdapter();
+  physicalHostSimulation.reset();
   processedDeviceLines = 0;
   deviceLines.value = "";
+  deviceSerial?.invalidateInputs();
   renderDevice();
-  deviceLines.focus();
+  if (!serialActive) deviceLines.focus();
 });
 renderDevice();
+
+const connectSerialButton = document.querySelector<HTMLButtonElement>("#connect-serial");
+const disconnectSerialButton = document.querySelector<HTMLButtonElement>("#disconnect-serial");
+const serialConnectionStatus = document.querySelector<HTMLElement>("#serial-connection-status");
+if (connectSerialButton === null || disconnectSerialButton === null || serialConnectionStatus === null) {
+  throw new Error("Missing Web Serial controls.");
+}
+deviceSerial = mountDeviceSerialConnection({
+  connectButton: connectSerialButton,
+  disconnectButton: disconnectSerialButton,
+  status: serialConnectionStatus,
+}, navigator.serial ?? null, {
+  canConnect: () => processedDeviceLines === 0,
+  ingestLine(line) {
+    const snapshot = ingestDeviceLine(line);
+    renderDevice();
+    return snapshot;
+  },
+  disconnect() {
+    deviceAdapter.disconnect();
+    physicalHostSimulation.disconnect();
+    renderDevice();
+  },
+  manualInputBlocked(blocked) {
+    serialActive = blocked;
+    renderDevice();
+  },
+});
 
 const gameConfig: Phaser.Types.Core.GameConfig = createGameConfig({
   renderer: Phaser.AUTO,

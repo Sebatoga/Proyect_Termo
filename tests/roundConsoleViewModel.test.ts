@@ -1,28 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  EXPECTED_ROUND_COUNT,
-  type RoundSessionSnapshot,
-} from "../src/application/round-session/roundSessionPort";
+import { EXPECTED_ROUND_COUNT } from "../src/application/round-session/roundSessionPort";
 import {
   createRoundConsoleViewModel,
   MAX_CURRENT_ROUND_ID_LENGTH,
   MAX_REASON_CODE_LENGTH,
 } from "../src/console/createRoundConsoleViewModel";
-import { focusNextSimulatedAction } from "../src/console/focusNextSimulatedAction";
-import { renderProvisionalRoundGuide } from "../src/console/renderProvisionalRoundGuide";
-import { renderRoundConsoleStatus } from "../src/console/renderRoundConsoleStatus";
-import { renderSessionNotice } from "../src/console/renderSessionNotice";
-
-const activeSnapshot = (overrides: Partial<RoundSessionSnapshot> = {}): RoundSessionSnapshot => ({
-  status: "waiting-input",
-  roundIndex: 1,
-  roundCount: EXPECTED_ROUND_COUNT,
-  currentRoundId: "round-2",
-  reasonCode: "ENTRADA_PENDIENTE",
-  confirmationAllowed: false,
-  ...overrides,
-});
+import { activeSnapshot } from "./roundConsoleFixtures";
 
 describe("round console view model", () => {
   it("exports the fixed six-round product contract", () => {
@@ -57,7 +41,8 @@ describe("round console view model", () => {
       allowed,
       text: `Confirmación disponible: ${allowed ? "sí" : "no"}.`,
     });
-    expect(viewModel.status.reasonText).toBe("Motivo: ENTRADA_PENDIENTE.");
+    expect(viewModel.status.reasonCode).toBe(snapshot.reasonCode);
+    expect(viewModel.status.reasonText).toContain(snapshot.reasonCode);
   });
 
   it.each([
@@ -85,7 +70,7 @@ describe("round console view model", () => {
     activeSnapshot({ roundIndex: Number.MAX_SAFE_INTEGER + 1 }),
     activeSnapshot({ currentRoundId: "r".repeat(MAX_CURRENT_ROUND_ID_LENGTH + 1) }),
     activeSnapshot({ reasonCode: "R".repeat(MAX_REASON_CODE_LENGTH + 1) }),
-    { ...activeSnapshot(), status: "unknown" } as unknown as RoundSessionSnapshot,
+    { ...activeSnapshot(), status: "unknown" },
   ])("fails closed for invalid bounds or combinations", (snapshot) => {
     const viewModel = createRoundConsoleViewModel(snapshot);
 
@@ -214,6 +199,8 @@ describe("round console view model", () => {
     }));
 
     expect(viewModel.notice).toMatchObject({ level, title });
+    expect(viewModel.status.reasonCode).toBe(reasonCode);
+    expect(viewModel.status.reasonText).toContain(reasonCode);
   });
 
   it.each([
@@ -226,239 +213,5 @@ describe("round console view model", () => {
     }),
   ])("does not show an alert when no action is required", (snapshot) => {
     expect(createRoundConsoleViewModel(snapshot).notice).toBeNull();
-  });
-
-  it("renders operational status without duplicating the round guide", () => {
-    const target = { textContent: null, dataset: {} } as unknown as HTMLElement;
-    const viewModel = createRoundConsoleViewModel(activeSnapshot({
-      status: "ready",
-      confirmationAllowed: true,
-    }));
-
-    renderRoundConsoleStatus(target, viewModel);
-
-    expect(target.textContent).toContain("ronda 2 de 6");
-    expect(target.textContent).not.toContain("Temperatura alta");
-    expect(target.textContent).not.toContain("Pregunta guía:");
-    expect(target.textContent).toContain("Motivo: ENTRADA_PENDIENTE");
-    expect(target.textContent).toContain("Confirmación disponible: sí");
-    expect(target.dataset.confirmationAvailable).toBe("true");
-  });
-
-  it("renders the provisional round guide in dedicated semantic targets", () => {
-    const container = { hidden: true, dataset: {} } as unknown as HTMLElement;
-    const title = { textContent: null } as unknown as HTMLElement;
-    const question = { textContent: null } as unknown as HTMLElement;
-
-    renderProvisionalRoundGuide(
-      { container, title, question },
-      createRoundConsoleViewModel(activeSnapshot()),
-    );
-
-    expect(container.hidden).toBe(false);
-    expect(container.dataset.eventKey).toBe("high-temperature");
-    expect(title.textContent).toBe("Temperatura alta");
-    expect(question.textContent).toBe(
-      "¿Cómo cambia la estrategia cuando el panel trabaja más caliente?",
-    );
-  });
-
-  it("hides and clears the guide when no active round is available", () => {
-    const container = {
-      hidden: false,
-      dataset: { eventKey: "stale" },
-    } as unknown as HTMLElement;
-    const title = { textContent: "stale" } as unknown as HTMLElement;
-    const question = { textContent: "stale" } as unknown as HTMLElement;
-
-    renderProvisionalRoundGuide(
-      { container, title, question },
-      createRoundConsoleViewModel(null),
-    );
-
-    expect(container.hidden).toBe(true);
-    expect(container.dataset.eventKey).toBeUndefined();
-    expect(title.textContent).toBe("");
-    expect(question.textContent).toBe("");
-  });
-
-  it("renders and clears session notices without relying on color", () => {
-    const container = {
-      hidden: true,
-      dataset: {},
-    } as unknown as HTMLElement;
-    const label = { textContent: null } as unknown as HTMLElement;
-    const title = { textContent: null } as unknown as HTMLElement;
-    const message = { textContent: null } as unknown as HTMLElement;
-    const targets = { container, label, title, message };
-
-    renderSessionNotice(
-      targets,
-      createRoundConsoleViewModel(activeSnapshot({ reasonCode: "MALFORMED_JSON" })),
-    );
-    expect(container.hidden).toBe(false);
-    expect(container.dataset.level).toBe("attention");
-    expect(label.textContent).toBe("Atención");
-    expect(title.textContent).toBe("Entrada rechazada o pendiente");
-    expect(message.textContent).toContain("antes de confirmar");
-
-    renderSessionNotice(
-      targets,
-      createRoundConsoleViewModel(activeSnapshot({
-        status: "ready",
-        reasonCode: "SNAPSHOT_READY",
-        confirmationAllowed: true,
-      })),
-    );
-    expect(container.hidden).toBe(true);
-    expect(container.dataset.level).toBeUndefined();
-    expect(label.textContent).toBe("");
-    expect(title.textContent).toBe("");
-    expect(message.textContent).toBe("");
-  });
-
-  it("renders untrusted-looking bounded text literally through textContent", () => {
-    const target = { textContent: null, dataset: {} } as unknown as HTMLElement;
-    renderRoundConsoleStatus(target, createRoundConsoleViewModel(activeSnapshot({ reasonCode: "<img src=x>" })));
-    expect(target.textContent).toContain("Motivo: <img src=x>.");
-    expect((target as unknown as { innerHTML?: string }).innerHTML).toBeUndefined();
-  });
-});
-
-describe("product layer constraints", () => {
-  const sources = import.meta.glob("../src/**/*.{ts,mjs}", {
-    eager: true,
-    query: "?raw",
-    import: "default",
-  }) as Record<string, string>;
-
-  it("keeps application and mapper layers independent from presentation runtimes", () => {
-    const nonPresentation = Object.entries(sources)
-      .filter(([path]) => path.includes("/application/") || path.includes("/infrastructure/"))
-      .map(([, source]) => source)
-      .join("\n");
-    const mapper = sources["../src/console/createRoundConsoleViewModel.ts"];
-
-    expect(nonPresentation).not.toMatch(/phaser|document|window|HTMLElement|Canvas|from\s+["']node:|process\.|\bBuffer\b/i);
-    expect(mapper).not.toMatch(/phaser/i);
-  });
-
-  it("does not import reference tools or excluded product behavior", () => {
-    const allSources = Object.values(sources).join("\n");
-
-    expect(allSources).not.toMatch(/from\s+["'][^"']*tools\//);
-    const excludedBehavior = new RegExp([
-      "serial",
-      "Web" + "Socket",
-      "XMLHttp" + "Request",
-      "Event" + "Source",
-      "send" + "Beacon",
-      "import" + "Scripts",
-      "fe" + "tch\\(",
-      "localStorage",
-      "Math\\.random",
-      "resolveRound",
-    ].join("|"));
-    expect(allSources).not.toMatch(excludedBehavior);
-  });
-});
-
-describe("simulated action focus", () => {
-  const button = (disabled: boolean, name: string, calls: string[]): HTMLButtonElement => ({
-    disabled,
-    focus: () => calls.push(name),
-  }) as unknown as HTMLButtonElement;
-
-  it.each([
-    [false, true, true, "load"],
-    [true, false, true, "confirm"],
-    [true, true, false, "reset"],
-  ] as const)("focuses the single enabled next action", (
-    loadDisabled,
-    confirmDisabled,
-    resetDisabled,
-    expected,
-  ) => {
-    const calls: string[] = [];
-
-    focusNextSimulatedAction({
-      load: button(loadDisabled, "load", calls),
-      confirm: button(confirmDisabled, "confirm", calls),
-      reset: button(resetDisabled, "reset", calls),
-    });
-
-    expect(calls).toEqual([expected]);
-  });
-
-  it("uses confirmation, load, then reset as a deterministic priority", () => {
-    const calls: string[] = [];
-
-    focusNextSimulatedAction({
-      load: button(false, "load", calls),
-      confirm: button(false, "confirm", calls),
-      reset: button(false, "reset", calls),
-    });
-
-    expect(calls).toEqual(["confirm"]);
-  });
-
-  it("does not move focus when every action is disabled", () => {
-    const calls: string[] = [];
-
-    focusNextSimulatedAction({
-      load: button(true, "load", calls),
-      confirm: button(true, "confirm", calls),
-      reset: button(true, "reset", calls),
-    });
-
-    expect(calls).toEqual([]);
-  });
-});
-
-describe("simulated action markup", () => {
-  const html = import.meta.glob("../index.html", {
-    eager: true,
-    query: "?raw",
-    import: "default",
-  })["../index.html"] as string;
-
-  it("groups native actions with an explicit legend and help relation", () => {
-    expect(html).toMatch(
-      /<fieldset[\s\S]*class="simulation-actions"[\s\S]*aria-describedby="simulation-actions-help"[\s\S]*>/,
-    );
-    expect(html).toContain("<legend>Acciones de la prueba simulada</legend>");
-    expect(html).toContain('id="simulation-actions-help"');
-  });
-
-  it.each([
-    "load-simulated-input",
-    "confirm-simulated-round",
-    "reset-simulated-session",
-  ])("keeps %s as a native non-submit button", (id) => {
-    expect(html).toMatch(new RegExp(`<button id="${id}" type="button"`));
-  });
-});
-
-describe("skip navigation markup", () => {
-  const html = import.meta.glob("../index.html", {
-    eager: true,
-    query: "?raw",
-    import: "default",
-  })["../index.html"] as string;
-
-  it("places a descriptive skip link before the main landmark", () => {
-    const skipIndex = html.indexOf(
-      '<a class="skip-link" href="#main-content">Saltar al contenido principal</a>',
-    );
-    const mainIndex = html.indexOf('<main');
-
-    expect(skipIndex).toBeGreaterThan(-1);
-    expect(mainIndex).toBeGreaterThan(skipIndex);
-  });
-
-  it("provides a programmatically focusable main target", () => {
-    expect(html).toMatch(
-      /<main[\s\S]*id="main-content"[\s\S]*aria-labelledby="console-title"[\s\S]*tabindex="-1"/,
-    );
   });
 });

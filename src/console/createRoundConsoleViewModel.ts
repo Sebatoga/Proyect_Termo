@@ -194,7 +194,7 @@ export function createRoundConsoleViewModel(value: unknown): RoundConsoleViewMod
     code,
     text: statusText[code],
     reasonCode,
-    reasonText: `Motivo: ${reasonCode}.`,
+    reasonText: `Código técnico: ${reasonCode}.`,
   });
   const progress = Object.freeze({
     index: hasProgress ? snapshot.roundIndex : null,

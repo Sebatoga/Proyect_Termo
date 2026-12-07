@@ -1,0 +1,251 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { FakeWebSerialPort } from "./fakeWebSerialPort";
+
+vi.mock("phaser", () => ({ default: { AUTO: 0, Scale: { FIT: 0, CENTER_BOTH: 0 }, Game: class {}, Scene: class {} } }));
+
+class ElementStub extends EventTarget {
+  textContent = "";
+  hidden = false;
+  disabled = false;
+  value = "auto";
+  valueAsNumber = 1;
+  validity = { valid: true };
+  dataset: Record<string, string> = {};
+  children: ElementStub[] = [];
+  private readonly attributes = new Map<string, string>();
+  constructor(private readonly elements: Map<string, ElementStub>) { super(); }
+  querySelector(selector: string): ElementStub | null { return this.elements.get(selector) ?? null; }
+  getAttribute(name: string): string | null { return this.attributes.get(name) ?? null; }
+  setAttribute(name: string, value: string): void { this.attributes.set(name, value); }
+  removeAttribute(name: string): void { this.attributes.delete(name); }
+  replaceChildren(...children: ElementStub[]): void { this.children = children; }
+  append(...children: ElementStub[]): void { this.children.push(...children); }
+  reset(): void {}
+  focus(): void {}
+}
+
+beforeEach(() => {
+  vi.stubGlobal("navigator", { serial: undefined });
+  vi.stubGlobal("window", {
+    setInterval: (callback: () => void, milliseconds: number) => globalThis.setInterval(callback, milliseconds),
+    clearInterval: (timer: number) => globalThis.clearInterval(timer),
+    addEventListener: () => undefined,
+  });
+});
+
+afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+
+async function mountEntry(): Promise<(selector: string) => ElementStub> {
+  const elements = new Map<string, ElementStub>();
+  const element = (selector: string): ElementStub => {
+    let target = elements.get(selector);
+    if (!target) { target = new ElementStub(elements); elements.set(selector, target); }
+    return target;
+  };
+  const root = element("#physical-simulation");
+  root.querySelector = (selector: string) => element(selector);
+  element("#device-physical-simulation").querySelector = (selector: string) => element(selector);
+  vi.stubGlobal("document", { querySelector: element, createElement: () => new ElementStub(elements) });
+  await import("../src/main");
+  return element;
+}
+
+it("associates a hydro error with the invalid field and clears it after correction", async () => {
+  const element = await mountEntry();
+  const hydro = element("#physical-hydro");
+  const error = element("#physical-error");
+  const progress = element("#physical-progress");
+  const initialProgress = progress.textContent;
+  hydro.valueAsNumber = 4;
+  element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
+
+  expect(progress.textContent).toBe(initialProgress);
+  expect(element("#physical-history").children).toHaveLength(0);
+  expect(error.hidden).toBe(false);
+  expect.soft(hydro.getAttribute("aria-invalid")).toBe("true");
+  expect.soft((hydro.getAttribute("aria-describedby") ?? "").split(/\s+/)).toContain("physical-error");
+
+  hydro.valueAsNumber = 1;
+  element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
+  expect(hydro.getAttribute("aria-invalid")).not.toBe("true");
+  expect((hydro.getAttribute("aria-describedby") ?? "").split(/\s+/)).not.toContain("physical-error");
+  expect(error.hidden).toBe(true);
+  expect(progress.textContent).not.toBe(initialProgress);
+  expect(element("#physical-history").children).toHaveLength(1);
+});
+
+it("hides the round instruction on completion and restores it on reset", async () => {
+  const element = await mountEntry();
+  const progress = element("#physical-progress");
+  const instruction = element("#physical-instruction");
+  const initialProgress = progress.textContent;
+  expect(instruction.hidden).toBe(false);
+  for (let round = 0; round < 6; round += 1) {
+    element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
+  }
+
+  expect(element("#physical-history").children).toHaveLength(6);
+  expect(progress.textContent).not.toBe(initialProgress);
+  expect(element("#physical-confirm").disabled).toBe(true);
+  expect.soft(instruction.hidden).toBe(true);
+
+  element("#physical-reset").dispatchEvent(new Event("click"));
+  expect(progress.textContent).toBe(initialProgress);
+  expect(element("#physical-history").children).toHaveLength(0);
+  expect(element("#physical-confirm").disabled).toBe(false);
+  expect(instruction.hidden).toBe(false);
+});
+
+it("initializes and advances the physical simulation through the application entry point", async () => {
+  const elements = new Map<string, ElementStub>();
+  const element = (id: string): ElementStub => {
+    let target = elements.get(id);
+    if (!target) { target = new ElementStub(elements); elements.set(id, target); }
+    return target;
+  };
+  for (const id of ["physical-simulation", "physical-form", "physical-hydro", "physical-battery", "physical-progress", "physical-error", "physical-confirm", "physical-reset", "physical-empty", "physical-history", "physical-result", "console-status", "round-scenario", "round-guide-title", "round-guide-question", "session-notice", "session-notice-label", "session-notice-title", "session-notice-message", "load-simulated-input", "confirm-simulated-round", "reset-simulated-session", "run-malformed-input-diagnostic", "observation-announcement", "accepted-input-summary", "accepted-input-values", "simulated-trace", "device-panel", "connect-serial", "disconnect-serial", "serial-connection-status", "device-lines", "process-device-lines", "disconnect-device", "reset-device-reading", "device-status", "device-summary", "device-issue", "device-values", "device-announcement", "device-physical-simulation", "device-physical-status", "device-physical-empty", "device-physical-history"]) element(`#${id}`);
+  for (const id of ["physical-battery-error", "physical-form-error", "physical-battery-help", "physical-instruction"]) element(`#${id}`);
+  vi.stubGlobal("document", { querySelector: (selector: string) => elements.get(selector) ?? null, createElement: () => new ElementStub(elements) });
+
+  await import("../src/main");
+  element("#physical-battery").value = "idle";
+  const submit = new Event("submit", { cancelable: true });
+  element("#physical-form").dispatchEvent(submit);
+
+  expect(submit.defaultPrevented).toBe(true);
+  expect(element("#physical-history").children).toHaveLength(1);
+  expect(element("#physical-empty").hidden).toBe(true);
+  expect(element("#physical-history").children[0]?.textContent).toContain("batería inactiva");
+
+  element("#device-lines").value = [
+    JSON.stringify({ type: "hello", protocolVersion: 1, sequence: 0, uptimeMs: 0, calibrationVersion: "sim-v1", status: "valid", capabilities: ["inputs", "output"] }),
+    ...Array.from({ length: 6 }, (_, index) => JSON.stringify({
+      type: "inputs", protocolVersion: 1, sequence: index + 1, uptimeMs: (index + 1) * 100, calibrationVersion: "sim-v1", status: "valid",
+      values: {
+        lightProxy: { value: index === 4 ? 0.2 : 0.72, status: "valid" }, temperature: { value: index === 1 ? 40 : 24.5, status: "valid" },
+        hydroSetpoint: { value: 0.4, status: "valid" }, batteryMode: { value: index === 2 ? "charge" : "idle", status: "valid" },
+        loadPriority: { value: index === 3 ? "critical" : "balanced", status: "valid" }, confirm: { value: true, status: "valid" },
+      },
+    })),
+  ].join("\n");
+  element("#process-device-lines").dispatchEvent(new Event("click"));
+
+  expect(element("#device-physical-history").children).toHaveLength(6);
+  expect(element("#device-physical-status").textContent).toContain("Se completaron seis rondas");
+  expect(element("#device-physical-status").textContent).toContain("Resultado provisional:");
+});
+
+it("feeds serial JSON Lines through the canonical adapter and physical host bridge", async () => {
+  const port = new FakeWebSerialPort();
+  vi.stubGlobal("navigator", { serial: { requestPort: async () => port } });
+  const elements = new Map<string, ElementStub>();
+  const element = (id: string): ElementStub => {
+    let target = elements.get(id);
+    if (!target) { target = new ElementStub(elements); elements.set(id, target); }
+    return target;
+  };
+  for (const id of ["physical-simulation", "physical-form", "physical-hydro", "physical-battery", "physical-progress", "physical-error", "physical-confirm", "physical-reset", "physical-empty", "physical-history", "physical-result", "console-status", "round-scenario", "round-guide-title", "round-guide-question", "session-notice", "session-notice-label", "session-notice-title", "session-notice-message", "load-simulated-input", "confirm-simulated-round", "reset-simulated-session", "run-malformed-input-diagnostic", "observation-announcement", "accepted-input-summary", "accepted-input-values", "simulated-trace", "device-panel", "connect-serial", "disconnect-serial", "serial-connection-status", "device-lines", "process-device-lines", "disconnect-device", "reset-device-reading", "device-status", "device-summary", "device-issue", "device-values", "device-announcement", "device-physical-simulation", "device-physical-status", "device-physical-empty", "device-physical-history"]) element(`#${id}`);
+  for (const id of ["physical-battery-error", "physical-form-error", "physical-battery-help", "physical-instruction"]) element(`#${id}`);
+  vi.stubGlobal("document", { querySelector: (selector: string) => elements.get(selector) ?? null, createElement: () => new ElementStub(elements) });
+
+  await import("../src/main");
+  element("#connect-serial").dispatchEvent(new Event("click"));
+  await port.waitForWrites(1);
+
+  expect(port.openedBaudRate).toBe(115200);
+  expect(JSON.parse(port.writes[0] ?? "null")).toMatchObject({
+    type: "output",
+    sequence: 0,
+    leds: { connection: "on", inputStatus: "alert", supply: "off", reserveAlert: "on" },
+  });
+  expect(element("#process-device-lines").disabled).toBe(true);
+
+  const messages = [
+    {
+      type: "hello", protocolVersion: 1, sequence: 0, uptimeMs: 0,
+      calibrationVersion: "serial-test-v1", status: "valid", capabilities: ["inputs", "output"],
+    },
+    ...Array.from({ length: 6 }, (_, index) => ({
+      type: "inputs", protocolVersion: 1, sequence: index + 1, uptimeMs: (index + 1) * 80,
+      calibrationVersion: "serial-test-v1", status: "valid",
+      values: {
+        lightProxy: { value: 0.72, status: "valid" },
+        temperature: { value: 24.5, status: "valid" },
+        hydroSetpoint: { value: 0.4, status: "valid" },
+        batteryMode: { value: "idle", status: "valid" },
+        loadPriority: { value: "balanced", status: "valid" },
+        confirm: { value: true, status: "valid" },
+      },
+    })),
+  ];
+  port.push(`${messages.map((message) => JSON.stringify(message)).join("\n")}\n`);
+
+  await vi.waitFor(() => {
+    expect(element("#device-physical-history").children).toHaveLength(6);
+  });
+  expect(element("#device-status").dataset.level).toBe("valid");
+  expect(element("#device-physical-status").textContent).toContain("Se completaron seis rondas");
+  expect(element("#device-physical-history").children[0]?.textContent).toContain("Ronda 1:");
+  expect(element("#device-physical-history").children[5]?.textContent).toContain("Ronda 6:");
+
+  const writesBeforeClose = port.writes.length;
+  element("#disconnect-serial").dispatchEvent(new Event("click"));
+  await port.waitForWrites(writesBeforeClose + 1);
+  await vi.waitFor(() => { expect(port.closeCalls).toBe(1); });
+
+  const safeOutput = JSON.parse(port.writes.at(-1) ?? "null");
+  expect(safeOutput.leds).toEqual({
+    connection: "off", inputStatus: "alert", supply: "off", reserveAlert: "on",
+  });
+  expect(port.writes.every((line) => JSON.parse(line).leds.supply === "off")).toBe(true);
+  expect(element("#device-status").dataset.level).toBe("disconnected");
+  expect(element("#device-summary").textContent).toContain("seis valores quedan vacíos");
+  expect(element("#reset-device-reading").disabled).toBe(false);
+});
+
+it("keeps serial connection disabled after manual device lines until reset", async () => {
+  const port = new FakeWebSerialPort();
+  const requestPort = vi.fn(async () => port);
+  vi.stubGlobal("navigator", { serial: { requestPort } });
+  const elements = new Map<string, ElementStub>();
+  const element = (id: string): ElementStub => {
+    let target = elements.get(id);
+    if (!target) { target = new ElementStub(elements); elements.set(id, target); }
+    return target;
+  };
+  for (const id of ["physical-simulation", "physical-form", "physical-hydro", "physical-battery", "physical-progress", "physical-error", "physical-confirm", "physical-reset", "physical-empty", "physical-history", "physical-result", "console-status", "round-scenario", "round-guide-title", "round-guide-question", "session-notice", "session-notice-label", "session-notice-title", "session-notice-message", "load-simulated-input", "confirm-simulated-round", "reset-simulated-session", "run-malformed-input-diagnostic", "observation-announcement", "accepted-input-summary", "accepted-input-values", "simulated-trace", "device-panel", "connect-serial", "disconnect-serial", "serial-connection-status", "device-lines", "process-device-lines", "disconnect-device", "reset-device-reading", "device-status", "device-summary", "device-issue", "device-values", "device-announcement", "device-physical-simulation", "device-physical-status", "device-physical-empty", "device-physical-history"]) element(`#${id}`);
+  for (const id of ["physical-battery-error", "physical-form-error", "physical-battery-help", "physical-instruction"]) element(`#${id}`);
+  vi.stubGlobal("document", { querySelector: (selector: string) => elements.get(selector) ?? null, createElement: () => new ElementStub(elements) });
+
+  await import("../src/main");
+  element("#device-lines").value = [
+    JSON.stringify({ type: "hello", protocolVersion: 1, sequence: 0, uptimeMs: 0, calibrationVersion: "sim-v1", status: "valid", capabilities: ["inputs", "output"] }),
+    JSON.stringify({
+      type: "inputs", protocolVersion: 1, sequence: 1, uptimeMs: 100, calibrationVersion: "sim-v1", status: "valid",
+      values: {
+        lightProxy: { value: 0.72, status: "valid" }, temperature: { value: 24.5, status: "valid" },
+        hydroSetpoint: { value: 0.4, status: "valid" }, batteryMode: { value: "idle", status: "valid" },
+        loadPriority: { value: "balanced", status: "valid" }, confirm: { value: true, status: "valid" },
+      },
+    }),
+  ].join("\n");
+  element("#process-device-lines").dispatchEvent(new Event("click"));
+
+  expect(element("#connect-serial").disabled).toBe(true);
+  element("#connect-serial").dispatchEvent(new Event("click"));
+  expect(requestPort).not.toHaveBeenCalled();
+
+  element("#reset-device-reading").dispatchEvent(new Event("click"));
+  expect(element("#connect-serial").disabled).toBe(false);
+  const opened = port.waitForWrites(1);
+  element("#connect-serial").dispatchEvent(new Event("click"));
+  try {
+    await opened;
+    expect(requestPort).toHaveBeenCalledTimes(1);
+    expect(port.openedBaudRate).toBe(115200);
+  } finally {
+    const closed = port.waitForClose();
+    element("#disconnect-serial").dispatchEvent(new Event("click"));
+    await closed;
+  }
+});

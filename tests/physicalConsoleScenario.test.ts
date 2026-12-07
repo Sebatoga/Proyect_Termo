@@ -1,0 +1,48 @@
+import { expect, it } from "vitest";
+import { createPhysicalRoundSession } from "../src/application/round-session/createPhysicalRoundSession";
+import { physicalScenario } from "../src/console/physicalScenario";
+
+it("runs the console example through six decisions and starts a fresh session", () => {
+  const created = createPhysicalRoundSession(physicalScenario);
+  if (!created.ok) throw new Error(created.reason);
+  const game = created.session;
+  const rejected = game.confirm({ requestedM3s: -1, batteryMode: "auto" });
+  expect(rejected.ok).toBe(false);
+  expect(game.snapshot().roundIndex).toBe(0);
+  for (const batteryMode of ["auto", "reserve", "discharge", "auto", "reserve", "discharge"] as const) {
+    expect(game.confirm({ requestedM3s: 1, batteryMode }).ok).toBe(true);
+  }
+  const finished = game.snapshot();
+  expect(finished.history).toHaveLength(6);
+  expect(finished.scorecard.outcome).not.toBe("incomplete");
+  const restarted = createPhysicalRoundSession(physicalScenario);
+  if (!restarted.ok) throw new Error(restarted.reason);
+  expect(restarted.session.snapshot().roundIndex).toBe(0);
+  expect(restarted.session.snapshot().batteryEnergyKWh).toBe(2);
+});
+
+it("applies the six event conditions to the models and reproduces the same run", () => {
+  const play = () => {
+    const created = createPhysicalRoundSession(physicalScenario);
+    if (!created.ok) throw new Error(created.reason);
+    for (let index = 0; index < 6; index += 1) {
+      const result = created.session.confirm({ requestedM3s: 1, batteryMode: "reserve" });
+      if (!result.ok) throw new Error(result.reason);
+    }
+    return created.session.snapshot();
+  };
+  const first = play();
+  expect(play()).toEqual(first);
+  const [base, heat, river, peak, light, combined] = first.history;
+  expect(heat.generation.pv.nextCellC).toBeGreaterThan(base.generation.pv.nextCellC);
+  expect(river.generation.hydro.turbineM3s).toBe(0.5);
+  expect(river.generation.hydro.bypassM3s).toBe(1);
+  expect(peak.scorecardRound.demand.critical).toBe(1);
+  expect(light.generation.pv.powerKW).toBeLessThan(base.generation.pv.powerKW);
+  expect(combined.generation.hydro.turbineM3s).toBe(0.5);
+  expect(combined.scorecardRound.demand.critical).toBe(1);
+  expect(combined.generation.pv.powerKW).toBeLessThan(base.generation.pv.powerKW);
+  expect(first.simulatedS).toBe(360);
+  expect(first.scorecard.outcome).not.toBe("incomplete");
+  expect(createPhysicalRoundSession(physicalScenario).ok).toBe(true);
+});

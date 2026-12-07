@@ -1,10 +1,10 @@
 import type { RoundConsoleViewModel } from "./createRoundConsoleViewModel";
 
 export interface SessionNoticeTargets {
-  readonly container: HTMLElement;
-  readonly label: HTMLElement;
-  readonly title: HTMLElement;
-  readonly message: HTMLElement;
+  readonly container: { hidden: boolean | string; dataset: { level?: string } };
+  readonly label: { textContent: string | null };
+  readonly title: { textContent: string | null };
+  readonly message: { textContent: string | null };
 }
 
 export function renderSessionNotice(

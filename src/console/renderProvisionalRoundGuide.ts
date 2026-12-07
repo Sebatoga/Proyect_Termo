@@ -1,9 +1,9 @@
 import type { RoundConsoleViewModel } from "./createRoundConsoleViewModel";
 
 export interface ProvisionalRoundGuideTargets {
-  readonly container: HTMLElement;
-  readonly title: HTMLElement;
-  readonly question: HTMLElement;
+  readonly container: { hidden: boolean | string; dataset: { eventKey?: string } };
+  readonly title: { textContent: string | null };
+  readonly question: { textContent: string | null };
 }
 
 export function renderProvisionalRoundGuide(

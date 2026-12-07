@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Bootstrap de la consola local secundaria de EcoGrid"
+      content="Juego cooperativo digital local de EcoGrid"
     />
     <title>EcoGrid | Consola local</title>
   </head>
@@ -19,16 +19,52 @@
       tabindex="-1"
     >
       <header class="console-header">
-        <p class="console-label">Consola local secundaria</p>
-        <h1 id="console-title">EcoGrid: Ciudad al Límite</h1>
-        <p>
-          Este modo simulado no reemplaza el tablero físico ni representa una
-          partida completa o científicamente validada.
-        </p>
+        <h1 id="console-title">Partida cooperativa</h1>
+        <p>Juego cooperativo digital: así es EcoGrid: Ciudad al Límite. Abastezcan juntos la ciudad en seis rondas.</p>
       </header>
 
+      <section id="physical-simulation" class="physical-simulation" aria-labelledby="physical-title">
+        <h2 id="physical-title">Decisiones de la ronda</h2>
+        <p>Escenario ficticio: sin sensores ni mediciones. Modelos y resultados provisionales, no validados ni predictivos.</p>
+        <p id="physical-progress" role="status" aria-live="polite"></p>
+        <p id="physical-instruction">Elijan y confirmen sus decisiones en cada ronda.</p>
+        <form id="physical-form" novalidate>
+          <label for="physical-hydro">Consigna hidro (m³/s, de 0 a 3)</label>
+          <input id="physical-hydro" type="number" inputmode="decimal" min="0" max="3" step="0.1" value="1" aria-describedby="physical-hydro-help" required>
+          <p id="physical-hydro-help" class="physical-help">Pidan agua para generar y dejen una parte en el río.</p>
+          <p id="physical-error" role="alert" hidden></p>
+          <label for="physical-battery">Modo de batería</label>
+          <select id="physical-battery" aria-describedby="physical-battery-help">
+            <option value="idle">Inactiva</option>
+            <option value="auto">Automático</option>
+            <option value="reserve">Reserva</option>
+            <option value="discharge">Descarga</option>
+          </select>
+          <p id="physical-battery-help" class="physical-help">No carga ni descarga.</p>
+          <p id="physical-battery-error" role="alert" hidden></p>
+          <p id="physical-form-error" role="alert" hidden></p>
+          <div class="physical-actions">
+            <button id="physical-confirm" type="submit">Confirmar ronda</button>
+            <button id="physical-reset" type="button">Reiniciar partida</button>
+          </div>
+        </form>
+        <details>
+          <summary>Información avanzada opcional: parámetros ficticios</summary>
+          <p>Todos los números son estimaciones provisionales de gameplay, no mediciones. Cada ronda dura 60 s simulados. Condición base: aire 25 °C, río 4 m³/s, irradiancia supuesta 1000 W/m², demanda crítica 40 kW y no crítica 20 kW.</p>
+          <p>Variantes respecto a la base: temperatura elevada, aire 40 °C; río bajo, 1,5 m³/s; pico de demanda, crítica 60 kW y no crítica 40 kW; luz reducida, irradiancia supuesta 300 W/m²; combinación fija, reúne las cuatro variantes. La combinación es predeterminada y reproducible, no un sorteo ni un balance validado.</p>
+          <p>El aire modifica la evolución térmica de la célula, cuya temperatura se conserva entre rondas; la irradiancia afecta la generación solar. El río limita la derivación para preservar el bypass ecológico; la demanda determina el servicio y el uso de batería. Valores constantes hidro: mínimo ecológico 1 m³/s, turbina máxima 3 m³/s, salto bruto 20 m, coeficiente de pérdida 0,1 s²/m⁵, eficiencia 0,8, densidad 1000 kg/m³ y gravedad 9,81 m/s².</p>
+          <p>Panel: área 100 m², irradiancia supuesta (no procede de un sensor ni de un proxy), eficiencia de referencia 0,2, coeficiente térmico 0,004/K, absortividad 0,9, convección 10 W/(m²·K), capacidad térmica 1 000 000 J/K y célula inicialmente a 25 °C.</p>
+          <p>Batería: capacidad 10 kWh, energía inicial 2 kWh, límites de carga y descarga 30 kW, eficiencias 0,9 y 0,8. Umbrales de ejemplo: cobertura crítica 80 % y total 70 %. No se modelan pérdidas de red ni inversor.</p>
+        </details>
+        <h3>Rondas confirmadas</h3>
+        <p id="physical-empty">Todavía no hay rondas confirmadas.</p>
+        <ol id="physical-history" class="trace-list"></ol>
+        <p id="physical-result" aria-live="polite"></p>
+      </section>
+
       <section aria-labelledby="canvas-title">
-        <h2 id="canvas-title" class="visually-hidden">Estado visual</h2>
+        <h2 id="canvas-title">Diagnósticos opcionales para desarrollo</h2>
+        <p>Esta área técnica es independiente de la partida anterior. No hace falta usarla ni conectar hardware para jugar.</p>
         <div
           id="game-container"
           class="game-container"
@@ -36,15 +72,27 @@
           aria-label="Área visual del bootstrap de la consola local EcoGrid"
         ></div>
         <p id="console-status" class="console-status" role="status">
-          Esperando una entrada validada. Progreso: ronda 1 de 6. Motivo:
+          Esperando una entrada validada. Progreso: ronda 1 de 6. Código técnico:
           DEVICE_DISCONNECTED. Confirmación disponible: no.
         </p>
-        <section id="round-guide" class="round-guide" aria-labelledby="round-guide-title">
-          <p class="round-guide-label">Ronda provisional</p>
-          <h2 id="round-guide-title">Condición base</h2>
-          <p id="round-guide-question">
-            ¿Entendemos el tablero y qué cargas debemos priorizar?
-          </p>
+        <section id="round-guide" class="round-guide" aria-labelledby="round-guide-heading">
+          <h2 id="round-guide-heading">Guía de la prueba técnica</h2>
+          <div id="round-guide-introduction">
+            <p>Esta guía corresponde a la prueba técnica simulada, no a la partida local de arriba.</p>
+            <p>Las condiciones y preguntas siguientes son ejemplos para observar la prueba.</p>
+            <p>Los ensayos son provisionales y no representan resultados científicamente validados.</p>
+          </div>
+          <div id="round-scenario">
+            <h3 id="round-guide-title">Condición base</h3>
+            <p id="round-guide-question">
+              ¿Entendemos el tablero y qué cargas debemos priorizar?
+            </p>
+          </div>
+          <details id="round-guide-details" class="round-guide-details">
+            <summary>Información avanzada</summary>
+            <p>En la prueba técnica, carguen la entrada simulada y confirmen cada ronda. Si una entrada falla, reintenten tras recuperarla.</p>
+            <p>Los escenarios y reglas siguen en desarrollo; la consola no predice una instalación real.</p>
+          </details>
         </section>
         <aside
           id="session-notice"
@@ -54,16 +102,15 @@
           aria-atomic="true"
           data-level="attention"
         >
-          <p id="session-notice-label" class="session-notice-label">Atención</p>
           <h2 id="session-notice-title">Entrada desconectada</h2>
+          <p id="session-notice-label" class="session-notice-label">Atención</p>
           <p id="session-notice-message">
             La ronda permanece detenida hasta recibir una entrada validada.
           </p>
         </aside>
         <div class="simulated-controls" aria-labelledby="simulated-mode-title">
           <div>
-            <p class="simulation-label">Modo simulado</p>
-            <h2 id="simulated-mode-title">Prueba técnica local</h2>
+            <h2 id="simulated-mode-title">Prueba técnica local opcional</h2>
             <p>
               Usa valores fijos no calibrados y un resolver sin efectos de energía,
               puntuación ni ciencia. Cada acción es manual y determinista.
@@ -94,7 +141,7 @@
           </fieldset>
         </div>
         <section class="observation-panel" aria-labelledby="observation-title">
-          <h2 id="observation-title">Observación técnica simulada</h2>
+          <h2 id="observation-title">Observación técnica simulada opcional</h2>
           <p>
             Estos valores son simulados y no calibrados; no tienen unidades ni
             interpretación física. Los eventos son sólo trazas provisionales, sin
@@ -107,14 +154,27 @@
           <h3>Traza de rondas confirmadas</h3>
           <ol id="simulated-trace" class="trace-list"></ol>
         </section>
-        <section class="device-panel" aria-labelledby="device-panel-title">
-          <p class="device-label">Modo dispositivo</p>
-          <h2 id="device-panel-title">Lectura de líneas del dispositivo</h2>
-          <p>
+        <section id="device-panel" class="device-panel" aria-labelledby="device-panel-title">
+          <h2 id="device-panel-title">Lectura opcional de líneas del dispositivo</h2>
+          <p class="device-intro">
             Procesa mensajes JSON Lines v1 con el adaptador canónico. Son valores de
             transporte sin unidades ni interpretación física, no provienen de hardware
-            real en esta sesión y no modifican la partida; la ciencia sigue pendiente
-            de aprobación (ECO-002).
+            real en esta sesión. Un snapshot válido con confirmación activa puede
+            alimentar una simulación provisional separada; no altera la partida local
+            anterior ni acredita calibración o ciencia (ECO-002).
+          </p>
+          <fieldset class="device-actions" aria-describedby="device-serial-help">
+            <legend>Conexión USB serial</legend>
+            <p id="device-serial-help">
+              Web Serial requiere navegador compatible y localhost.<br>
+              Pulsa Conectar para elegir el puerto.<br>
+              El suministro queda apagado; LEDs físicos no probados.
+            </p>
+            <button id="connect-serial" type="button">Conectar por USB</button>
+            <button id="disconnect-serial" type="button" disabled>Desconectar USB</button>
+          </fieldset>
+          <p id="serial-connection-status" class="device-status" data-level="empty" role="status" aria-live="polite">
+            Web Serial aún no está conectado. La entrada manual permanece disponible.
           </p>
           <label for="device-lines">Líneas JSON del dispositivo, una por línea</label>
           <textarea
@@ -128,8 +188,8 @@
             <legend>Acciones de lectura del dispositivo</legend>
             <p id="device-actions-help">
               Procesa las líneas en orden; la última línea decide el estado visible.
-              Reiniciar lectura borra el búfer y abre una sesión nueva; la secuencia
-              debe comenzar desde cero.
+              Reiniciar lectura borra el búfer y reinicia la simulación host separada;
+              la secuencia debe comenzar desde cero.
             </p>
             <button id="process-device-lines" type="button">Procesar líneas</button>
             <button id="disconnect-device" type="button" disabled>Marcar desconexión</button>
@@ -143,6 +203,20 @@
           <p id="device-issue" class="device-issue" hidden></p>
           <h3>Valores reportados</h3>
           <dl id="device-values" class="accepted-values"></dl>
+          <section id="device-physical-simulation" aria-labelledby="device-physical-title">
+            <h3 id="device-physical-title">Simulación separada desde snapshot host</h3>
+            <p>Solo snapshots aceptados con confirmación activa pueden resolver una ronda. Pueden provenir de JSON Lines pegados manualmente o de Web Serial. Los resultados son provisionales y no verifican sensores, calibración ni hardware.</p>
+            <details>
+              <summary>Política ficticia de interpretación para gameplay</summary>
+              <p>El campo temperature se interpreta como °C con rango −10 a 60. hydroSetpoint se interpreta como fracción 0–1 y se multiplica por un máximo supuesto de 3 m³/s. Los valores del dispositivo no declaran estas unidades; esta política las fija solo para este ejemplo.</p>
+              <p>lightProxy entre 0 y 0,5 inclusive elige 300 W/m²; mayor que 0,5 y hasta 1 elige 1000 W/m². Son irradiancias de escenarios ficticios, no una calibración. Prioridad critical aplica factor 0 a demanda no crítica, balanced 0,5 y comfort 1.</p>
+              <p>Modos host: idle no almacena energía; charge solo carga excedentes; discharge solo cubre déficit. Estos significados son reglas provisionales de esta simulación.</p>
+              <p>La antigüedad máxima de 10 s empieza al procesar el snapshot en esta aplicación. El protocolo no trae timestamp de adquisición, por lo que no mide la edad del dato en el sensor.</p>
+            </details>
+            <p id="device-physical-status" role="status" aria-live="polite">Simulación host separada, sin conexión física. Procesa un snapshot JSON Lines validado para comenzar.</p>
+            <p id="device-physical-empty">Aún no hay rondas resueltas desde el adaptador host.</p>
+            <ol id="device-physical-history" class="trace-list"></ol>
+          </section>
         </section>
       </section>
     </main>

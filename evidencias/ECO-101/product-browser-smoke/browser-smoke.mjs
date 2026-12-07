@@ -8,7 +8,9 @@ import { PROVISIONAL_EVENT_KEYS } from "../../../src/application/round-session/p
 
 const evidenceDir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(evidenceDir, "../../..");
-const screenshotPath = path.join(evidenceDir, "product-browser-smoke.png");
+const screenshotPath = process.env.ECOGRID_BROWSER_SMOKE_SCREENSHOT
+  ? path.resolve(root, process.env.ECOGRID_BROWSER_SMOKE_SCREENSHOT)
+  : path.join(evidenceDir, "product-browser-smoke.png");
 const url = "http://127.0.0.1:4173/";
 const marker = "<title>EcoGrid | Consola local</title>";
 const children = new Set();
@@ -93,6 +95,12 @@ async function stop(child) {
 }
 
 function chromeCommand() {
+  const requested = process.env.ECOGRID_CHROME_BIN;
+  if (requested) {
+    const result = spawnSync(requested, ["--version"], { encoding: "utf8" });
+    if (result.status === 0) return { command: requested, version: result.stdout.trim() };
+    throw new Error(`Requested Chrome executable failed: ${requested}`);
+  }
   for (const command of ["google-chrome", "chromium", "chromium-browser"]) {
     const result = spawnSync(command, ["--version"], { encoding: "utf8" });
     if (result.status === 0) return { command, version: result.stdout.trim() };
@@ -112,7 +120,7 @@ async function waitForProduct(server) {
     if (server.exitCode !== null || server.signalCode !== null) {
       throw new Error(`Vite exited before readiness: ${output.trim()}`);
     }
-    if (output.includes("http://127.0.0.1:4173/")) {
+    try {
       const response = await fetch(url);
       const body = await response.text();
       if (server.exitCode !== null || server.signalCode !== null) {
@@ -120,6 +128,8 @@ async function waitForProduct(server) {
       }
       if (response.status === 200 && body.includes(marker)) return;
       throw new Error(`Product marker check failed: status=${response.status} marker=${body.includes(marker)}`);
+    } catch (error) {
+      if (!(error instanceof TypeError)) throw error;
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
@@ -183,8 +193,13 @@ function pngDimensions(buffer) {
 
 async function run() {
   await mkdir(evidenceDir, { recursive: true });
+  await mkdir(path.dirname(screenshotPath), { recursive: true });
   const browser = chromeCommand();
-  const server = start("npm", ["run", "dev", "--", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], { cwd: root });
+  const build = spawnSync("npm", ["run", "build"], { cwd: root, encoding: "utf8" });
+  if (build.status !== 0) {
+    throw new Error(`Production build failed before browser smoke: ${build.stdout}\n${build.stderr}`);
+  }
+  const server = start("npm", ["run", "preview", "--", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], { cwd: root });
   let chrome;
   let cdp;
   let primaryError;
@@ -217,7 +232,7 @@ async function run() {
     while (!observed?.ready && Date.now() < deadline) {
       try {
         const evaluation = await cdp.send("Runtime.evaluate", {
-          expression: `(() => { const host = document.querySelector('#game-container'); const canvas = host?.querySelector('canvas'); const text = document.body?.innerText ?? ''; const guide = document.querySelector('#round-guide'); const notice = document.querySelector('#session-notice'); return { ready: document.readyState === 'complete' && Boolean(canvas), shell: text.includes('EcoGrid: Ciudad al Límite'), secondary: text.includes('Consola local secundaria'), simulated: text.toLowerCase().includes('modo simulado'), waiting: text.includes('Esperando una entrada validada.'), confirmationUnavailable: text.includes('Confirmación disponible: no.'), initialGuide: guide?.hidden === false && guide?.dataset.eventKey === 'base-demand' && document.querySelector('#round-guide-title')?.textContent === 'Condición base' && document.querySelector('#round-guide-question')?.textContent?.trim() === '¿Entendemos el tablero y qué cargas debemos priorizar?', initialNotice: notice?.hidden === false && notice?.dataset.level === 'attention' && document.querySelector('#session-notice-label')?.textContent === 'Atención' && document.querySelector('#session-notice-title')?.textContent === 'Entrada desconectada', canvasWidth: canvas?.width ?? 0, canvasHeight: canvas?.height ?? 0, rectWidth: canvas?.getBoundingClientRect().width ?? 0, rectHeight: canvas?.getBoundingClientRect().height ?? 0 }; })()`,
+          expression: `(() => { const host = document.querySelector('#game-container'); const canvas = host?.querySelector('canvas'); const text = document.body?.innerText ?? ''; const guide = document.querySelector('#round-scenario'); const notice = document.querySelector('#session-notice'); return { ready: document.readyState === 'complete' && Boolean(canvas), shell: text.includes('EcoGrid: Ciudad al Límite'), secondary: text.includes('Juego cooperativo digital'), simulated: text.toLowerCase().includes('modo simulado'), waiting: text.includes('Esperando una entrada validada.'), confirmationUnavailable: text.includes('Confirmación disponible: no.'), initialGuide: guide?.hidden === false && guide?.dataset.eventKey === 'base-demand' && document.querySelector('#round-guide-title')?.textContent === 'Condición base' && document.querySelector('#round-guide-question')?.textContent?.trim() === '¿Entendemos el tablero y qué cargas debemos priorizar?', initialNotice: notice?.hidden === false && notice?.dataset.level === 'attention' && document.querySelector('#session-notice-label')?.textContent === 'Atención' && document.querySelector('#session-notice-title')?.textContent === 'Entrada desconectada', canvasWidth: canvas?.width ?? 0, canvasHeight: canvas?.height ?? 0, rectWidth: canvas?.getBoundingClientRect().width ?? 0, rectHeight: canvas?.getBoundingClientRect().height ?? 0 }; })()`,
           returnByValue: true,
         }, sessionId);
         observed = evaluation.result.value;
@@ -244,6 +259,17 @@ async function run() {
         const skipLink = document.querySelector('.skip-link');
         const mainContent = document.querySelector('#main-content');
         const originalCanvas = document.querySelector('#game-container canvas');
+        const introduction = document.querySelector('#round-guide-introduction');
+        const guideDetails = document.querySelector('#round-guide-details');
+        const guideSummary = guideDetails?.querySelector('summary');
+        const introductionVisible = () => Boolean(introduction?.getClientRects().length && introduction.innerText.trim());
+        const guideInitiallyVisible = introductionVisible();
+        const guideInitiallyClosed = guideDetails instanceof HTMLDetailsElement && !guideDetails.open;
+        guideSummary?.click();
+        const guideOpened = guideDetails?.open === true;
+        guideSummary?.click();
+        const guideClosed = guideDetails?.open === false;
+        guideSummary?.click();
         const readOutput = () => {
           const acceptedEntries = [...document.querySelectorAll('#accepted-input-values dd')];
           return {
@@ -278,13 +304,14 @@ async function run() {
             if (!firstInputAlreadyLoaded || round > 0) load?.click();
             const readyText = document.querySelector('#console-status')?.textContent ?? '';
             const expectedGuide = expectedRoundGuides[round];
-            const guideContainer = document.querySelector('#round-guide');
+            const guideContainer = document.querySelector('#round-scenario');
             const guideTitle = document.querySelector('#round-guide-title')?.textContent ?? '';
             const guideQuestion = document.querySelector('#round-guide-question')?.textContent ?? '';
             const guideRect = guideContainer?.getBoundingClientRect();
             snapshots.push(readyText);
             roundGuides.push({
               eventKey: guideContainer?.dataset.eventKey ?? '',
+              disclosureStable: guideDetails?.open === true && introductionVisible(),
               title: guideTitle,
               question: guideQuestion,
               visible: guideContainer?.hidden === false
@@ -379,8 +406,15 @@ async function run() {
           && load?.disabled === true && confirm?.disabled === false && reset?.disabled === true
           && diagnostic?.disabled === true;
         const first = run(true, true);
+        const completedGuide = introductionVisible() && guideDetails?.open === true
+          && document.querySelector('#round-scenario')?.hidden === true
+          && !document.querySelector('#round-scenario')?.dataset.eventKey
+          && document.querySelector('#round-guide-title')?.textContent === ''
+          && document.querySelector('#round-guide-question')?.textContent === '';
         const resetEnabledAfterCompletion = reset?.disabled === false;
         reset?.click();
+        const resetGuide = introductionVisible() && guideDetails?.open === true
+          && document.querySelector('#round-scenario')?.hidden === false;
         const freshText = document.querySelector('#console-status')?.textContent ?? '';
         const freshOutput = readOutput();
         const freshNotice = readNotice();
@@ -419,7 +453,7 @@ async function run() {
               hydroSetpoint: { value: 0.4, status: 'valid' },
               batteryMode: { value: 'idle', status: 'valid' },
               loadPriority: { value: 'balanced', status: 'valid' },
-              confirm: { value: false, status: 'valid' },
+              confirm: { value: true, status: 'valid' },
             },
           },
         ].map((line) => JSON.stringify(line)).join(String.fromCharCode(10));
@@ -428,9 +462,24 @@ async function run() {
         const deviceValid = document.querySelector('#device-status')?.dataset.level === 'valid'
           && document.querySelectorAll('#device-values dd').length === 6
           && document.querySelector('#device-values [data-field="temperature"]')?.textContent === '24.5'
-          && document.querySelector('#device-summary')?.textContent?.includes('no modifican la partida')
+          && document.querySelector('#device-summary')?.textContent?.includes('La simulación local manual no se modifica')
+          && document.querySelectorAll('#device-physical-history li').length === 1
+          && document.querySelector('#device-physical-status')?.textContent?.includes('Ronda simulada 1 confirmada')
           && disconnectDevice?.disabled === false
           && resetDevice?.disabled === false;
+        resetDevice?.click();
+        const outOfRangeLines = nominalDeviceLines.split(String.fromCharCode(10))
+          .map((line) => {
+            const message = JSON.parse(line);
+            if (message.type === 'inputs') message.values.hydroSetpoint.value = 1.1;
+            return JSON.stringify(message);
+          })
+          .join(String.fromCharCode(10));
+        deviceLines.value = outOfRangeLines;
+        processDevice?.click();
+        const devicePhysicalRangeRejected = document.querySelector('#device-status')?.dataset.level === 'valid'
+          && document.querySelectorAll('#device-physical-history li').length === 0
+          && document.querySelector('#device-physical-status')?.textContent?.includes('INPUT_RANGE_INVALID');
         resetDevice?.click();
         const calibrationMarkup = '<svg onload="window.__transportMarkupExecuted=true"></svg>';
         const markupLines = nominalDeviceLines.split(String.fromCharCode(10))
@@ -492,6 +541,7 @@ async function run() {
         resetDevice?.click();
         const deviceReset = document.querySelector('#device-status')?.dataset.level === 'empty'
           && document.querySelector('#device-values')?.children.length === 0
+          && document.querySelectorAll('#device-physical-history li').length === 0
           && disconnectDevice?.disabled === true;
         const deviceResetClearsInput = deviceLines?.value === ''
           && document.activeElement === deviceLines
@@ -543,8 +593,10 @@ async function run() {
           .every((other) => !rect || !other || rect.right <= other.left || other.right <= rect.left || rect.bottom <= other.top || other.bottom <= rect.top));
         return {
           roundsPerRun: first.transitions.length,
+          guideInitiallyVisible, guideInitiallyClosed, guideOpened, guideClosed, completedGuide, resetGuide,
           skipNavigation,
-           deviceValid,
+            deviceValid,
+            devicePhysicalRangeRejected,
            deviceMarkupLiteral,
            deviceIssueMarkupLiteral,
            deviceIssueAnnouncementMarkupLiteral,
@@ -616,8 +668,13 @@ async function run() {
       const status = document.querySelector('#console-status')?.getBoundingClientRect();
       const actions = document.querySelector('.simulation-actions')?.getBoundingClientRect();
       const actionHelp = document.querySelector('#simulation-actions-help')?.getBoundingClientRect();
+      const guide = document.querySelector('#round-guide')?.getBoundingClientRect();
+      const guideIntroduction = document.querySelector('#round-guide-introduction')?.getBoundingClientRect();
+      const guideSummary = document.querySelector('#round-guide-details summary')?.getBoundingClientRect();
+      const guideDetails = document.querySelector('#round-guide-details');
       const panel = document.querySelector('.observation-panel')?.getBoundingClientRect();
-      const devicePanel = document.querySelector('.device-panel')?.getBoundingClientRect();
+        const devicePanel = document.querySelector('.device-panel')?.getBoundingClientRect();
+        const hostSimulation = document.querySelector('#device-physical-simulation')?.getBoundingClientRect();
       const deviceInput = document.querySelector('#device-lines')?.getBoundingClientRect();
       const deviceActions = document.querySelector('.device-actions')?.getBoundingClientRect();
       const deviceActionButtons = [...document.querySelectorAll('#process-device-lines, #disconnect-device, #reset-device-reading')].map((element) => element.getBoundingClientRect());
@@ -636,9 +693,13 @@ async function run() {
         canvasVisible: contained(canvas),
         statusVisible: contained(status),
         actionsVisible: contained(actions) && contained(actionHelp),
+        guideVisible: contained(guide) && contained(guideIntroduction) && contained(guideSummary),
+        guideDetailsOpen: guideDetails?.open === true,
         observationVisible: contained(panel) && traceRows.length === 6 && traceRows.every(contained),
         devicePanelVisible: contained(devicePanel) && contained(deviceInput) && contained(deviceActions)
           && deviceActionButtons.length === 3 && deviceActionButtons.every(contained),
+        hostSimulationVisible: contained(hostSimulation)
+          && [...document.querySelectorAll('#device-physical-history li')].every((row) => contained(row.getBoundingClientRect())),
       };
     })()`;
     await cdp.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, sessionId);
@@ -660,19 +721,20 @@ async function run() {
     const expectedTrace = PROVISIONAL_EVENT_KEYS.map((eventKey, index) => `round-${index + 1} · evento provisional: ${eventKey} · secuencia: ${index}`);
     const orderedTrace = JSON.stringify(interaction.traceRows) === JSON.stringify(expectedTrace);
     const orderedRoundGuides = interaction.roundGuides.length === EXPECTED_ROUND_GUIDES.length
-      && interaction.roundGuides.every((guide, index) => guide.visible
+      && interaction.roundGuides.every((guide, index) => guide.visible && guide.disclosureStable
         && guide.eventKey === EXPECTED_ROUND_GUIDES[index].eventKey
         && guide.title === EXPECTED_ROUND_GUIDES[index].title
         && guide.question === EXPECTED_ROUND_GUIDES[index].question);
     const responsivePass = (result, expectedWidth) => result.width === expectedWidth
       && result.noOverflow && result.controlsVisible && result.diagnosticVisible
       && result.canvasVisible && result.statusVisible && result.actionsVisible
-      && result.observationVisible && result.devicePanelVisible;
-     const passed = observed?.ready && observed.shell && observed.secondary && observed.simulated && observed.waiting && observed.confirmationUnavailable && observed.initialGuide && observed.initialNotice && interaction.roundsPerRun === 6 && interaction.skipNavigation && interaction.deviceValid && interaction.deviceMarkupLiteral && interaction.deviceIssueMarkupLiteral && interaction.deviceIssueAnnouncementMarkupLiteral && interaction.deviceInvalid && interaction.deviceRecoveredWithoutReset && interaction.deviceReset && interaction.deviceResetClearsInput && interaction.deviceAwaitingInput && interaction.deviceHelloResetClean && interaction.deviceDisconnected && interaction.deviceResetAfterDisconnect && interaction.gameUnchangedByDevice && interaction.actionSemantics && interaction.detailsOpened && interaction.diagnosticEnabledInitially && interaction.malformedRejected && interaction.recoveredReady && interaction.midSessionDiagnostic && interaction.allReady && interaction.allAdvanced && interaction.resetDisabledInitially && interaction.resetEnabledAfterCompletion && interaction.fresh && interaction.replaySnapshotsEqual && interaction.replayRoundGuidesEqual && interaction.replayAcceptedFieldsEqual && interaction.replayTraceEqual && interaction.sameCanvas && interaction.completed && interaction.terminalControls && acceptedValues && orderedRoundGuides && interaction.panelRendered && interaction.controlsReadable && interaction.diagnosticGeometry && interaction.traceRendered && orderedTrace && responsivePass(mobile, 390) && responsivePass(narrow, 320) && observed.canvasWidth > 0 && observed.canvasHeight > 0 && observed.rectWidth > 0 && observed.rectHeight > 0 && errors.length === 0 && screenshot.length > 0 && dimensions?.width === 800 && dimensions?.height === 450;
-    if (!passed) throw new Error(`Browser assertions failed: ${JSON.stringify({ observed, interaction, mobile, narrow, errors: errors.length, screenshotBytes: screenshot.length, dimensions })}`);
+      && result.guideVisible && result.guideDetailsOpen
+      && result.observationVisible && result.devicePanelVisible && result.hostSimulationVisible;
+      const passed = observed?.ready && observed.shell && observed.secondary && observed.simulated && observed.waiting && observed.confirmationUnavailable && observed.initialGuide && observed.initialNotice && interaction.roundsPerRun === 6 && interaction.skipNavigation && interaction.deviceValid && interaction.devicePhysicalRangeRejected && interaction.deviceMarkupLiteral && interaction.deviceIssueMarkupLiteral && interaction.deviceIssueAnnouncementMarkupLiteral && interaction.deviceInvalid && interaction.deviceRecoveredWithoutReset && interaction.deviceReset && interaction.deviceResetClearsInput && interaction.deviceAwaitingInput && interaction.deviceHelloResetClean && interaction.deviceDisconnected && interaction.deviceResetAfterDisconnect && interaction.gameUnchangedByDevice && interaction.actionSemantics && interaction.detailsOpened && interaction.diagnosticEnabledInitially && interaction.malformedRejected && interaction.recoveredReady && interaction.midSessionDiagnostic && interaction.allReady && interaction.allAdvanced && interaction.resetDisabledInitially && interaction.resetEnabledAfterCompletion && interaction.fresh && interaction.replaySnapshotsEqual && interaction.replayRoundGuidesEqual && interaction.replayAcceptedFieldsEqual && interaction.replayTraceEqual && interaction.sameCanvas && interaction.completed && interaction.terminalControls && acceptedValues && orderedRoundGuides && interaction.panelRendered && interaction.controlsReadable && interaction.diagnosticGeometry && interaction.traceRendered && orderedTrace && responsivePass(mobile, 390) && responsivePass(narrow, 320) && observed.canvasWidth > 0 && observed.canvasHeight > 0 && observed.rectWidth > 0 && observed.rectHeight > 0 && errors.length === 0 && screenshot.length > 0 && dimensions?.width === 800 && dimensions?.height === 450;
+    if (!passed || !interaction.guideInitiallyVisible || !interaction.guideInitiallyClosed || !interaction.guideOpened || !interaction.guideClosed || !interaction.completedGuide || !interaction.resetGuide) throw new Error(`Browser assertions failed: ${JSON.stringify({ observed, interaction, mobile, narrow, errors: errors.length, screenshotBytes: screenshot.length, dimensions })}`);
     await writeFile(screenshotPath, screenshot);
     console.log(`CHROME_VERSION=${browser.version}`);
-     console.log(`PRODUCT_BROWSER_SMOKE=PASS marker=true shell=true secondary=true mode=simulated-device-manual-jsonl initial_status=waiting-input skip_navigation=focus-visible-target-main device_snapshot=hello-awaiting-input-valid-invalid-recovered-without-reset-disconnected-reset-buffer-cleared-focus-returned calibration_markup=rendered-as-text-no-elements-or-event-execution error_detail_markup=issue-and-live-announcement-rendered-as-text-no-elements-or-event-execution game_state=unchanged notices=disconnected-invalid-next-step-visible-ready-completed-hidden keyboard_focus=load-confirm-load-reset-cycle action_semantics=fieldset-legend-help-native-buttons diagnostic=malformed-rejected-recovered-counts-0-and-1 observation_panel=rendered accepted_values=exact round_guides=6-ordered-visible-replayed trace_rows=6-ordered interaction=two-six-round-runs-identical reset=fresh-focused-load canvas_instance=preserved terminal_controls=load-confirm-disabled-reset-enabled reflow=390px-and-320px-contained-no-overflow canvas=${observed.canvasWidth}x${observed.canvasHeight} displayed=${observed.rectWidth}x${observed.rectHeight} screenshot=${dimensions.width}x${dimensions.height} screenshot_bytes=${screenshot.length} javascript_errors=${errors.length}`);
+      console.log(`PRODUCT_BROWSER_SMOKE=PASS marker=true shell=true secondary=true mode=simulated-device-manual-jsonl initial_status=waiting-input skip_navigation=focus-visible-target-main device_snapshot=hello-awaiting-input-valid-invalid-recovered-without-reset-disconnected-reset-buffer-cleared-focus-returned physical_host_bridge=valid-six-rounds-out-of-range-rejected-confirmation-provisional-separate calibration_markup=rendered-as-text-no-elements-or-event-execution error_detail_markup=issue-and-live-announcement-rendered-as-text-no-elements-or-event-execution game_state=unchanged notices=disconnected-invalid-next-step-visible-ready-completed-hidden keyboard_focus=load-confirm-load-reset-cycle action_semantics=fieldset-legend-help-native-buttons diagnostic=malformed-rejected-recovered-counts-0-and-1 observation_panel=rendered accepted_values=exact round_guides=6-ordered-visible-replayed trace_rows=6-ordered interaction=two-six-round-runs-identical reset=fresh-focused-load canvas_instance=preserved terminal_controls=load-confirm-disabled-reset-enabled reflow=390px-and-320px-contained-no-overflow canvas=${observed.canvasWidth}x${observed.canvasHeight} displayed=${observed.rectWidth}x${observed.rectHeight} screenshot=${dimensions.width}x${dimensions.height} screenshot_bytes=${screenshot.length} javascript_errors=${errors.length}`);
   } catch (error) {
     primaryError = error;
   } finally {
