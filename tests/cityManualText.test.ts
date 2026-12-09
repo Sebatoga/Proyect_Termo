@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultCityRules as rules } from "../src/application/city/cityRules";
 import { ROUND_DURATION_MS } from "../src/application/round-session/createRoundClock";
+import { getPhysicalScenario } from "../src/console/physicalScenario";
 
 const html = import.meta.glob<string>("../index.html", { eager: true, query: "?raw", import: "default" })["../index.html"] ?? "";
 const manual = html.slice(html.indexOf('id="game-manual-title"'));
@@ -26,5 +27,15 @@ describe("in-app manual matches the live city rules (S10)", () => {
     expect(manual).toContain(`reparación (${rules.repairCost} monedas)`);
     expect(manual).toContain(`durante ${rules.damage.sustainedMs / 1000} segundos la probabilidad es ${es((rules.damage.riskPoints.at(-1)?.risk ?? 0) * 100)} %`);
     expect(manual).not.toContain("seis edificios");
+  });
+
+  it("states the per-round base demand and starting battery the scenario uses", () => {
+    const normal = getPhysicalScenario("normal");
+    const difficult = getPhysicalScenario("difficult");
+    normal.rounds.forEach((round, index) => {
+      expect(html).toContain(`ronda ${index + 1}: ${es(round.criticalDemandKW)} / ${es(round.nonCriticalDemandKW)} kW`);
+    });
+    expect(html).toContain(`en Normal, capacidad ${es(normal.battery.capacityKWh)} kWh y energía inicial ${es(normal.battery.energyKWh)} kWh`);
+    expect(html).toContain(`en Difícil, capacidad ${es(difficult.battery.capacityKWh)} kWh y energía inicial ${es(difficult.battery.energyKWh)} kWh`);
   });
 });

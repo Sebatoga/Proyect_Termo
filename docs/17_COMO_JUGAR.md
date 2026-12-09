@@ -187,10 +187,12 @@ resultados validados) y están en `src/application/city/cityRules.ts`.
 - **Resultado final único:** derrota anticipada por éxodo; si la ciudad aguanta las seis
   rondas decide la scorecard de la misión (victoria, derrota o no verificable).
 
-**Balance no validado:** una simulación con semilla del 2026-12-09 (evidencia ECO-112) mostró
-que con estos valores todas las estrategias probadas pierden por éxodo; la ronda 6 no puede
-cumplir su objetivo. Hace falta una decisión de diseño y playtesting antes de usar estas
-reglas con jugadores.
+**Balance provisional (2026-12-09):** demanda base por ronda (crítica / no crítica, kW)
+22/10, 22/10, 28/12, 40/25, 30/15 y 40/20; batería inicial 0,8 kWh en Normal y 0,4 kWh en
+Difícil. En una simulación con semilla y jugadores simulados (evidencia ECO-112), un grupo
+pasivo nunca gana, uno que mantiene la turbina al máximo casi siempre pierde por averías y
+un grupo cuidadoso gana la mayoría de partidas; crecer la ciudad es posible y en Difícil es
+más arriesgado. No sustituye el playtesting con personas.
 
 **Advertencia:** esta lista expresa funciones requeridas, no una lista de compra.
 El hardware no ha sido seleccionado. El MVP excluye agua real, bombas, fuentes

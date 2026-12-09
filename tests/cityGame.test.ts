@@ -85,7 +85,8 @@ describe("round plan from the city", () => {
 
 describe("hydro damage", () => {
   it("cuts hydro for the rest of the round, keeps it out next round and only a paid repair restores it", () => {
-    const { cityGame, game } = setup(3, { coins: 0 });
+    // Nobody left to work in shops and factories: no coins, so the repair stays unaffordable.
+    const { cityGame, game } = setup(3, { coins: 0, population: 0 });
     cityGame.planRound();
     cityGame.damageHydro(0);
     expect(cityGame.snapshot().plan?.params.hydroUptimeFraction).toBe(0);

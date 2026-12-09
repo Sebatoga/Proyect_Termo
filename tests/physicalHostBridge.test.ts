@@ -25,7 +25,10 @@ describe("physical host bridge", () => {
     expect(round?.generation.pv.nextCellC).toBeCloseTo(expectedNextCellC, 10);
     expect(round?.dispatch.energyKWh).toBe(physicalScenario.battery.energyKWh);
     const availableKW = (round?.generation.hydro.powerKW ?? 0) + (round?.generation.pv.powerKW ?? 0);
-    expect(round?.dispatch.nonCriticalServedKW).toBeCloseTo(Math.max(0, Math.min(10, availableKW - 40)), 10);
+    const scenarioRound = physicalScenario.rounds[0];
+    if (scenarioRound === undefined) throw new Error("no round");
+    const served = Math.min(scenarioRound.nonCriticalDemandKW * 0.5, availableKW - scenarioRound.criticalDemandKW);
+    expect(round?.dispatch.nonCriticalServedKW).toBeCloseTo(Math.max(0, served), 10);
   });
 
   it.each([
@@ -39,8 +42,10 @@ describe("physical host bridge", () => {
     if (!result.ok) throw new Error(result.reason);
 
     const [round] = result.state.physical.history;
-    expect(round?.scorecardRound.demand.total).toBeCloseTo((40 + 20) / 60, 12);
-    expect(round?.dispatch.nonCriticalServedKW).toBeLessThanOrEqual(20 * expectedFraction + 1e-9);
+    const scenarioRound = physicalScenario.rounds[0];
+    if (scenarioRound === undefined) throw new Error("no round");
+    expect(round?.scorecardRound.demand.total).toBeCloseTo((scenarioRound.criticalDemandKW + scenarioRound.nonCriticalDemandKW) / 60, 12);
+    expect(round?.dispatch.nonCriticalServedKW).toBeLessThanOrEqual(scenarioRound.nonCriticalDemandKW * expectedFraction + 1e-9);
     expect(result.state.roundSources[0]).toMatchObject({ conditions: { nonCriticalServiceFraction: expectedFraction } });
   });
 

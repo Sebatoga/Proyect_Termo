@@ -20,16 +20,16 @@ it("keeps Normal unchanged and limits the Difficult variant to battery energy an
   const difficult = getPhysicalScenario("difficult");
 
   expect(normal).toEqual(physicalScenario);
-  expect(normal.battery).toMatchObject({ capacityKWh: 1, energyKWh: 0.3 });
+  expect(normal.battery).toMatchObject({ capacityKWh: 1, energyKWh: 0.8 });
   expect(difficult).toEqual({
     ...normal,
-    battery: { ...normal.battery, capacityKWh: 0.5, energyKWh: 0.15 },
+    battery: { ...normal.battery, capacityKWh: 0.5, energyKWh: 0.4 },
   });
 });
 
 it.each([
   { difficulty: "normal", serviceFraction: 0.5, outcome: "victory" },
-  { difficulty: "difficult", serviceFraction: 0.5, outcome: "defeat" },
+  { difficulty: "difficult", serviceFraction: 0, outcome: "defeat" },
   { difficulty: "difficult", serviceFraction: 1, outcome: "victory" },
 ] as const)("runs the six-round models in $difficulty with service fraction $serviceFraction", ({ difficulty, serviceFraction, outcome }) => {
   expect(score(getPhysicalScenario(difficulty), serviceFraction)).toBe(outcome);
@@ -70,10 +70,11 @@ it("applies the six event conditions to the models and reproduces the same run",
   expect(heat.generation.pv.nextCellC).toBeGreaterThan(base.generation.pv.nextCellC);
   expect(river.generation.hydro.turbineM3s).toBe(0.5);
   expect(river.generation.hydro.bypassM3s).toBe(1);
-  expect(peak.scorecardRound.demand.critical).toBe(1);
+  expect(peak.scorecardRound.demand.critical).toBeCloseTo((physicalScenario.rounds[3]?.criticalDemandKW ?? 0) / 60, 12);
+  expect(peak.scorecardRound.demand.critical).toBeGreaterThan(base.scorecardRound.demand.critical);
   expect(light.generation.pv.powerKW).toBeLessThan(base.generation.pv.powerKW);
   expect(combined.generation.hydro.turbineM3s).toBe(0.5);
-  expect(combined.scorecardRound.demand.critical).toBe(1);
+  expect(combined.scorecardRound.demand.critical).toBeCloseTo((physicalScenario.rounds[5]?.criticalDemandKW ?? 0) / 60, 12);
   expect(combined.generation.pv.powerKW).toBeLessThan(base.generation.pv.powerKW);
   expect(first.simulatedS).toBe(360);
   expect(first.scorecard.outcome).not.toBe("incomplete");

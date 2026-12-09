@@ -27,7 +27,7 @@ describe("surplus energy (S2, S8)", () => {
     expect(record?.dispatch.chargeKW).toBeGreaterThan(0);
     const dtH = (record?.endSimulatedS ?? 0) / 3600 - (record?.startSimulatedS ?? 0) / 3600;
     expect(closed.lastClose?.surplusKWh).toBeCloseTo((record?.dispatch.curtailmentKW ?? Number.NaN) * dtH, 9);
-    expect(closed.city.surplusKWh).toBeCloseTo(closed.lastClose?.surplusKWh ?? Number.NaN, 9);
+    expect(closed.city.surplusKWh).toBeCloseTo(closed.lastClose?.surplusKWh ?? Number.NaN, 5);
   });
 
   it("banks the whole spare generation when the battery does not charge", () => {

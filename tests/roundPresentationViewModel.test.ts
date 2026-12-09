@@ -91,8 +91,8 @@ describe("mission evaluation view model", () => {
   });
 
   it.each([
-    { name: "managed battery", decision: { requestedM3s: 3, batteryMode: "auto" }, status: "victory", met: [true, true, true] },
-    { name: "idle battery", decision: { requestedM3s: 3, batteryMode: "idle" }, status: "defeat", met: [true, false, true] },
+    { name: "managed battery", decision: { requestedM3s: 1, batteryMode: "auto" }, status: "victory", met: [true, true, true] },
+    { name: "idle battery", decision: { requestedM3s: 1, batteryMode: "idle" }, status: "defeat", met: [true, false, true] },
   ] as const)("reports the scorecard outcome and criteria with a $name", ({ decision, status, met }) => {
     const bridge = newBridge();
     play(bridge, decision, 6);

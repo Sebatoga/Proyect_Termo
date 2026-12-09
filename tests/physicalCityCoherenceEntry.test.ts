@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { crisisRounds } from "../src/application/city/cityRisk";
 import { defaultCityRules } from "../src/application/city/cityRules";
+import { getPhysicalScenario } from "../src/console/physicalScenario";
 import { mountEntry, nextRound, setupEntryHarness, startRound } from "./physicalConsoleEntryHarness";
 
 vi.mock("phaser", () => ({ default: { AUTO: 0, Scale: { FIT: 0, CENTER_BOTH: 0 }, Game: class {}, Scene: class {} } }));
@@ -52,7 +53,9 @@ it("draws a new home on the skyline as soon as it is built and connects it next 
   startRound(element);
   expect(skyline(element).some(({ fresh }) => fresh === "true")).toBe(false);
   expect(skyline(element).filter(({ type }) => type === "residential")).toHaveLength(before + 1);
-  expect(projectionRow(element, "critical")?.textContent).toContain("de 43 kW críticos");
+  // Round 3 base critical demand plus the new home's permanent 3 kW.
+  const round3 = getPhysicalScenario("normal").rounds[2]?.criticalDemandKW ?? Number.NaN;
+  expect(projectionRow(element, "critical")?.textContent).toContain(`de ${round3 + 3} kW críticos`);
 });
 
 it("projects the round objective and the surplus with the city's own demand (S8)", async () => {
