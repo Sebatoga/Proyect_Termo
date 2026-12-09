@@ -82,9 +82,18 @@ it("hides the round instruction on completion and restores it on reset", async (
   const instruction = element("#physical-instruction");
   const initialProgress = progress.textContent;
   expect(instruction.hidden).toBe(false);
+  expect(element("#round-reveal").dataset.key).toBe("round-1");
+  expect(element("#mission-evaluation").dataset.status).toBe("pending");
+  const revealPhases = new Set<string | undefined>();
   for (let round = 0; round < 6; round += 1) {
     element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
+    revealPhases.add(element("#round-reveal").dataset.phase);
+    expect(element("#flow-strip").dataset.key).toBe(`round-${round + 1}`);
   }
+  expect(revealPhases).toEqual(new Set(["a", "b"]));
+  expect(element("#round-reveal").dataset.key).toBe("completed");
+  expect(["victory", "defeat"]).toContain(element("#mission-evaluation").dataset.status);
+  expect(element("#mission-criteria").children.map((item) => item.dataset.criterion)).toEqual(["critical", "total", "environment"]);
 
   expect(element("#physical-history").children).toHaveLength(6);
   expect(progress.textContent).not.toBe(initialProgress);
@@ -92,6 +101,10 @@ it("hides the round instruction on completion and restores it on reset", async (
   expect.soft(instruction.hidden).toBe(true);
 
   element("#physical-reset").dispatchEvent(new Event("click"));
+  expect(element("#round-reveal").dataset.key).toBe("round-1");
+  expect(element("#mission-evaluation").dataset.status).toBe("pending");
+  expect(element("#flow-strip").dataset.key).toBe("none");
+  expect(element("#flow-strip").dataset.phase).toBeUndefined();
   expect(progress.textContent).toBe(initialProgress);
   expect(element("#physical-history").children).toHaveLength(0);
   expect(element("#physical-confirm").disabled).toBe(false);
@@ -105,7 +118,7 @@ it("initializes and advances the physical simulation through the application ent
     if (!target) { target = new ElementStub(elements); elements.set(id, target); }
     return target;
   };
-  for (const id of ["physical-simulation", "physical-form", "physical-hydro", "physical-battery", "physical-progress", "physical-error", "physical-confirm", "physical-reset", "physical-empty", "physical-history", "physical-result", "console-status", "round-scenario", "round-guide-title", "round-guide-question", "session-notice", "session-notice-label", "session-notice-title", "session-notice-message", "load-simulated-input", "confirm-simulated-round", "reset-simulated-session", "run-malformed-input-diagnostic", "observation-announcement", "accepted-input-summary", "accepted-input-values", "simulated-trace", "device-panel", "connect-serial", "disconnect-serial", "serial-connection-status", "device-lines", "process-device-lines", "disconnect-device", "reset-device-reading", "device-status", "device-summary", "device-issue", "device-values", "device-announcement", "physical-source", "round-track", "live-readings", "live-summary", "live-values", "round-flows", "flow-state", "flow-cards"]) element(`#${id}`);
+  for (const id of ["physical-simulation", "physical-form", "physical-hydro", "physical-battery", "physical-progress", "physical-error", "physical-confirm", "physical-reset", "physical-empty", "physical-history", "physical-result", "console-status", "round-scenario", "round-guide-title", "round-guide-question", "session-notice", "session-notice-label", "session-notice-title", "session-notice-message", "load-simulated-input", "confirm-simulated-round", "reset-simulated-session", "run-malformed-input-diagnostic", "observation-announcement", "accepted-input-summary", "accepted-input-values", "simulated-trace", "device-panel", "connect-serial", "disconnect-serial", "serial-connection-status", "device-lines", "process-device-lines", "disconnect-device", "reset-device-reading", "device-status", "device-summary", "device-issue", "device-values", "device-announcement", "physical-source", "round-track", "live-readings", "live-summary", "live-values", "round-flows", "flow-state", "flow-strip", "flow-cards", "round-reveal", "round-reveal-step", "round-reveal-title", "round-reveal-question", "round-reveal-condition", "round-reveal-data", "round-reveal-action", "mission-evaluation", "mission-sequence", "mission-criteria", "mission-reasons", "mission-explanation"]) element(`#${id}`);
   for (const id of ["physical-battery-error", "physical-form-error", "physical-battery-help", "physical-instruction"]) element(`#${id}`);
   vi.stubGlobal("document", { querySelector: (selector: string) => elements.get(selector) ?? null, createElement: () => new ElementStub(elements) });
 
@@ -180,7 +193,7 @@ it("feeds serial JSON Lines through the canonical adapter and physical host brid
     if (!target) { target = new ElementStub(elements); elements.set(id, target); }
     return target;
   };
-  for (const id of ["physical-simulation", "physical-form", "physical-hydro", "physical-battery", "physical-progress", "physical-error", "physical-confirm", "physical-reset", "physical-empty", "physical-history", "physical-result", "console-status", "round-scenario", "round-guide-title", "round-guide-question", "session-notice", "session-notice-label", "session-notice-title", "session-notice-message", "load-simulated-input", "confirm-simulated-round", "reset-simulated-session", "run-malformed-input-diagnostic", "observation-announcement", "accepted-input-summary", "accepted-input-values", "simulated-trace", "device-panel", "connect-serial", "disconnect-serial", "serial-connection-status", "device-lines", "process-device-lines", "disconnect-device", "reset-device-reading", "device-status", "device-summary", "device-issue", "device-values", "device-announcement", "physical-source", "round-track", "live-readings", "live-summary", "live-values", "round-flows", "flow-state", "flow-cards"]) element(`#${id}`);
+  for (const id of ["physical-simulation", "physical-form", "physical-hydro", "physical-battery", "physical-progress", "physical-error", "physical-confirm", "physical-reset", "physical-empty", "physical-history", "physical-result", "console-status", "round-scenario", "round-guide-title", "round-guide-question", "session-notice", "session-notice-label", "session-notice-title", "session-notice-message", "load-simulated-input", "confirm-simulated-round", "reset-simulated-session", "run-malformed-input-diagnostic", "observation-announcement", "accepted-input-summary", "accepted-input-values", "simulated-trace", "device-panel", "connect-serial", "disconnect-serial", "serial-connection-status", "device-lines", "process-device-lines", "disconnect-device", "reset-device-reading", "device-status", "device-summary", "device-issue", "device-values", "device-announcement", "physical-source", "round-track", "live-readings", "live-summary", "live-values", "round-flows", "flow-state", "flow-strip", "flow-cards", "round-reveal", "round-reveal-step", "round-reveal-title", "round-reveal-question", "round-reveal-condition", "round-reveal-data", "round-reveal-action", "mission-evaluation", "mission-sequence", "mission-criteria", "mission-reasons", "mission-explanation"]) element(`#${id}`);
   for (const id of ["physical-battery-error", "physical-form-error", "physical-battery-help", "physical-instruction"]) element(`#${id}`);
   vi.stubGlobal("document", { querySelector: (selector: string) => elements.get(selector) ?? null, createElement: () => new ElementStub(elements) });
 
@@ -288,7 +301,7 @@ it("keeps serial connection disabled after manual device lines until reset", asy
     if (!target) { target = new ElementStub(elements); elements.set(id, target); }
     return target;
   };
-  for (const id of ["physical-simulation", "physical-form", "physical-hydro", "physical-battery", "physical-progress", "physical-error", "physical-confirm", "physical-reset", "physical-empty", "physical-history", "physical-result", "console-status", "round-scenario", "round-guide-title", "round-guide-question", "session-notice", "session-notice-label", "session-notice-title", "session-notice-message", "load-simulated-input", "confirm-simulated-round", "reset-simulated-session", "run-malformed-input-diagnostic", "observation-announcement", "accepted-input-summary", "accepted-input-values", "simulated-trace", "device-panel", "connect-serial", "disconnect-serial", "serial-connection-status", "device-lines", "process-device-lines", "disconnect-device", "reset-device-reading", "device-status", "device-summary", "device-issue", "device-values", "device-announcement", "physical-source", "round-track", "live-readings", "live-summary", "live-values", "round-flows", "flow-state", "flow-cards"]) element(`#${id}`);
+  for (const id of ["physical-simulation", "physical-form", "physical-hydro", "physical-battery", "physical-progress", "physical-error", "physical-confirm", "physical-reset", "physical-empty", "physical-history", "physical-result", "console-status", "round-scenario", "round-guide-title", "round-guide-question", "session-notice", "session-notice-label", "session-notice-title", "session-notice-message", "load-simulated-input", "confirm-simulated-round", "reset-simulated-session", "run-malformed-input-diagnostic", "observation-announcement", "accepted-input-summary", "accepted-input-values", "simulated-trace", "device-panel", "connect-serial", "disconnect-serial", "serial-connection-status", "device-lines", "process-device-lines", "disconnect-device", "reset-device-reading", "device-status", "device-summary", "device-issue", "device-values", "device-announcement", "physical-source", "round-track", "live-readings", "live-summary", "live-values", "round-flows", "flow-state", "flow-strip", "flow-cards", "round-reveal", "round-reveal-step", "round-reveal-title", "round-reveal-question", "round-reveal-condition", "round-reveal-data", "round-reveal-action", "mission-evaluation", "mission-sequence", "mission-criteria", "mission-reasons", "mission-explanation"]) element(`#${id}`);
   for (const id of ["physical-battery-error", "physical-form-error", "physical-battery-help", "physical-instruction"]) element(`#${id}`);
   vi.stubGlobal("document", { querySelector: (selector: string) => elements.get(selector) ?? null, createElement: () => new ElementStub(elements) });
 

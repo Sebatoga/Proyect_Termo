@@ -6,6 +6,9 @@ import type {
 } from "../application/round-session/createPhysicalHostBridge";
 import type { HostAdapterSnapshot } from "../infrastructure/host-adapter/hostAdapter.mjs";
 import { createGameDashboardViewModel, deriveBoardIndicators } from "./createGameDashboardViewModel";
+import { createMissionEvaluationViewModel, createRoundRevealViewModel } from "./createRoundPresentationViewModel";
+import { renderMissionEvaluation, renderRoundReveal } from "./renderRoundPresentation";
+import type { MissionEvaluationTargets, RoundRevealTargets } from "./renderRoundPresentation";
 import type { BoardIndicators } from "./createGameDashboardViewModel";
 import { physicalEvents, physicalHostPolicy, physicalScenario } from "./physicalScenario";
 import { renderGameDashboard } from "./renderGameDashboard";
@@ -54,10 +57,32 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
     liveValues: root.querySelector<HTMLElement>("#live-values"),
     flows: root.querySelector<HTMLElement>("#round-flows"),
     flowState: root.querySelector<HTMLElement>("#flow-state"),
+    flowStrip: root.querySelector<HTMLOListElement>("#flow-strip"),
     flowCards: root.querySelector<HTMLElement>("#flow-cards"),
   };
-  if (Object.values(dashboard).some((target) => target === null)) throw new Error("Missing game dashboard targets.");
+  const reveal = {
+    container: root.querySelector<HTMLElement>("#round-reveal"),
+    step: root.querySelector<HTMLElement>("#round-reveal-step"),
+    title: root.querySelector<HTMLElement>("#round-reveal-title"),
+    question: root.querySelector<HTMLElement>("#round-reveal-question"),
+    condition: root.querySelector<HTMLElement>("#round-reveal-condition"),
+    data: root.querySelector<HTMLElement>("#round-reveal-data"),
+    action: root.querySelector<HTMLElement>("#round-reveal-action"),
+  };
+  const evaluation = {
+    container: root.querySelector<HTMLElement>("#mission-evaluation"),
+    headline: result,
+    sequence: root.querySelector<HTMLElement>("#mission-sequence"),
+    criteria: root.querySelector<HTMLElement>("#mission-criteria"),
+    reasons: root.querySelector<HTMLElement>("#mission-reasons"),
+    explanation: root.querySelector<HTMLElement>("#mission-explanation"),
+  };
+  if ([dashboard, reveal, evaluation].some((targets) => Object.values(targets).some((target) => target === null))) {
+    throw new Error("Missing game dashboard targets.");
+  }
   const dashboardTargets = dashboard as GameDashboardTargets;
+  const revealTargets = reveal as RoundRevealTargets;
+  const evaluationTargets = evaluation as MissionEvaluationTargets;
   const created = createPhysicalHostBridge({ session: physicalScenario, policy: physicalHostPolicy });
   if (!created.ok) throw new Error(`Physical game policy failed (${created.reason}).`);
   const bridge: PhysicalHostBridge = created.bridge;
@@ -102,6 +127,10 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
     progress.textContent = completed ? "Se confirmaron las seis rondas." : `Ronda ${physical.roundIndex + 1} de 6 · ${event.label}.`;
     const model = createGameDashboardViewModel({ state, host: lastHost, policy: physicalHostPolicy, scenario: physicalScenario });
     renderGameDashboard(dashboardTargets, model);
+    renderRoundReveal(revealTargets, createRoundRevealViewModel({ state, dashboard: model, events: physicalEvents }));
+    renderMissionEvaluation(evaluationTargets, createMissionEvaluationViewModel({
+      scorecard: physical.scorecard, mission: physicalScenario.mission, history: physical.history,
+    }));
     source.dataset.mode = model.input.mode;
     source.textContent = sourceMessage ?? model.input.label;
     instruction.hidden = completed;
@@ -138,13 +167,6 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
       item.textContent += ` Causa y efecto (modelo provisional): ${conditions} ${serviceEffect} ${batteryEffect}`;
       return item;
     }));
-    if (physical.scorecard.outcome === "incomplete") {
-      result.textContent = "Resultado provisional: incompleto hasta confirmar las seis rondas.";
-    } else {
-      const metrics = physical.scorecard.metrics;
-      const outcome = physical.scorecard.outcome === "victory" ? "objetivos alcanzados" : "objetivos no alcanzados";
-      result.textContent = `Resultado provisional: ${outcome}. Cobertura crítica ${number(metrics.criticalCoverage * 100)} %, total ${number(metrics.totalCoverage * 100)} %; criterio ambiental del modelo: ${metrics.environmentalCompliance ? "cumplido" : "no cumplido"}.`;
-    }
   };
   const restart = (): void => {
     clearFormError();

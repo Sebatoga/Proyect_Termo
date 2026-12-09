@@ -34,13 +34,17 @@ const copies: readonly ProvisionalRoundCopy[] = Object.freeze(
   })),
 );
 
+export function getProvisionalRoundCopyAt(roundIndex: number): ProvisionalRoundCopy | null {
+  if (!Number.isSafeInteger(roundIndex) || roundIndex < 0 || roundIndex >= copies.length) {
+    return null;
+  }
+  return copies[roundIndex] ?? null;
+}
+
 export function getProvisionalRoundCopy(
   roundIndex: number,
   roundId: string,
 ): ProvisionalRoundCopy | null {
-  if (!Number.isSafeInteger(roundIndex) || roundIndex < 0 || roundIndex >= copies.length) {
-    return null;
-  }
-  const copy = copies[roundIndex];
+  const copy = getProvisionalRoundCopyAt(roundIndex);
   return copy?.roundId === roundId ? copy : null;
 }

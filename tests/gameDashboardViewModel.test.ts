@@ -61,6 +61,20 @@ describe("game dashboard view model", () => {
     expect(model.flows.cards.map(({ id }) => id)).toEqual(["pv", "hydro", "battery", "loads"]);
   });
 
+  it("summarizes the causal flow from sources to loads with the requested and accepted flow", () => {
+    const bridge = newBridge();
+    bridge.confirmManual({ requestedM3s: 1, batteryMode: "auto" });
+    bridge.confirmManual({ requestedM3s: 1, batteryMode: "auto" });
+    bridge.confirmManual({ requestedM3s: 3, batteryMode: "auto" });
+
+    const flows = viewModel(bridge).flows;
+
+    expect(flows.key).toBe("round-3");
+    expect(flows.stages.map(({ id }) => id)).toEqual(["sources", "bus", "loads"]);
+    expect(flows.stages[0]?.detail).toContain("límite ecológico");
+    expect(viewModel(newBridge()).flows).toMatchObject({ key: "none", stages: [] });
+  });
+
   it("flags hydro limited by the ecological minimum on the low-river round", () => {
     const bridge = newBridge();
     bridge.confirmManual({ requestedM3s: 1, batteryMode: "auto" });

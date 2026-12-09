@@ -18,6 +18,7 @@ export type FlowCard = Readonly<{
   meters: readonly Meter[];
   flags: readonly "eco-limited"[];
 }>;
+export type FlowStage = Readonly<{ id: "sources" | "bus" | "loads"; label: string; value: string; detail: string }>;
 export type GameDashboardViewModel = Readonly<{
   steps: readonly RoundStep[];
   input: Readonly<{ mode: InputMode; label: string }>;
@@ -29,7 +30,7 @@ export type GameDashboardViewModel = Readonly<{
     requestedM3s: number | null;
     rows: readonly LiveRow[];
   }>;
-  flows: Readonly<{ level: DashboardLevel | "none"; label: string; cards: readonly FlowCard[] }>;
+  flows: Readonly<{ level: DashboardLevel | "none"; label: string; key: string; stages: readonly FlowStage[]; cards: readonly FlowCard[] }>;
 }>;
 
 const TOLERANCE = 1e-9;
@@ -87,7 +88,7 @@ function describeFlows(state: PhysicalHostBridgeSnapshot, scenario: PhysicalSess
   const round = state.physical.history[index];
   const scenarioRound = scenario.rounds[index];
   if (round === undefined || scenarioRound === undefined) {
-    return { level: "none", label: "Todavía no hay rondas confirmadas.", cards: [] };
+    return { level: "none", label: "Todavía no hay rondas confirmadas.", key: "none", stages: [], cards: [] };
   }
   const source = state.roundSources[index];
   const conditions = source?.kind === "device" ? source.conditions : null;
@@ -112,9 +113,22 @@ function describeFlows(state: PhysicalHostBridgeSnapshot, scenario: PhysicalSess
     : dispatch.dischargeKW > TOLERANCE ? `Descargando ${number(dispatch.dischargeKW)} kW para cubrir déficit.` : "Sin carga ni descarga.";
   const servedKW = dispatch.criticalServedKW + dispatch.nonCriticalServedKW;
   const demandKW = scenarioRound.criticalDemandKW + nonCriticalDemandKW;
+  const generationKW = hydro.powerKW + pv.powerKW;
   return {
     level,
     label: `Ronda ${index + 1}. ${label}`,
+    key: `round-${index + 1}`,
+    stages: [
+      {
+        id: "sources", label: "Fuentes", value: `${number(generationKW)} kW`,
+        detail: `Hidro ${number(hydro.powerKW)} kW + solar ${number(pv.powerKW)} kW. Consigna solicitada ${number(round.decision.requestedM3s)} m³/s → aceptada ${number(hydro.turbineM3s)} m³/s${ecoLimited ? " (límite ecológico)" : ""}.`,
+      },
+      { id: "bus", label: "Batería y bus", value: `${percent(dispatch.soc)} % SOC`, detail: batteryFlow },
+      {
+        id: "loads", label: "Cargas", value: `${number(servedKW)} de ${number(demandKW)} kW`,
+        detail: `Crítica ${number(dispatch.criticalServedKW)} de ${number(scenarioRound.criticalDemandKW)} kW; no crítica ${number(dispatch.nonCriticalServedKW)} de ${number(nonCriticalDemandKW)} kW.`,
+      },
+    ],
     cards: [
       {
         id: "pv", title: "Solar (PV)", value: `${number(pv.powerKW)} kW`, flags: [], meters: [],

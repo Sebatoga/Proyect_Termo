@@ -123,6 +123,7 @@ humana UX.
 |---|---|---|---|
 | ECO-201 | Señalización del tablero y feedback accesible | texto/icono/LED, no solo color | PENDIENTE — faltan validación de hardware/LED y confirmación humana |
 | ECO-202 | Tutorial no técnico y modo información avanzada | jugador nuevo aprende en ≤90 s en prueba | PENDIENTE — requiere playtest humano cronometrado; ECO202-1 y ECO202-2 no lo sustituyen |
+| ECO-111 | Condiciones de ronda y animaciones didácticas en la consola | condición y pregunta de cada ronda sin carta impresa; flujo causal y evaluación de misión con resultados reales; movimiento reducido | EN REVISIÓN — implementado y verificado en software (2026-12-09); faltan revisión UX/juego humana, auditoría de calidad y prueba con tablero y jugadores |
 | ECO-203 | Afinar demanda, dificultad y clima | curvas jugables, documentado y comprobable | PENDIENTE |
 | ECO-204 | Accesibilidad y legibilidad de tablero/consola | pruebas a distancia y con teclado donde aplique | PENDIENTE — foco, grupo semántico, 7 contrastes y reflow 390/320 px verificados; Playwright ejecutó el recorrido de teclado digital el 2026-12-08. Faltan prueba humana, tecnologías asistivas, WCAG completa y legibilidad a distancia del tablero físico |
 | ECO-205 | Sensibilidad de parámetros y validación independiente | tablas/gráficas de error y límites | PENDIENTE — ejecutar en el gate final del MVP conforme a ADR-013 |

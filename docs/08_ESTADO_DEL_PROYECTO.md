@@ -24,6 +24,17 @@
   ambas caras de placa y cableado con la alimentación desconectada. No compartir
   contraseñas. Después se podrá completar identificación y G1; eso precede al flash.
 
+## ECO-111 — condiciones de ronda y animaciones didácticas, 2026-12-09
+
+- La consola muestra la condición y pregunta de cada ronda (reemplazo opcional de las
+  cartas), el flujo fuentes → batería y bus → cargas con solicitado/aceptado y la
+  evaluación de misión basada en el scorecard (pendiente/victoria/derrota/no
+  verificable, criterios y explicación). Animaciones breves, anuladas con
+  `prefers-reduced-motion`. Vitest 265/265, build, smokes y capturas OK.
+- EN REVISIÓN: falta revisión UX/juego humana, auditoría de calidad y prueba con
+  tablero y jugadores. Evidencia:
+  [ECO111-1](../evidencias/ECO-111/ECO111-1-condiciones-y-animaciones-2026-12-09.md).
+
 ## ECO202-3 — balance provisional, 2026-12-09
 
 - La prioridad ya no quita demanda del cálculo: lo recortado cuenta como no atendido.

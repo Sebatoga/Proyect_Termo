@@ -99,3 +99,84 @@
   background: linear-gradient(to right, var(--accent) calc(var(--fill, 0) * 100%), transparent 0);
 }
 .live-values .dash-meter-bar { margin-block: var(--space-1); }
+
+.round-reveal {
+  margin-block: var(--space-6);
+  padding: var(--space-6);
+  border: 2px solid var(--border);
+  border-inline-start-width: 6px;
+  border-radius: var(--radius-md);
+  background: var(--technical);
+}
+.round-reveal h3 { margin: var(--space-1) 0; font-size: var(--type-h3); }
+.round-reveal p { margin-block: var(--space-2); }
+.round-reveal-step { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: var(--type-small); }
+.round-reveal-question { font-size: var(--type-lead); font-weight: 700; }
+.round-reveal-data { padding-inline-start: var(--space-3); border-inline-start: 4px solid var(--border); }
+.round-reveal-data[data-kind="board-invalid"] { border-inline-start-style: dashed; border-color: var(--error); color: var(--error); font-weight: 700; }
+.round-reveal-data[data-kind="board-invalid"]::before { content: "⚠ "; }
+.round-reveal-data[data-kind="board-provisional"]::before { content: "◆ "; }
+.round-reveal-data[data-kind="simulated"]::before { content: "◇ "; }
+.round-reveal-action { font-weight: 700; }
+.round-reveal-action::before { content: "→ "; }
+.round-reveal-backup { font-size: var(--type-small); }
+
+.flow-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-5);
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-strip:empty { display: none; }
+.flow-stage {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--player);
+}
+.flow-stage:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  inset-inline-end: calc(-1 * var(--space-5));
+  inset-block-start: 50%;
+  translate: 50% -50%;
+  font-size: var(--type-h3);
+  font-weight: 700;
+  color: var(--accent);
+}
+.flow-stage-label { font-size: var(--type-small); font-weight: 700; }
+.flow-stage-value { font-size: var(--type-lead); font-variant-numeric: tabular-nums; }
+
+.mission-evaluation {
+  margin-block: var(--space-8);
+  padding: var(--space-6);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--technical);
+}
+.mission-evaluation h3 { margin-top: 0; }
+.mission-evaluation[data-status="victory"] { border-width: 4px; border-color: var(--success); }
+.mission-evaluation[data-status="defeat"] { border-width: 4px; border-color: var(--error); background: var(--blocking); }
+.mission-evaluation[data-status="incomplete"] { border-style: dashed; border-color: var(--warning); background: var(--notice); }
+.mission-headline { font-size: var(--type-lead); font-weight: 700; }
+.mission-criteria, .mission-list { margin: var(--space-3) 0; padding-inline-start: 1.25rem; line-height: 1.5; }
+.mission-criteria { list-style: none; padding-inline-start: 0; }
+.mission-criteria li { margin-block: var(--space-2); }
+.mission-mark { display: inline-block; min-width: 1.5em; font-weight: 700; }
+.mission-criteria li[data-state="failed"] { color: var(--error); font-weight: 700; }
+
+@keyframes reveal-a { from { opacity: 0.35; translate: 0 0.5rem; } to { opacity: 1; translate: 0 0; } }
+@keyframes reveal-b { from { opacity: 0.35; translate: 0 0.5rem; } to { opacity: 1; translate: 0 0; } }
+.round-reveal[data-phase="a"], .mission-evaluation[data-phase="a"] { animation: reveal-a 320ms ease-out both; }
+.round-reveal[data-phase="b"], .mission-evaluation[data-phase="b"] { animation: reveal-b 320ms ease-out both; }
+.flow-strip[data-phase="a"] .flow-stage { animation: reveal-a 300ms ease-out both; animation-delay: calc(var(--step, 0) * 220ms); }
+.flow-strip[data-phase="b"] .flow-stage { animation: reveal-b 300ms ease-out both; animation-delay: calc(var(--step, 0) * 220ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .round-reveal, .mission-evaluation, .flow-strip .flow-stage { animation: none !important; }
+}

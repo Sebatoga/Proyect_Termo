@@ -131,6 +131,15 @@ modelos, cantidades finales, tolerancias y conexiones quedan sujetos a G1.
 Rotular cada botón en el tablero: en la prueba se confundió el de confirmar con el de
 batería. Valores y modelos siguen provisionales.
 
+### Pantalla de ronda (ECO-111)
+
+La consola puede sustituir las cartas de evento: muestra la ronda, la condición, la
+pregunta guía, el tipo de datos (escenario simulado, tablero provisional o lectura
+inválida) y la acción siguiente. Al confirmar, muestra el flujo fuentes → batería y
+bus → cargas con lo solicitado y lo aceptado, y al final la evaluación de la misión
+(criterios, razones y explicación). Terminar seis rondas no equivale a ganar. La
+decisión sigue en el tablero; si la pantalla falla, se usan las cartas impresas del kit.
+
 **Advertencia:** esta lista expresa funciones requeridas, no una lista de compra.
 El hardware no ha sido seleccionado. El MVP excluye agua real, bombas, fuentes
 de calor peligrosas y baterías de potencia.

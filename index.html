@@ -30,6 +30,15 @@
           <ol id="round-track" class="round-track" aria-label="Progreso de las seis rondas"></ol>
           <p id="physical-progress" role="status" aria-live="polite"></p>
         </div>
+        <section id="round-reveal" class="round-reveal" aria-labelledby="round-reveal-title">
+          <p id="round-reveal-step" class="round-reveal-step"></p>
+          <h3 id="round-reveal-title"></h3>
+          <p id="round-reveal-question" class="round-reveal-question"></p>
+          <p id="round-reveal-condition"></p>
+          <p id="round-reveal-data" class="round-reveal-data"></p>
+          <p id="round-reveal-action" class="round-reveal-action"></p>
+          <p class="round-reveal-backup">Si la pantalla falla: usen la carta impresa de esta ronda y decidan en el tablero; la consola solo explica.</p>
+        </section>
         <p id="physical-source" role="status" aria-live="polite"></p>
         <div class="game-dashboard">
           <section id="live-readings" class="dash-card" aria-labelledby="live-title" data-status="none">
@@ -40,6 +49,7 @@
           <section id="round-flows" class="dash-card" aria-labelledby="flow-title" data-level="none">
             <h3 id="flow-title">Energía de la última ronda</h3>
             <p id="flow-state" class="flow-state"></p>
+            <ol id="flow-strip" class="flow-strip" aria-label="Flujo de energía de la ronda: fuentes, batería y bus, cargas"></ol>
             <div id="flow-cards" class="dash-flows"></div>
           </section>
         </div>
@@ -84,7 +94,14 @@
         <h3>Rondas confirmadas</h3>
         <p id="physical-empty">Todavía no hay rondas confirmadas.</p>
         <ol id="physical-history" class="trace-list"></ol>
-        <p id="physical-result" aria-live="polite"></p>
+        <section id="mission-evaluation" class="mission-evaluation" aria-labelledby="mission-evaluation-title">
+          <h3 id="mission-evaluation-title">Evaluación de la misión</h3>
+          <p id="physical-result" class="mission-headline" role="status" aria-live="polite"></p>
+          <p id="mission-sequence" class="dash-detail"></p>
+          <ul id="mission-criteria" class="mission-criteria"></ul>
+          <ul id="mission-reasons" class="mission-list" aria-label="Razones del resultado"></ul>
+          <ul id="mission-explanation" class="mission-list" aria-label="Explicación causal"></ul>
+        </section>
       </section>
 
       <section aria-labelledby="canvas-title">

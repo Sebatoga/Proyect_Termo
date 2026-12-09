@@ -7,6 +7,7 @@ export type GameDashboardTargets = Readonly<{
   liveValues: HTMLElement;
   flows: HTMLElement;
   flowState: HTMLElement;
+  flowStrip: HTMLOListElement;
   flowCards: HTMLElement;
 }>;
 
@@ -58,6 +59,19 @@ export function renderGameDashboard(targets: GameDashboardTargets, model: GameDa
     value.append(element("span", "dash-detail", row.detail));
     return [term, value];
   }));
+
+  targets.flowStrip.replaceChildren(...model.flows.stages.map((stage, index) => {
+    const item = element("li", "flow-stage");
+    item.dataset.stage = stage.id;
+    item.style.setProperty("--step", String(index));
+    item.append(element("span", "flow-stage-label", stage.label), element("strong", "flow-stage-value", stage.value), element("span", "dash-detail", stage.detail));
+    return item;
+  }));
+  if (targets.flowStrip.dataset.key !== model.flows.key) {
+    targets.flowStrip.dataset.key = model.flows.key;
+    if (model.flows.stages.length === 0) delete targets.flowStrip.dataset.phase;
+    else targets.flowStrip.dataset.phase = targets.flowStrip.dataset.phase === "a" ? "b" : "a";
+  }
 
   targets.flows.dataset.level = model.flows.level;
   targets.flowState.textContent = `${LEVEL_MARKS[model.flows.level]} ${model.flows.label}`;
