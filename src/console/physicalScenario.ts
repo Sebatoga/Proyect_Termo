@@ -35,11 +35,11 @@ export const physicalHostPolicy: PhysicalHostPolicy = {
   maximumReceiptAgeMs: 10_000,
   lightProxyRange: { minimum: 0, maximum: 1 },
   lightProxyBands: [
-    { maximumProxy: 0.5, irradianceWm2: 300 },
+    { maximumProxy: 0.25, irradianceWm2: 300 },
     { maximumProxy: 1, irradianceWm2: 1000 },
   ],
   temperatureCRange: { minimum: -10, maximum: 60 },
-  hydroSetpointFractionRange: { minimum: 0, maximum: 1 },
+  hydroSetpointFractionRange: { minimum: 0, maximum: 0.81 },
   maximumRequestedFlowM3s: 3,
   nonCriticalDemandFractionByPriority: { critical: 0, balanced: 0.5, comfort: 1 },
 };

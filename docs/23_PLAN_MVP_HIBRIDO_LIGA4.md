@@ -36,8 +36,8 @@ software-only anterior no estiman el trabajo híbrido pendiente.
   `root:dialout`, y la autenticación de `sudo` requiere intervención local.
 - El preflight registra que el usuario reporta una placa `Nano ESP32-C6 V1.0` /
   `V1711`; no hay inspección física cotejada ni esquema versionado del montaje.
-- Desde ECO109-27 (2026-12-08) la LDR está en GPIO0 con 1 kΩ a GND, calibrada como
-  proxy de gameplay `ldr1k-gpio0-20261208`, y el firmware EcoGrid está grabado; las
+- Desde ECO109-27 (2026-12-08/09) la LDR está en GPIO0 con 10 kΩ a GND, calibrada como
+  proxy de gameplay `ldr10k-gpio0-20261209`, y el firmware EcoGrid está grabado; las
   seis entradas llegaron válidas. El DS18B20 falla por rachas (posible contacto). El DS18B20, controles, LEDs y circuitos tampoco tienen
   resultados físicos observados en esta sesión.
 - `src/application/round-session/createPhysicalHostBridge.ts` valida snapshots
@@ -219,7 +219,7 @@ permanece abierto y no afirmar aceptación del curso.
 | Software digital ECO-401–405 | Gates software completados históricamente | Reutilizable; no acredita integración híbrida |
 | CDC generic build / host tests | PASS | No equivale a flash, serial ni board behavior |
 | G1 / HW-BANK-01 | BLOQUEADO | Acceso dialout nuevo, fotos/identidad/connector, cableado y esquema seguro |
-| LDR / calibración | CALIBRADA PARA GAMEPLAY (ECO109-27) | Repetir extremos con el montaje fijo; valorar 10 kΩ para más resolución en interiores |
+| LDR / calibración | CALIBRADA PARA GAMEPLAY (ECO109-27) | Repetir extremos con el montaje fijo y la luz de la sala de presentación |
 | ECO-109 sensores/LEDs | EN CURSO | G1 y bench responsable |
 | ECO-110 protected board | PENDIENTE | Dimensiones, diseño, materiales, fabricación e inspección |
 | ECO-107 HIL/E2E | PENDIENTE | Software híbrido, bench y montaje aprobados |

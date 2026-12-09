@@ -79,7 +79,8 @@ describe("game dashboard view model", () => {
     expect(model.live.status).toBe("valid");
     expect(model.live.lightFill).toBeCloseTo(0.72, 12);
     expect(model.live.irradianceWm2).toBe(1000);
-    expect(model.live.requestedM3s).toBeCloseTo(1.2, 12);
+    const { hydroSetpointFractionRange: range, maximumRequestedFlowM3s } = physicalHostPolicy;
+    expect(model.live.requestedM3s).toBeCloseTo((0.4 - range.minimum) / (range.maximum - range.minimum) * maximumRequestedFlowM3s, 12);
     expect(model.live.rows.map(({ id }) => id)).toEqual(["light", "temperature", "hydro", "battery", "priority"]);
   });
 

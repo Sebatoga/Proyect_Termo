@@ -131,9 +131,9 @@ GND is recommended as a filter but is not in the reported inventory. Do not
 energize before independent electrical and carrier review.
 
 Both ADCs use 12-bit readings and `ADC_11db`; saturated endpoints are invalid.
-Bench 2026-12-08 (ECO109-27): the fitted divisor uses 1 kOhm instead of 10 kOhm
-(user-reported 3V3 -> LDR -> GPIO0 -> 1 kOhm -> GND). `light_config.hpp` now
-carries measured endpoints `{true, 30, 4000, "ldr1k-gpio0-20261208"}`: covered
+Bench 2026-12-08/09 (ECO109-27): the fitted divisor is 3V3 -> LDR -> GPIO0 ->
+10 kOhm -> GND (a first report of 1 kOhm was wrong). `light_config.hpp` now
+carries measured endpoints `{true, 1, 4000, "ldr10k-gpio0-20261209"}`: covered
 36-56 raw, room 107-662, phone flashlight 2544-2886. Without a configured
 profile, `lightProxy` is disconnected and the physical host must reject gameplay.
 After measured non-saturated dark and bright endpoints and a version are

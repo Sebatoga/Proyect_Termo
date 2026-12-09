@@ -195,9 +195,9 @@ idealizada Vf=0. La corriente real se calcula como `(3.3 V - Vf)/1 kΩ` y la
 visibilidad debe verificarse con los LEDs reales antes de energizar. No sustituir
 por 120 Ω o 200 Ω sin recalcular. El GPIO0 es un candidato ADC1_CH0 libre en el
 sketch, pero la conexión a J1 pin 8 solo se ha documentado para la placa MuseLab
-v1.0. Banco 2026-12-08 (ECO109-27): la LDR se montó con 1 kΩ a GND en lugar de
-10 kΩ y el perfil `ldr1k-gpio0-20261208` usa extremos medidos (oscuro 30, claro
-4000 en crudo); con 1 kΩ la luz interior queda cerca del extremo oscuro.
+v1.0. Banco 2026-12-08/09 (ECO109-27): la LDR está montada con 10 kΩ a GND, como
+en el diseño (se había informado 1 kΩ por error), y el perfil `ldr10k-gpio0-20261209`
+usa extremos medidos (oscuro 1, claro 4000 en crudo).
 
 La camisa de acero de la sonda puede añadir retardo térmico en aire ambiente. La
 prueba debe conservar muestras y tiempo de estabilización antes de fijar reglas.
