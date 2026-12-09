@@ -39,7 +39,7 @@
   [simulador local JSON Lines v1](../tools/device-simulator/), el encoder C++
   host-testable, el transporte Web Serial provisional de la consola y un sketch Arduino provisional en
   `firmware/esp32-c6/arduino/ecogrid_c6/`. El sketch compila para FQBN genérico
-  `esp32:esp32:esp32c6:FlashMode=dio,CDCOnBoot=default`; conserva GPIO del ejemplo
+  `esp32:esp32:esp32c6:FlashMode=dio,CDCOnBoot=cdc`; conserva GPIO del ejemplo
   aportado y no constituye pinout autenticado ni prueba de ejecución en la placa.
   La consola abre al gesto de usuario a 115200 baud, valor tomado del sketch actual;
   fixtures/puertos falsos verifican software, no el puerto del equipo.
@@ -195,8 +195,9 @@ idealizada Vf=0. La corriente real se calcula como `(3.3 V - Vf)/1 kΩ` y la
 visibilidad debe verificarse con los LEDs reales antes de energizar. No sustituir
 por 120 Ω o 200 Ω sin recalcular. El GPIO0 es un candidato ADC1_CH0 libre en el
 sketch, pero la conexión a J1 pin 8 solo se ha documentado para la placa MuseLab
-v1.0. El perfil de calibración del firmware está deshabilitado hasta medir los
-extremos oscuros/claros y guardar su versión; la LDR no está conectada todavía.
+v1.0. Banco 2026-12-08 (ECO109-27): la LDR se montó con 1 kΩ a GND en lugar de
+10 kΩ y el perfil `ldr1k-gpio0-20261208` usa extremos medidos (oscuro 30, claro
+4000 en crudo); con 1 kΩ la luz interior queda cerca del extremo oscuro.
 
 La camisa de acero de la sonda puede añadir retardo térmico en aire ambiente. La
 prueba debe conservar muestras y tiempo de estabilización antes de fijar reglas.

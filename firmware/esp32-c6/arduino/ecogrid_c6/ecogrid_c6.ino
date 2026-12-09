@@ -1,5 +1,6 @@
 // Provisional code-only adapter. Reported IDE settings: ESP32C6 Dev Module,
-// 115200 baud, USB CDC On Boot Disabled. Carrier and wiring are not verified.
+// 115200 baud, USB CDC On Boot enabled for native USB Serial/JTAG.
+// Carrier and wiring are not verified.
 // Cycling mappings and the confirmation pulse are provisional. Runtime checks
 // do not replace electrical, sensor, or calibration bench gates.
 #include "../../protocol_v1.hpp"

@@ -102,15 +102,26 @@ that individual bench gates have passed.
 ## Provisional Arduino code-only adapter
 
 `arduino/ecogrid_c6/` adapts the supplied sketch without establishing a reviewed
-pinout or passing any bench gate. Its reported configuration is ESP32C6 Dev
-Module, flash mode DIO, 115200 baud and USB CDC On Boot Disabled; carrier
-compatibility remains unverified. `sketch.yaml` pins FQBN
-`esp32:esp32:esp32c6:FlashMode=dio,CDCOnBoot=default`, ESP32 Arduino core 3.3.4
-and ArduinoJson 7.4.2. Run `npm run build:firmware:arduino` from the repository
-root to compile without uploading; this target build does not prove the `V1711`
-carrier, USB, GPIO, sensor, calibration or LED behavior. The host output-parser
-test uses the same pinned ArduinoJson headers and must run after the sketch profile
-has installed its dependencies.
+pinout or passing any bench gate. The supplied IDE settings used USB CDC On Boot
+Disabled, which routes `Serial` to UART0 on the generic ESP32-C6 target. For a
+native USB Serial/JTAG connection, `sketch.yaml` now enables USB CDC On Boot so
+`Serial` can use that port for JSON Lines in both directions. This does not prove
+which connector or carrier is attached. The profile pins FQBN
+`esp32:esp32:esp32c6:FlashMode=dio,CDCOnBoot=cdc`, ESP32 Arduino core 3.3.4
+and ArduinoJson 7.4.2. The sketch and browser transport both use 115200 baud.
+Run `npm run build:firmware:arduino` from the repository root to compile without
+uploading; this target build does not prove the `V1711` carrier, USB, GPIO,
+sensor, calibration or LED behavior. The host output-parser test uses the same
+pinned ArduinoJson headers and must run after the sketch profile has installed
+its dependencies.
+
+Do not flash this sketch on the basis of USB enumeration or a successful build:
+`setup()` immediately configures GPIOs for buttons, LEDs, ADC and the temperature
+bus. First identify the actual board and connector against applicable schematics,
+inspect the wiring unpowered, verify voltage/current limits and obtain serial
+access for the operator. The first supervised bench run then records the board,
+port, firmware profile, observed `hello`/`inputs` frames and LED behavior. Until
+those gates pass, serial traffic and physical gameplay remain unverified.
 
 GPIO0 / ADC1_CH0 is a software candidate only. It is J1 pin 8 only if the
 carrier matches the official MuseLab nanoESP32-C6 v1.0 schematic; the reported
@@ -120,8 +131,11 @@ GND is recommended as a filter but is not in the reported inventory. Do not
 energize before independent electrical and carrier review.
 
 Both ADCs use 12-bit readings and `ADC_11db`; saturated endpoints are invalid.
-`light_config.hpp` defaults to an unconfigured profile and `pending` version,
-so `lightProxy` is disconnected and the physical host must reject gameplay.
+Bench 2026-12-08 (ECO109-27): the fitted divisor uses 1 kOhm instead of 10 kOhm
+(user-reported 3V3 -> LDR -> GPIO0 -> 1 kOhm -> GND). `light_config.hpp` now
+carries measured endpoints `{true, 30, 4000, "ldr1k-gpio0-20261208"}`: covered
+36-56 raw, room 107-662, phone flashlight 2544-2886. Without a configured
+profile, `lightProxy` is disconnected and the physical host must reject gameplay.
 After measured non-saturated dark and bright endpoints and a version are
 configured, the provisional dimensionless proxy maps endpoints to 0 and 1,
 rejecting outside values rather than clamping. It is not irradiance. Other
