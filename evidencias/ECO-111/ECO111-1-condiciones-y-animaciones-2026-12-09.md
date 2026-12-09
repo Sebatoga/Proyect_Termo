@@ -55,6 +55,19 @@ Archivos: `src/console/createRoundPresentationViewModel.ts`,
 - Capturas: `game-d-top.png`, `game-d-dashboard.png`, `game-d-manual.png`,
   `game-m-manual.png` (tomadas antes del ajuste final del botón a 390 px).
 
+## Tema 8 bits (pedido por el usuario, 2026-12-09)
+
+- Sustituye al tema neón en `src/console/gameTheme.css`: paleta retro de 16 colores,
+  esquinas cuadradas, marcos de 4 px con sombra dura, líneas de escaneo, tipografía
+  monoespaciada del sistema (sin fuentes externas), botones que se hunden al pulsar,
+  barras de energía segmentadas, «★» en victoria y «GAME OVER» en derrota. Las
+  animaciones existentes usan `steps()`; siguen anuladas con movimiento reducido.
+- Contraste 2/2; sin desbordamiento a 1440, 390 y 320 px tras permitir que los botones
+  del formulario pasen a dos líneas; Vitest 267/267, typecheck y smoke PASS.
+- Capturas: `pixel-d-top.png`, `pixel-d-dashboard.png`, `pixel-d-end.png`,
+  `pixel-d-manual.png`, `pixel-m-dashboard.png` (antes de los últimos ajustes de
+  botón a 390 px y del espacio tras «★»).
+
 ## Verificación
 
 | Comando / prueba | Resultado |
