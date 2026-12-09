@@ -72,6 +72,46 @@ test("sequence gap clears values with SEQUENCE_INVALID", async () => {
   assert.ok(Object.values(adapter.snapshot().values).every((value) => value === null));
 });
 
+test("forward sequence gap is rejected once and resynchronizes on the next consecutive line", async () => {
+  const adapter = createHostAdapter();
+  await ingestFixture(adapter, "v1-device-nominal.jsonl");
+  const message = JSON.parse(lines(await fixture("v1-device-nominal.jsonl"))[1]);
+
+  message.sequence = 5;
+  const gap = adapter.ingest(JSON.stringify(message));
+  assert.equal(gap.issue.code, "SEQUENCE_INVALID");
+  assert.ok(Object.values(gap.values).every((value) => value === null));
+
+  message.sequence = 6;
+  const recovered = adapter.ingest(JSON.stringify(message));
+  assert.equal(recovered.inputStatus, "valid");
+  assert.equal(recovered.acceptedSequence, 6);
+  assert.deepEqual(recovered.values, validValues);
+});
+
+test("valid hello after a device reboot starts a new sequence baseline", async () => {
+  const adapter = createHostAdapter();
+  await ingestFixture(adapter, "v1-device-nominal.jsonl");
+  const [hello, inputs] = lines(await fixture("v1-device-nominal.jsonl"));
+
+  const restarted = adapter.ingest(hello);
+  assert.equal(restarted.transport, "connected");
+  assert.equal(restarted.issue, null);
+  assert.equal(restarted.acceptedSequence, JSON.parse(hello).sequence);
+
+  assert.equal(adapter.ingest(inputs).inputStatus, "valid");
+});
+
+test("duplicate sequence keeps the previous baseline", async () => {
+  const adapter = createHostAdapter();
+  await ingestFixture(adapter, "v1-device-nominal.jsonl");
+  const message = JSON.parse(lines(await fixture("v1-device-nominal.jsonl"))[1]);
+  adapter.ingest(JSON.stringify(message));
+
+  message.sequence = 2;
+  assert.equal(adapter.ingest(JSON.stringify(message)).inputStatus, "valid");
+});
+
 test("unsupported type clears prior valid values", async () => {
   const adapter = createHostAdapter();
   await ingestFixture(adapter, "v1-device-nominal.jsonl");

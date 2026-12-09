@@ -42,9 +42,13 @@ export function createHostAdapter() {
       }
 
       const message = parsed.message;
-      const sequenceIssue = validateSequence(state.acceptedSequence, message.sequence);
+      // Firmware boots at sequence 0, so a valid hello at 0 is a new device session (e.g. a reboot).
+      const startsSession = message.type === "hello" && message.status === "valid" && message.sequence === 0;
+      const sequenceIssue = startsSession ? null : validateSequence(state.acceptedSequence, message.sequence);
       if (sequenceIssue) {
-        clear("connected", "invalid", { code: sequenceIssue, detail: "Sequence must increase by exactly one." });
+        // A forward gap means lost lines: reject this one but resync, or every later line would fail.
+        const baseline = message.sequence > state.acceptedSequence ? message.sequence : state.acceptedSequence;
+        clear("connected", "invalid", { code: sequenceIssue, detail: "Sequence must increase by exactly one." }, baseline);
         return snapshot();
       }
       if (message.type === "output") {
