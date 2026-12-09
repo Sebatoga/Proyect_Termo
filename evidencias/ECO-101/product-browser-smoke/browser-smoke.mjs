@@ -457,6 +457,7 @@ async function run() {
             },
           },
         ].map((line) => JSON.stringify(line)).join(String.fromCharCode(10));
+        document.querySelector('#round-start')?.click();
         deviceLines.value = nominalDeviceLines;
         processDevice?.click();
         const deviceValid = document.querySelector('#device-status')?.dataset.level === 'valid'

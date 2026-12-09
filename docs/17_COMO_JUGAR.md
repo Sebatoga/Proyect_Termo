@@ -122,7 +122,7 @@ modelos, cantidades finales, tolerancias y conexiones quedan sujetos a G1.
 | Potenciómetro | caudal pedido a la turbina; el caudal ecológico del río siempre se respeta |
 | Botón de batería | rota inactiva → carga → descarga |
 | Botón de prioridad | rota solo críticas → equilibrada → confort (cuánta demanda no crítica se atiende; lo recortado cuenta como no atendido, así que recortar protege la batería pero baja la cobertura total) |
-| Botón de confirmar | resuelve la ronda con las lecturas de ese momento |
+| Botón de confirmar | cierra la ronda antes de tiempo con las lecturas de ese momento (si no, se guarda sola al llegar el reloj a cero) |
 | LED de conexión | encendido mientras la consola está conectada |
 | LED de entradas | alguna lectura es inválida: la ronda no se puede confirmar |
 | LED de suministro | la última ronda atendió toda la carga crítica |
@@ -139,6 +139,15 @@ inválida) y la acción siguiente. Al confirmar, muestra el flujo fuentes → ba
 bus → cargas con lo solicitado y lo aceptado, y al final la evaluación de la misión
 (criterios, razones y explicación). Terminar seis rondas no equivale a ganar. La
 decisión sigue en el tablero; si la pantalla falla, se usan las cartas impresas del kit.
+
+### Reloj de ronda
+
+Cada ronda tiene **75 segundos reales para decidir**. Se revela la condición; el grupo pulsa
+«Iniciar ronda», ajusta el tablero viendo la **proyección** (aún no guardada) de cobertura,
+reserva y caudal, y al llegar el reloj a cero se guarda sola la decisión que tengan. En los
+últimos 15 segundos hay un aviso. Después se revisa qué logró el grupo y se pulsa «Siguiente
+ronda». Si el tablero falla, el reloj se pausa sin penalizar y no se usan datos antiguos. Al
+recargar la página se pierde la partida.
 
 **Advertencia:** esta lista expresa funciones requeridas, no una lista de compra.
 El hardware no ha sido seleccionado. El MVP excluye agua real, bombas, fuentes

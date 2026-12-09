@@ -7,6 +7,7 @@ export type RoundRevealTargets = Readonly<{
   title: HTMLElement;
   question: HTMLElement;
   condition: HTMLElement;
+  nextCondition: HTMLElement;
   data: HTMLElement;
   action: HTMLElement;
 }>;
@@ -44,6 +45,8 @@ export function renderRoundReveal(targets: RoundRevealTargets, model: RoundRevea
   targets.question.hidden = model.question.length === 0;
   targets.condition.textContent = model.condition;
   targets.condition.hidden = model.condition.length === 0;
+  targets.nextCondition.textContent = model.nextCondition ? `Próxima programada: ${model.nextCondition}` : "";
+  targets.nextCondition.hidden = model.nextCondition.length === 0;
   targets.data.dataset.kind = model.data.kind;
   targets.data.textContent = model.data.label;
   targets.action.textContent = model.nextAction;

@@ -1,5 +1,6 @@
 import type { PhysicalHostBridgeSnapshot } from "../application/round-session/createPhysicalHostBridge";
-import type { PhysicalRoundRecord } from "../application/round-session/createPhysicalRoundSession";
+import type { PhysicalRoundRecord, PhysicalSessionOptions } from "../application/round-session/createPhysicalRoundSession";
+import { createRoundCounterfactual } from "../application/round-session/createRoundCounterfactual";
 import type { ScorecardMission, ScorecardReasonCode, ScorecardResult } from "../application/scorecard/scorecard.mjs";
 import type { GameDashboardViewModel } from "./createGameDashboardViewModel";
 import { getProvisionalRoundCopyAt } from "./provisionalRoundCopy";
@@ -13,6 +14,7 @@ export type RoundRevealViewModel = Readonly<{
   title: string;
   question: string;
   condition: string;
+  nextCondition: string;
   data: Readonly<{ kind: RoundDataKind; label: string }>;
   nextAction: string;
 }>;
@@ -47,7 +49,7 @@ const REASON_TEXT: Partial<Record<ScorecardReasonCode, string>> = {
 export function createRoundRevealViewModel(input: Readonly<{
   state: PhysicalHostBridgeSnapshot;
   dashboard: GameDashboardViewModel;
-  events: readonly Readonly<{ explanation: string }>[];
+  events: readonly Readonly<{ explanation: string; label: string }>[];
 }>): RoundRevealViewModel {
   const { state, dashboard, events } = input;
   const roundIndex = state.physical.roundIndex;
@@ -62,7 +64,7 @@ export function createRoundRevealViewModel(input: Readonly<{
         : { kind: "simulated", label: "Escenario simulado: condiciones ficticias del juego y decisiones en la consola." };
   if (copy === null) {
     return {
-      key: "completed", completed: true, roundLabel: `Seis rondas jugadas`, title: "Partida terminada", question: "", condition: "",
+      key: "completed", completed: true, roundLabel: `Seis rondas jugadas`, title: "Partida terminada", question: "", condition: "", nextCondition: "",
       data, nextAction: "Revisen la evaluación de la misión. Terminar las seis rondas no equivale a ganar.",
     };
   }
@@ -80,6 +82,7 @@ export function createRoundRevealViewModel(input: Readonly<{
     title: copy.title,
     question: copy.question,
     condition: events[roundIndex]?.explanation ?? "",
+    nextCondition: events[roundIndex + 1]?.label ?? "",
     data,
     nextAction,
   };
@@ -93,8 +96,9 @@ export function createMissionEvaluationViewModel(input: Readonly<{
   scorecard: ScorecardResult;
   mission: ScorecardMission;
   history: readonly PhysicalRoundRecord[];
+  counterfactual?: Readonly<{ snapshot: PhysicalHostBridgeSnapshot; scenario: PhysicalSessionOptions }> | null;
 }>): MissionEvaluationViewModel {
-  const { scorecard, mission, history } = input;
+  const { scorecard, mission, history, counterfactual } = input;
   const { criticalCoverage, totalCoverage } = mission.thresholds;
   const sequence = `${history.length} de ${mission.expectedRounds} rondas resueltas. Umbrales provisionales de la misión: cobertura crítica ≥ ${percent(criticalCoverage)}, total ≥ ${percent(totalCoverage)} y sin incumplimiento ambiental atribuible.`;
   const failed = (code: ScorecardReasonCode) => scorecard.reasons.some((reason) => reason.code === code);
@@ -131,6 +135,30 @@ export function createMissionEvaluationViewModel(input: Readonly<{
     ...(failed("TOTAL_COVERAGE_BELOW_THRESHOLD") ? ["La carga no crítica sin atender o recortada por la prioridad bajó la cobertura total."] : []),
     ...(failed("ENVIRONMENT_NONCOMPLIANT") ? ["Una decisión del grupo incumplió el criterio ambiental del modelo."] : []),
   ];
+  if (counterfactual) {
+    let criticalIndex = -1;
+    let totalIndex = -1;
+    let maxCritical = 0;
+    let maxTotal = 0;
+    history.forEach((round, index) => {
+      const critical = round.dispatch.criticalUnservedKW * (round.endSimulatedS - round.startSimulatedS) / 3600;
+      const total = round.scorecardRound.demand.total - round.scorecardRound.service.total;
+      if (critical > maxCritical) { maxCritical = critical; criticalIndex = index; }
+      if (total > maxTotal) { maxTotal = total; totalIndex = index; }
+    });
+    const roundIndex = criticalIndex >= 0 ? criticalIndex : totalIndex;
+    if (roundIndex >= 0) {
+      const decision = history[roundIndex].decision;
+      const batteryMode = decision.batteryMode === "charge" ? "auto" : "charge";
+      const hypothetical = createRoundCounterfactual({
+        ...counterfactual, roundIndex, alternativeDecision: { ...decision, batteryMode },
+      });
+      if (hypothetical && hypothetical.scorecard.outcome !== "incomplete") {
+        const alternative = hypothetical.scorecard;
+        explanation.push(`Alternativa hipotética (provisional): en la ronda ${roundIndex + 1}, batería en ${batteryMode === "charge" ? "carga" : "automático"}. Energía final real ${number(counterfactual.snapshot.physical.batteryEnergyKWh)} kWh frente a ${number(hypothetical.batteryEnergyKWh)} kWh hipotéticos; cobertura crítica real ${percent(metrics.criticalCoverage)} frente a ${percent(alternative.metrics.criticalCoverage)} y total real ${percent(metrics.totalCoverage)} frente a ${percent(alternative.metrics.totalCoverage)}. Resultado hipotético: ${alternative.outcome === "victory" ? "victoria" : "derrota"}. No altera la partida registrada.`);
+      }
+    }
+  }
   return {
     status: scorecard.outcome,
     headline: scorecard.outcome === "victory"

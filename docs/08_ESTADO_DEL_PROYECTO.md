@@ -24,6 +24,16 @@
   ambas caras de placa y cableado con la alimentación desconectada. No compartir
   contraseñas. Después se podrá completar identificación y G1; eso precede al flash.
 
+## ECO111-2 — rondas con reloj de 75 s, proyección en vivo y cierre automático, 2026-12-09
+
+- A petición del usuario, cada ronda se juega con tiempo de decisión (75 s reales, aviso a
+  los 15 s): se revela la condición, el grupo inicia, ve una proyección en vivo y al llegar
+  a cero se guarda sola la decisión vigente; luego «Siguiente ronda». Si falla la lectura del
+  tablero el reloj se pausa sin penalizar ni usar datos antiguos. Sin persistencia entre
+  recargas (el guard de `localStorage` se conserva). Evidencia:
+  [ECO111-2](../evidencias/ECO-111/ECO111-2-reloj-de-ronda-2026-12-09.md).
+- Pendiente: escena animada, medallas y consejos; revisión humana de UX/juego.
+
 ## ECO-111 — condiciones de ronda y animaciones didácticas, 2026-12-09
 
 - La consola muestra la condición y pregunta de cada ronda (reemplazo opcional de las

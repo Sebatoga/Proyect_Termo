@@ -55,3 +55,12 @@ export const physicalScenario: PhysicalSessionOptions = {
   initialCellC: 25,
   battery: { energyKWh: 0.3, capacityKWh: 1, maxChargeKW: 30, maxDischargeKW: 30, chargeEfficiency: 0.9, dischargeEfficiency: 0.8 },
 };
+
+export type PhysicalDifficulty = "normal" | "difficult";
+
+export function getPhysicalScenario(difficulty: PhysicalDifficulty): PhysicalSessionOptions {
+  switch (difficulty) {
+    case "normal": return physicalScenario;
+    case "difficult": return { ...physicalScenario, battery: { ...physicalScenario.battery, capacityKWh: 0.5, energyKWh: 0.15 } };
+  }
+}

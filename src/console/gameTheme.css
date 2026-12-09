@@ -253,3 +253,9 @@
 }
 .game-manual-close:hover { background: var(--control-hover); }
 .table-scroll { overflow-x: auto; }
+
+.game-theme .round-clock { border: var(--pixel) solid var(--border); box-shadow: var(--hard-shadow); }
+.game-theme .round-clock[data-phase="paused"] { border-style: dashed; }
+.game-theme .round-clock[data-warning="true"] { border-style: double; border-width: calc(var(--pixel) * 2); border-color: var(--error); }
+.game-theme .round-clock-face { color: var(--warning); text-shadow: 3px 3px 0 #000000; }
+.game-theme .round-clock[data-warning="true"] .round-clock-face { color: var(--error); }

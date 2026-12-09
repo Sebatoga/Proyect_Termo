@@ -1,10 +1,13 @@
 import type { HostAdapterSnapshot } from "../../infrastructure/host-adapter/hostAdapter.mjs";
 import { createPhysicalRoundSession } from "./createPhysicalRoundSession";
+import { applyPhysicalRoundConditions } from "./applyPhysicalRoundConditions";
+import type { PhysicalRoundConditions } from "./applyPhysicalRoundConditions";
+export type { PhysicalRoundConditions } from "./applyPhysicalRoundConditions";
 import { interpretHostValues, isValidPhysicalHostPolicy } from "./physicalHostPolicy";
 import type { PhysicalHostPolicy } from "./physicalHostPolicy";
 import type {
   PhysicalDecision,
-  PhysicalRoundScenario,
+  PhysicalRoundRecord,
   PhysicalSession,
   PhysicalSessionOptions,
   PhysicalSessionSnapshot,
@@ -46,6 +49,12 @@ export type PhysicalHostBridge = Readonly<{
   snapshot: () => PhysicalHostBridgeSnapshot;
   ingest: (snapshot: HostAdapterSnapshot, receivedAtMs: number) => PhysicalHostBridgeResponse;
   confirm: (nowMs: number) => PhysicalHostBridgeResponse;
+  /** Timed close: saves the latest fresh board reading without waiting for the confirm button. */
+  closeRound: (nowMs: number) => PhysicalHostBridgeResponse;
+  /** What the round would save with this decision; never changes the game. */
+  projectManual: (decision: PhysicalDecision) => PhysicalRoundProjection | null;
+  /** Same projection from the latest board reading; refuses missing or stale readings. */
+  projectPending: (nowMs: number) => PhysicalPendingProjection;
   /** Console fallback; refused while an accepted device input drives the session. */
   confirmManual: (decision: PhysicalDecision) => PhysicalHostBridgeResponse;
   /** New serial connection or device reboot: restarts replay protection, keeps resolved rounds. */
@@ -54,16 +63,19 @@ export type PhysicalHostBridge = Readonly<{
   reset: () => PhysicalHostBridgeResponse;
 }>;
 
+export type PhysicalRoundProjection = Readonly<{
+  roundIndex: number;
+  origin: "manual" | "device";
+  record: PhysicalRoundRecord;
+}>;
+
+export type PhysicalPendingProjection =
+  | Readonly<{ ok: true; projection: PhysicalRoundProjection }>
+  | Readonly<{ ok: false; reason: "INPUT_INVALID" | "INPUT_STALE" | "SESSION_COMPLETED" | "RECEIPT_TIME_INVALID" }>;
+
 export type PhysicalHostBridgeCreation =
   | Readonly<{ ok: true; bridge: PhysicalHostBridge }>
   | Readonly<{ ok: false; reason: "POLICY_INVALID" | "SESSION_INVALID" }>;
-
-/** Scenario values replaced by a device input under the provisional gameplay policy. */
-export type PhysicalRoundConditions = Readonly<{
-  airC: number;
-  irradianceWm2: number;
-  nonCriticalServiceFraction: number;
-}>;
 
 type PendingInput = Readonly<{
   sequence: number;
@@ -85,24 +97,6 @@ function validHostSnapshot(snapshot: HostAdapterSnapshot): boolean {
     && typeof snapshot.values.batteryMode === "string"
     && typeof snapshot.values.loadPriority === "string"
     && typeof snapshot.values.confirm === "boolean";
-}
-
-function applyOverrides(
-  options: PhysicalSessionOptions,
-  overrides: readonly (PhysicalRoundConditions | null)[],
-): PhysicalSessionOptions {
-  return {
-    ...options,
-    rounds: options.rounds.map((round, index): PhysicalRoundScenario => {
-      const override = overrides[index];
-      if (override === null || override === undefined) return round;
-      return {
-        ...round,
-        pv: { ...round.pv, airC: override.airC, irradianceWm2: override.irradianceWm2 },
-        nonCriticalServiceFraction: override.nonCriticalServiceFraction,
-      };
-    }),
-  };
 }
 
 /**
@@ -143,25 +137,44 @@ export function createPhysicalHostBridge(
   };
 
   // Replays every committed decision with its overrides so a failed candidate never mutates the session.
+  const replay = (decision: PhysicalDecision, override: PhysicalRoundConditions | null): PhysicalSession | null => {
+    const roundIndex = session.snapshot().roundIndex;
+    const candidate = createPhysicalRoundSession(applyPhysicalRoundConditions(sessionOptions, [...overrides, override]));
+    if (!candidate.ok) return null;
+    for (const committed of decisions) {
+      if (!candidate.session.confirm(committed).ok) return null;
+    }
+    const result = candidate.session.confirm(decision);
+    return result.ok && result.state.roundIndex === roundIndex + 1 ? candidate.session : null;
+  };
   const resolve = (
     decision: PhysicalDecision,
     override: PhysicalRoundConditions | null,
     source: PhysicalRoundSource,
   ): PhysicalHostBridgeResponse => {
-    const roundIndex = session.snapshot().roundIndex;
-    const proposedOverrides = [...overrides, override];
-    const candidate = createPhysicalRoundSession(applyOverrides(sessionOptions, proposedOverrides));
-    if (!candidate.ok) return reject("PHYSICAL_RESOLUTION_FAILED");
-    for (const committed of decisions) {
-      if (!candidate.session.confirm(committed).ok) return reject("PHYSICAL_RESOLUTION_FAILED");
-    }
-    const result = candidate.session.confirm(decision);
-    if (!result.ok || result.state.roundIndex !== roundIndex + 1) return reject("PHYSICAL_RESOLUTION_FAILED");
-    session = candidate.session;
+    const candidate = replay(decision, override);
+    if (candidate === null) return reject("PHYSICAL_RESOLUTION_FAILED");
+    session = candidate;
     decisions = [...decisions, decision];
-    overrides = proposedOverrides;
+    overrides = [...overrides, override];
     roundSources = [...roundSources, source];
     return { ok: true, reason: "ROUND_RESOLVED", state: snapshot() };
+  };
+  const project = (decision: PhysicalDecision, override: PhysicalRoundConditions | null, origin: PhysicalRoundProjection["origin"]): PhysicalRoundProjection | null => {
+    const record = replay(decision, override)?.snapshot().history.at(-1);
+    return record === undefined ? null : { roundIndex: session.snapshot().roundIndex, origin, record };
+  };
+  const resolvePending = (nowMs: number, requireButton: boolean): PhysicalHostBridgeResponse => {
+    if (!pending) return reject("INPUT_INVALID");
+    if (!Number.isFinite(nowMs) || nowMs < pending.receivedAtMs) return reject("RECEIPT_TIME_INVALID");
+    if (nowMs - pending.receivedAtMs > policy.maximumReceiptAgeMs) {
+      pending = null;
+      return reject("INPUT_STALE");
+    }
+    if (requireButton && !pending.confirm) return reject("CONFIRMATION_REQUIRED");
+    const { decision, override, sequence, calibrationVersion } = pending;
+    pending = null;
+    return resolve(decision, override, { kind: "device", sequence, calibrationVersion, conditions: override });
   };
 
   const mapInput = (host: HostAdapterSnapshot): Readonly<{ decision: PhysicalDecision; override: PhysicalRoundConditions }> | null => {
@@ -228,17 +241,16 @@ export function createPhysicalHostBridge(
       };
       return { ok: true, reason: "INPUT_PENDING", state: snapshot() };
     },
-    confirm(nowMs) {
-      if (!pending) return reject("INPUT_INVALID");
-      if (!Number.isFinite(nowMs) || nowMs < pending.receivedAtMs) return reject("RECEIPT_TIME_INVALID");
-      if (nowMs - pending.receivedAtMs > policy.maximumReceiptAgeMs) {
-        pending = null;
-        return reject("INPUT_STALE");
-      }
-      if (!pending.confirm) return reject("CONFIRMATION_REQUIRED");
-      const { decision, override, sequence, calibrationVersion } = pending;
-      pending = null;
-      return resolve(decision, override, { kind: "device", sequence, calibrationVersion, conditions: override });
+    confirm: (nowMs) => resolvePending(nowMs, true),
+    closeRound: (nowMs) => resolvePending(nowMs, false),
+    projectManual: (decision) => project(decision, null, "manual"),
+    projectPending(nowMs) {
+      if (session.snapshot().roundIndex >= sessionOptions.rounds.length) return { ok: false, reason: "SESSION_COMPLETED" };
+      if (!pending) return { ok: false, reason: "INPUT_INVALID" };
+      if (!Number.isFinite(nowMs) || nowMs < pending.receivedAtMs) return { ok: false, reason: "RECEIPT_TIME_INVALID" };
+      if (nowMs - pending.receivedAtMs > policy.maximumReceiptAgeMs) return { ok: false, reason: "INPUT_STALE" };
+      const projection = project(pending.decision, pending.override, "device");
+      return projection === null ? { ok: false, reason: "INPUT_INVALID" } : { ok: true, projection };
     },
     confirmManual(decision) {
       if (connected) return reject("DEVICE_CONNECTED");

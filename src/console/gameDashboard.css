@@ -195,3 +195,23 @@
   .round-reveal, .mission-evaluation, .mission-criteria li, .flow-stage, .flow-stage::after,
   .dash-meter-bar, .round-step-mark { animation: none !important; }
 }
+
+.round-clock {
+  margin-block: var(--space-6);
+  padding: var(--space-6);
+  border: 2px solid var(--border);
+  background: var(--technical);
+}
+.round-clock h3 { margin-top: 0; }
+.round-clock-face {
+  margin: 0 0 var(--space-3);
+  font-size: clamp(2.5rem, 10vw, 4rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.round-clock[data-phase="paused"] { border-style: dashed; }
+.round-clock[data-phase="paused"] .round-clock-face::after { content: " (pausa)"; font-size: 0.35em; }
+.round-clock[data-warning="true"] { border-style: double; border-width: 6px; border-color: var(--error); }
+.round-clock[data-warning="true"] .round-clock-face::before { content: "\26A0\00A0"; }
+#round-projection[hidden] { display: none; }

@@ -32,12 +32,18 @@
           <ol class="briefing-steps" aria-label="Cómo se juega cada ronda">
             <li><span class="briefing-icon" aria-hidden="true">1</span><span><strong>Lean</strong> la condición y la pregunta de la ronda.</span></li>
             <li><span class="briefing-icon" aria-hidden="true">2</span><span><strong>Decidan en la mesa</strong>: agua, batería y prioridad en el tablero.</span></li>
-            <li><span class="briefing-icon" aria-hidden="true">3</span><span><strong>Confirmen</strong> con el botón físico (o «Confirmar ronda» sin tablero).</span></li>
+            <li><span class="briefing-icon" aria-hidden="true">3</span><span><strong>Ajusten</strong> antes de que el reloj de 75 s llegue a cero: la decisión se guarda sola.</span></li>
             <li><span class="briefing-icon" aria-hidden="true">4</span><span><strong>Observen</strong> el flujo de energía, los LEDs y la explicación.</span></li>
           </ol>
-          <button type="button" id="open-game-manual" class="manual-button" aria-haspopup="dialog">📖 Manual del juego</button>
+          <button type="button" id="open-game-manual" class="manual-button" aria-haspopup="dialog">Manual del juego</button>
         </section>
         <p>Escenario ficticio. Las entradas de un dispositivo se interpretan con una política provisional de gameplay, no como mediciones calibradas. Modelos y resultados provisionales, no validados ni predictivos.</p>
+        <label for="physical-difficulty">Dificultad de la partida</label>
+        <select id="physical-difficulty" aria-describedby="physical-difficulty-help">
+          <option value="normal">Normal</option>
+          <option value="difficult">Difícil</option>
+        </select>
+        <p id="physical-difficulty-help" class="physical-help">Elijan antes de iniciar. Para cambiar la dificultad después, reinicien la partida.</p>
         <div class="game-hud">
           <ol id="round-track" class="round-track" aria-label="Progreso de las seis rondas"></ol>
           <p id="physical-progress" role="status" aria-live="polite"></p>
@@ -47,9 +53,26 @@
           <h3 id="round-reveal-title"></h3>
           <p id="round-reveal-question" class="round-reveal-question"></p>
           <p id="round-reveal-condition"></p>
+          <p id="round-reveal-next-condition" class="round-reveal-backup" hidden></p>
           <p id="round-reveal-data" class="round-reveal-data"></p>
           <p id="round-reveal-action" class="round-reveal-action"></p>
           <p class="round-reveal-backup">Si la pantalla falla: usen la carta impresa de esta ronda y decidan en el tablero; la consola solo explica.</p>
+        </section>
+        <section id="round-clock" class="round-clock" aria-labelledby="round-clock-title" data-phase="ready" data-warning="false">
+          <h3 id="round-clock-title">Reloj de la ronda</h3>
+          <p class="round-clock-face"><span id="round-clock-time" role="timer" aria-label="Tiempo restante de la ronda">1:15</span></p>
+          <div id="round-clock-bar" class="dash-meter-bar" aria-hidden="true"></div>
+          <p id="round-clock-status" role="status" aria-live="polite"></p>
+          <div class="physical-actions">
+            <button type="button" id="round-start">Iniciar ronda</button>
+            <button type="button" id="round-next" hidden>Siguiente ronda</button>
+          </div>
+        </section>
+        <section id="round-projection" class="dash-card" aria-labelledby="round-projection-title" data-level="none" hidden>
+          <h3 id="round-projection-title">Proyección</h3>
+          <p id="round-projection-label" class="dash-detail"></p>
+          <p id="round-projection-summary" class="flow-state"></p>
+          <dl id="round-projection-values" class="live-values"></dl>
         </section>
         <p id="physical-source" role="status" aria-live="polite"></p>
         <div class="game-dashboard">
@@ -66,7 +89,7 @@
           </section>
         </div>
         <h3>Respaldo manual</h3>
-        <p id="physical-instruction">Elijan y confirmen sus decisiones en cada ronda.</p>
+        <p id="physical-instruction">Ajusten sus decisiones durante la ronda: al llegar el reloj a cero se guarda la decisión que tengan. Si el tablero no está conectado, usen este respaldo.</p>
         <form id="physical-form" novalidate>
           <label for="physical-hydro">Consigna hidro (m³/s, de 0 a 3)</label>
           <input id="physical-hydro" type="number" inputmode="decimal" min="0" max="3" step="0.1" value="1" aria-describedby="physical-hydro-help" required>
@@ -83,28 +106,28 @@
           <p id="physical-battery-error" role="alert" hidden></p>
           <p id="physical-form-error" role="alert" hidden></p>
           <div class="physical-actions">
-            <button id="physical-confirm" type="submit">Confirmar ronda</button>
+            <button id="physical-confirm" type="submit">Cerrar ronda ahora</button>
             <button id="physical-reset" type="button">Reiniciar partida</button>
           </div>
         </form>
         <details>
           <summary>Información avanzada opcional: parámetros ficticios</summary>
-          <p>Todos los números son estimaciones provisionales de gameplay, no mediciones. Cada ronda dura 60 s simulados. Condición base: aire 25 °C, río 4 m³/s, irradiancia supuesta 1000 W/m², demanda crítica 40 kW y no crítica 20 kW.</p>
+          <p>Todos los números son estimaciones provisionales de gameplay, no mediciones. Cada ronda dura 60 s simulados y el grupo tiene 75 s reales para decidir (tiempo de decisión, no del modelo). Condición base: aire 25 °C, río 4 m³/s, irradiancia supuesta 1000 W/m², demanda crítica 40 kW y no crítica 20 kW.</p>
           <p>Variantes respecto a la base: temperatura elevada, aire 40 °C; río bajo, 1,5 m³/s; pico de demanda, crítica 60 kW y no crítica 40 kW; luz reducida, irradiancia supuesta 300 W/m²; combinación fija, reúne las cuatro variantes. La combinación es predeterminada y reproducible, no un sorteo ni un balance validado.</p>
           <p>El aire modifica la evolución térmica de la célula, cuya temperatura se conserva entre rondas; la irradiancia afecta la generación solar. El río limita la derivación para preservar el bypass ecológico; la demanda determina el servicio y el uso de batería. Valores constantes hidro: mínimo ecológico 1 m³/s, turbina máxima 3 m³/s, salto bruto 3 m (río de baja caída, ajustado para el balance del juego), coeficiente de pérdida 0,1 s²/m⁵, eficiencia 0,8, densidad 1000 kg/m³ y gravedad 9,81 m/s².</p>
           <p>Panel: área 100 m², irradiancia supuesta (no procede de un sensor ni de un proxy), eficiencia de referencia 0,2, coeficiente térmico 0,004/K, absortividad 0,9, convección 10 W/(m²·K), capacidad térmica 1 000 000 J/K y célula inicialmente a 25 °C.</p>
-          <p>Batería: capacidad 1 kWh, energía inicial 0,3 kWh (reserva inicial), límites de carga y descarga 30 kW, eficiencias 0,9 y 0,8. Umbrales de ejemplo: cobertura crítica 80 % y total 70 %. No se modelan pérdidas de red ni inversor.</p>
+          <p>Batería: en Normal, capacidad 1 kWh y energía inicial 0,3 kWh; en Difícil, capacidad 0,5 kWh y energía inicial 0,15 kWh. En ambos modos, límites de carga y descarga 30 kW, eficiencias 0,9 y 0,8. Umbrales de ejemplo: cobertura crítica 80 % y total 70 %. No se modelan pérdidas de red ni inversor.</p>
         </details>
         <details>
           <summary>Política ficticia de interpretación de entradas del dispositivo</summary>
-          <p>Solo snapshots aceptados con confirmación activa resuelven una ronda, provengan de Web Serial o de líneas JSON pegadas. Mientras un dispositivo tenga una entrada aceptada, el formulario manual queda bloqueado; tras desconectarlo se puede continuar manualmente o reconectarlo por USB, y la partida se conserva. Cada conexión nueva o reinicio de la placa (saludo con secuencia 0) inicia una sesión del dispositivo; las líneas repetidas dentro de una sesión se rechazan.</p>
+          <p>Con la ronda en curso, el último snapshot válido y reciente se guarda al llegar el reloj a cero, o antes si el tablero envía la confirmación activa; vale para Web Serial y para líneas JSON pegadas. Si la lectura falla, el reloj se pausa sin penalizar y no se usan datos antiguos. Mientras un dispositivo tenga una entrada aceptada, el formulario manual queda bloqueado; tras desconectarlo se puede continuar manualmente o reconectarlo por USB, y la partida se conserva. Cada conexión nueva o reinicio de la placa (saludo con secuencia 0) inicia una sesión del dispositivo; las líneas repetidas dentro de una sesión se rechazan.</p>
           <p>El campo temperature se interpreta como °C con rango −10 a 60 y sustituye al aire de la ronda. hydroSetpoint se interpreta en el rango 0–0,81 (tope medido del potenciómetro del banco, 2026-12-09) y se escala a un máximo supuesto de 3 m³/s; valores mayores se rechazan. Los valores del dispositivo no declaran estas unidades; esta política las fija solo para este ejemplo.</p>
           <p>lightProxy entre 0 y 0,25 inclusive elige 300 W/m²; mayor que 0,25 y hasta 1 elige 1000 W/m² (con la LDR del banco, la luz interior queda por debajo y una linterna cercana por encima). Son irradiancias de escenarios ficticios, no una calibración. Prioridad critical aplica factor 0 a demanda no crítica, balanced 0,5 y comfort 1.</p>
           <p>Modos del dispositivo: idle no almacena energía; charge solo carga excedentes; discharge solo cubre déficit. Estos significados son reglas provisionales de esta simulación.</p>
           <p>La antigüedad máxima de 10 s empieza al procesar el snapshot en esta aplicación. El protocolo no trae timestamp de adquisición, por lo que no mide la edad del dato en el sensor.</p>
         </details>
-        <h3>Rondas confirmadas</h3>
-        <p id="physical-empty">Todavía no hay rondas confirmadas.</p>
+        <h3>Rondas guardadas</h3>
+        <p id="physical-empty">Todavía no hay rondas guardadas.</p>
         <ol id="physical-history" class="trace-list"></ol>
         <section id="mission-evaluation" class="mission-evaluation" aria-labelledby="mission-evaluation-title">
           <h3 id="mission-evaluation-title">Evaluación de la misión</h3>
@@ -282,7 +305,7 @@
               <tr><td>Potenciómetro</td><td>Cuánta agua piden a la turbina. Más agua da más energía hidro; el caudal ecológico del río se respeta siempre y limita lo que se acepta.</td></tr>
               <tr><td>Botón de batería</td><td>Rota inactiva → carga → descarga. «Carga» guarda excedentes; «descarga» cubre déficits.</td></tr>
               <tr><td>Botón de prioridad</td><td>Rota solo críticas → equilibrada → confort: cuánta carga no crítica se atiende. Lo recortado cuenta como no atendido.</td></tr>
-              <tr><td>Botón de confirmar</td><td>Cierra la ronda con lo que marca el tablero en ese momento.</td></tr>
+              <tr><td>Botón de confirmar</td><td>Cierra la ronda antes de tiempo con lo que marca el tablero; si no se pulsa, la ronda se guarda sola al llegar el reloj a cero.</td></tr>
               <tr><td>Fotorresistencia</td><td>Representa el sol: linterna cerca = sol pleno; tapada o luz del cuarto = luz reducida.</td></tr>
               <tr><td>Sensor de temperatura</td><td>Temperatura del aire: con más calor el panel solar rinde menos.</td></tr>
             </tbody>
@@ -303,8 +326,9 @@
             <li><strong>Preparar el escenario:</strong> el facilitador ilumina la fotorresistencia en las rondas soleadas, la tapa en las de luz reducida y calienta el sensor con la mano en las de calor.</li>
             <li><strong>Discutir</strong> en la mesa uno o dos minutos: cuánta agua pedir, qué hacer con la batería y qué cargas proteger.</li>
             <li><strong>Ajustar</strong> el potenciómetro y los botones del tablero.</li>
-            <li><strong>Confirmar</strong> con el botón físico.</li>
-            <li><strong>Observar</strong> el flujo fuentes → batería y bus → cargas, los LEDs y la explicación de causa y efecto.</li>
+            <li><strong>Iniciar la ronda</strong> con «Iniciar ronda»: corre el reloj de 75 s y la proyección muestra qué pasaría con sus ajustes actuales.</li>
+            <li><strong>Guardar:</strong> al llegar el reloj a cero se guarda sola la decisión que tengan (o antes, con el botón físico de confirmar). Si el tablero falla, el reloj se pausa sin penalizar.</li>
+            <li><strong>Observar</strong> el flujo fuentes → batería y bus → cargas, los LEDs y la explicación de causa y efecto, y pulsar «Siguiente ronda».</li>
           </ol>
           <h3>6. Las seis rondas</h3>
           <div class="table-scroll"><table>

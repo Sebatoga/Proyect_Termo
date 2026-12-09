@@ -37,7 +37,12 @@ const reveal = (bridge: ReturnType<typeof newBridge>, hostSnapshot: HostAdapterS
 };
 const evaluation = (bridge: ReturnType<typeof newBridge>) => {
   const state = bridge.snapshot();
-  return createMissionEvaluationViewModel({ scorecard: state.physical.scorecard, mission: physicalScenario.mission, history: state.physical.history });
+  return createMissionEvaluationViewModel({
+    scorecard: state.physical.scorecard,
+    mission: physicalScenario.mission,
+    history: state.physical.history,
+    counterfactual: { snapshot: state, scenario: physicalScenario },
+  });
 };
 
 describe("round reveal view model", () => {
@@ -48,6 +53,7 @@ describe("round reveal view model", () => {
       const model = reveal(bridge);
       keys.push(model.key);
       expect(model).toMatchObject({ completed: false, roundLabel: `Ronda ${round + 1} de 6` });
+      expect(model.nextCondition).toBe(physicalEvents[round + 1]?.label ?? "");
       expect(model.title.length).toBeGreaterThan(0);
       expect(model.question.length).toBeGreaterThan(0);
       bridge.confirmManual({ requestedM3s: 3, batteryMode: "auto" });
@@ -55,9 +61,10 @@ describe("round reveal view model", () => {
     const done = reveal(bridge);
 
     expect(new Set(keys).size).toBe(6);
-    expect(done).toMatchObject({ key: "completed", completed: true, question: "" });
+    expect(done).toMatchObject({ key: "completed", completed: true, question: "", nextCondition: "" });
     bridge.reset();
     expect(reveal(bridge).key).toBe(keys[0]);
+    expect(reveal(bridge).nextCondition).toBe(physicalEvents[1]?.label);
   });
 
   it.each([
@@ -98,6 +105,17 @@ describe("mission evaluation view model", () => {
     expect(model.explanation.length).toBeGreaterThan(0);
   });
 
+  it("shows a hypothetical battery alternative for the round with the largest critical shortage", () => {
+    const bridge = newBridge();
+    play(bridge, { requestedM3s: 3, batteryMode: "idle" }, 6);
+    const before = bridge.snapshot();
+    const model = evaluation(bridge);
+
+    expect(model.explanation.some((item) => item.includes("Alternativa hipotética"))).toBe(true);
+    expect(model.explanation.some((item) => item.includes("batería en carga"))).toBe(true);
+    expect(bridge.snapshot()).toEqual(before);
+  });
+
   it("shows an unverifiable finished game as incomplete, never as a win or loss", () => {
     const bridge = newBridge();
     play(bridge, { requestedM3s: 3, batteryMode: "auto" }, 6);
@@ -107,7 +125,13 @@ describe("mission evaluation view model", () => {
       metrics: { criticalCoverage: null, totalCoverage: null, environmentalCompliance: null },
       reasons: [{ code: "ENVIRONMENT_UNVERIFIABLE", message: "Environmental evidence must be verifiable before scoring." }],
     };
-    const model = createMissionEvaluationViewModel({ scorecard, mission: physicalScenario.mission, history: bridge.snapshot().physical.history });
+    const state = bridge.snapshot();
+    const model = createMissionEvaluationViewModel({
+      scorecard,
+      mission: physicalScenario.mission,
+      history: state.physical.history,
+      counterfactual: null,
+    });
 
     expect(model.status).toBe("incomplete");
     expect(model.criteria.map(({ met }) => met)).toEqual([null, null, null]);

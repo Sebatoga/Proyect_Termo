@@ -1,6 +1,39 @@
 import { expect, it } from "vitest";
 import { createPhysicalRoundSession } from "../src/application/round-session/createPhysicalRoundSession";
-import { physicalScenario } from "../src/console/physicalScenario";
+import { getPhysicalScenario, physicalScenario } from "../src/console/physicalScenario";
+
+const score = (scenario: typeof physicalScenario, serviceFraction: number) => {
+  const created = createPhysicalRoundSession({
+    ...scenario,
+    rounds: scenario.rounds.map((round) => ({ ...round, nonCriticalServiceFraction: serviceFraction })),
+  });
+  if (!created.ok) throw new Error(created.reason);
+  for (let index = 0; index < 6; index += 1) {
+    const result = created.session.confirm({ requestedM3s: 3, batteryMode: "auto" });
+    if (!result.ok) throw new Error(result.reason);
+  }
+  return created.session.snapshot().scorecard.outcome;
+};
+
+it("keeps Normal unchanged and limits the Difficult variant to battery energy and capacity", () => {
+  const normal = getPhysicalScenario("normal");
+  const difficult = getPhysicalScenario("difficult");
+
+  expect(normal).toEqual(physicalScenario);
+  expect(normal.battery).toMatchObject({ capacityKWh: 1, energyKWh: 0.3 });
+  expect(difficult).toEqual({
+    ...normal,
+    battery: { ...normal.battery, capacityKWh: 0.5, energyKWh: 0.15 },
+  });
+});
+
+it.each([
+  { difficulty: "normal", serviceFraction: 0.5, outcome: "victory" },
+  { difficulty: "difficult", serviceFraction: 0.5, outcome: "defeat" },
+  { difficulty: "difficult", serviceFraction: 1, outcome: "victory" },
+] as const)("runs the six-round models in $difficulty with service fraction $serviceFraction", ({ difficulty, serviceFraction, outcome }) => {
+  expect(score(getPhysicalScenario(difficulty), serviceFraction)).toBe(outcome);
+});
 
 it("runs the console example through six decisions and starts a fresh session", () => {
   const created = createPhysicalRoundSession(physicalScenario);
