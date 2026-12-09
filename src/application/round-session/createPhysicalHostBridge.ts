@@ -182,8 +182,8 @@ export function createPhysicalHostBridge(
   return { ok: true, bridge: {
     snapshot,
     ingest(hostSnapshot, receivedAtMs) {
+      // A disconnected sensor only invalidates this reading; link loss arrives through disconnect().
       if (hostSnapshot.transport === "disconnected" || hostSnapshot.inputStatus === "disconnected") {
-        connected = false;
         pending = null;
         return reject("INPUT_DISCONNECTED");
       }

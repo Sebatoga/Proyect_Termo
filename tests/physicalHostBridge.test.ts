@@ -220,6 +220,28 @@ describe("physical host bridge", () => {
     expect(game.reset().state.roundSources).toEqual([]);
   });
 
+  it("rejects a reading with a disconnected sensor without locking out the board", () => {
+    const game = bridge();
+    game.ingest(hostSnapshot(1), 100);
+    game.confirm(110);
+    const adapter = createHostAdapter();
+    adapter.ingest(JSON.stringify({
+      type: "hello", protocolVersion: 1, sequence: 0, uptimeMs: 0,
+      calibrationVersion: "sim-host-policy-v1", status: "valid", capabilities: ["inputs", "output"],
+    }));
+    for (let sequence = 1; sequence <= 2; sequence += 1) adapter.ingest(makeInputLine(sequence));
+    const glitch = JSON.parse(makeInputLine(3, { confirm: true }));
+    glitch.status = "disconnected";
+    glitch.values.temperature = { value: null, status: "disconnected" };
+
+    expect(game.ingest(adapter.ingest(JSON.stringify(glitch)), 120)).toMatchObject({ ok: false, reason: "INPUT_DISCONNECTED" });
+    expect(game.snapshot()).toMatchObject({ pendingInput: false, physical: { roundIndex: 1 } });
+
+    adapter.ingest(makeInputLine(4));
+    expect(game.ingest(adapter.snapshot(), 130)).toMatchObject({ ok: true, reason: "INPUT_PENDING" });
+    expect(game.snapshot().connected).toBe(true);
+  });
+
   it("continues the same game with a new device session after a disconnect", () => {
     const game = bridge();
     game.ingest(hostSnapshot(3), 100);
