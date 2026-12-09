@@ -145,6 +145,19 @@ function describeFlows(state: PhysicalHostBridgeSnapshot, scenario: PhysicalSess
   };
 }
 
+export type BoardIndicators = Readonly<{ supply: boolean; reserveAlert: boolean }>;
+
+/** Board LEDs from game state: supply = last round served all critical load; alert = unserved critical load or battery below its starting reserve. */
+export function deriveBoardIndicators(state: PhysicalHostBridgeSnapshot, scenario: PhysicalSessionOptions): BoardIndicators {
+  const last = state.physical.history.at(-1);
+  if (last === undefined) return { supply: false, reserveAlert: false };
+  const criticalUnserved = last.dispatch.criticalUnservedKW > TOLERANCE;
+  return {
+    supply: !criticalUnserved,
+    reserveAlert: criticalUnserved || state.physical.batteryEnergyKWh < scenario.battery.energyKWh - TOLERANCE,
+  };
+}
+
 export function createGameDashboardViewModel(input: Readonly<{
   state: PhysicalHostBridgeSnapshot;
   host: HostAdapterSnapshot | null;

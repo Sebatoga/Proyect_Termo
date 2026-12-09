@@ -5,7 +5,8 @@ import type {
   PhysicalHostBridgeSnapshot,
 } from "../application/round-session/createPhysicalHostBridge";
 import type { HostAdapterSnapshot } from "../infrastructure/host-adapter/hostAdapter.mjs";
-import { createGameDashboardViewModel } from "./createGameDashboardViewModel";
+import { createGameDashboardViewModel, deriveBoardIndicators } from "./createGameDashboardViewModel";
+import type { BoardIndicators } from "./createGameDashboardViewModel";
 import { physicalEvents, physicalHostPolicy, physicalScenario } from "./physicalScenario";
 import { renderGameDashboard } from "./renderGameDashboard";
 import type { GameDashboardTargets } from "./renderGameDashboard";
@@ -17,6 +18,7 @@ export type PrimaryGame = Readonly<{
   ingestDevice: (snapshot: HostAdapterSnapshot, receivedAtMs: number, channel: DeviceChannel) => void;
   disconnectDevice: (snapshot: HostAdapterSnapshot) => void;
   beginDeviceSession: () => void;
+  indicators: () => BoardIndicators;
   reset: () => void;
 }>;
 
@@ -206,6 +208,7 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
       lastHost = null;
       render(bridge.beginDeviceSession());
     },
+    indicators: () => deriveBoardIndicators(bridge.snapshot(), physicalScenario),
     reset() {
       lastHost = null;
       restart();

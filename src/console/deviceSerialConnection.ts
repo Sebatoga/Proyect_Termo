@@ -93,7 +93,7 @@ export function mountDeviceSerialConnection(
       const uptimeMs = Math.floor(performance.now() - openedAtMs);
       const finalLine = sendSafeState && outputSequence <= MAXIMUM_HOST_UINT32
         && Number.isSafeInteger(uptimeMs) && uptimeMs >= 0 && uptimeMs <= MAXIMUM_HOST_UINT32
-        ? serializeHostOutputLine({ sequence: outputSequence, uptimeMs, inputValid: false, connected: false })
+        ? serializeHostOutputLine({ sequence: outputSequence, uptimeMs, inputValid: false, connected: false, supply: false, reserveAlert: true })
         : undefined;
       const closeResult = await current.close(finalLine).then(
         () => ({ ok: true as const }),
@@ -164,6 +164,7 @@ export function mountDeviceSerialConnection(
           uptimeMs,
           inputValid,
           connected: true,
+          ...callbacks.boardIndicators(),
         })).then(
           () => {
             outputSequence += 1;
@@ -180,12 +181,18 @@ export function mountDeviceSerialConnection(
         }
       };
       sendOutputNow = sendOutput;
+      let ledKey = "";
 
       const reading = opened.readLines((line) => {
         const snapshot = callbacks.ingestLine(line);
         inputValid = snapshot.transport === "connected"
           && snapshot.inputStatus === "valid"
           && snapshot.issue === null;
+        const nextLedKey = JSON.stringify([inputValid, callbacks.boardIndicators()]);
+        if (nextLedKey !== ledKey) {
+          ledKey = nextLedKey;
+          void (outputTask ?? Promise.resolve()).then(sendOutput);
+        }
         setStatus(
           inputValid
             ? "Puerto abierto; snapshot de transporte aceptado. Calibración y hardware no verificados."

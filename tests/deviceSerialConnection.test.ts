@@ -63,6 +63,7 @@ describe("Web Serial console connection", () => {
     }, {
       canConnect: () => processedLines === 0,
       sessionStarting: () => undefined,
+      boardIndicators: () => ({ supply: false, reserveAlert: false }),
       ingestLine: (line) => {
         processedLines += 1;
         const snapshot = adapter.ingest(line);
@@ -102,33 +103,23 @@ describe("Web Serial console connection", () => {
       leds: { connection: "on", supply: "off" },
     });
 
+    const lastLeds = () => JSON.parse(port.writes.at(-1) ?? "null").leds;
     port.push(`${helloLine}\n${inputsLine}\n`);
     await validInput;
     await vi.advanceTimersByTimeAsync(1000);
-    await port.waitForWrites(3);
-    expect(JSON.parse(port.writes[2] ?? "null")).toMatchObject({
-      type: "output", sequence: 2,
-      leds: { connection: "on", inputStatus: "ok", supply: "off", reserveAlert: "off" },
-    });
+    expect(lastLeds()).toEqual({ connection: "on", inputStatus: "ok", supply: "off", reserveAlert: "off" });
 
     port.push("{not json\n");
     await invalidInput;
     await vi.advanceTimersByTimeAsync(1000);
-    await port.waitForWrites(4);
-    expect(JSON.parse(port.writes[3] ?? "null")).toMatchObject({
-      type: "output", sequence: 3,
-      leds: { connection: "on", inputStatus: "alert", supply: "off", reserveAlert: "on" },
-    });
+    expect(lastLeds()).toEqual({ connection: "on", inputStatus: "alert", supply: "off", reserveAlert: "on" });
 
     ui.disconnect.dispatchEvent(new Event("click"));
     await closed;
     await manualEnabled;
-    await port.waitForWrites(5);
     await port.waitForClose();
-    expect(JSON.parse(port.writes[4] ?? "null")).toMatchObject({
-      type: "output", sequence: 4,
-      leds: { connection: "off", inputStatus: "alert", supply: "off", reserveAlert: "on" },
-    });
+    expect(lastLeds()).toEqual({ connection: "off", inputStatus: "alert", supply: "off", reserveAlert: "on" });
+    expect(port.writes.map((line) => JSON.parse(line).sequence)).toEqual(port.writes.map((_, index) => index));
     expect(port.closeCalls).toBe(1);
     expect(port.readable.locked).toBe(false);
     expect(port.writable.locked).toBe(false);
@@ -153,6 +144,7 @@ describe("Web Serial console connection", () => {
     const controller = mountDeviceSerialConnection(ui.elements, { requestPort: async () => port }, {
       canConnect: () => processedLines === 0,
       sessionStarting: () => undefined,
+      boardIndicators: () => ({ supply: false, reserveAlert: false }),
       ingestLine: (line) => {
         processedLines += 1;
         const snapshot = adapter.ingest(line);
@@ -210,6 +202,7 @@ describe("Web Serial console connection", () => {
     mountDeviceSerialConnection(ui.elements, { requestPort: async () => port }, {
       canConnect: () => processedLines === 0,
       sessionStarting: () => undefined,
+      boardIndicators: () => ({ supply: false, reserveAlert: false }),
       ingestLine: (line) => { processedLines += 1; return adapter.ingest(line); },
       disconnect: () => adapter.disconnect(),
       manualInputBlocked: (value) => {

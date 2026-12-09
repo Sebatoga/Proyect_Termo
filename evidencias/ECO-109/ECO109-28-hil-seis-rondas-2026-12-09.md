@@ -58,6 +58,18 @@ hasta reconectar (observado en la ronda 5 del primer intento). Ahora esa lectura
 rechaza; la pérdida de enlace llega por `disconnect()`. Test de regresión en
 `tests/physicalHostBridge.test.ts`; Vitest 252/252, referencias host 104/104.
 
+## LEDs
+
+- Durante la partida solo encendía GPIO7: la consola enviaba `supply` siempre apagado y
+  las alertas solo con lecturas inválidas, así que los LEDs no reflejaban el juego.
+- Prueba directa (patrones enviados por el agente, observados por el usuario): GPIO7,
+  GPIO3, GPIO18 y GPIO20 encienden en los cuatro patrones esperados. Hardware OK.
+- Corregido en software: GPIO18 = última ronda con toda la carga crítica atendida;
+  GPIO20 = lectura inválida, carga crítica sin servicio o batería bajo su reserva
+  inicial; GPIO3 = lectura inválida. Se mantiene la regla del firmware (sin suministro
+  con alerta de entrada; estado seguro al desconectar) y la salida se envía al cambiar
+  el estado, además del latido de 1 s. Vitest 256/256.
+
 ## Observaciones de diseño (no corregidas)
 
 - La prioridad quedó en «crítica» toda la partida: demanda no crítica 0 kW y cobertura
@@ -67,5 +79,5 @@ rechaza; la pérdida de enlace llega por `disconnect()`. Test de regresión en
 
 ## Pendiente
 
-LEDs (no reportados aún), rotulado de botones en el tablero, fijación del cableado del
+Partida con los LEDs ya ligados al juego, rotulado de botones en el tablero, fijación del cableado del
 DS18B20, casos formales HW-SAFE/HW-HIL, playtest y revisión científica.

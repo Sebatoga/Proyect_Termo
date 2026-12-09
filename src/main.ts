@@ -199,6 +199,7 @@ deviceSerial = mountDeviceSerialConnection({
     primaryGame.beginDeviceSession();
     renderDevice();
   },
+  boardIndicators: () => primaryGame.indicators(),
   ingestLine(line) {
     const snapshot = ingestDeviceLine(line);
     renderDevice();

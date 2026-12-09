@@ -25,6 +25,7 @@ describe("Web Serial port selection", () => {
     mountDeviceSerialConnection(ui.elements, null, {
       canConnect: () => true,
       sessionStarting: () => undefined,
+      boardIndicators: () => ({ supply: false, reserveAlert: false }),
       ingestLine: (line) => adapter.ingest(line),
       disconnect: () => adapter.disconnect(),
       manualInputBlocked: () => { manualInputChanges += 1; },
@@ -47,6 +48,7 @@ describe("Web Serial port selection", () => {
     }, {
       canConnect: () => true,
       sessionStarting: () => undefined,
+      boardIndicators: () => ({ supply: false, reserveAlert: false }),
       ingestLine: (line) => adapter.ingest(line),
       disconnect: () => adapter.disconnect(),
       manualInputBlocked: (blocked) => {

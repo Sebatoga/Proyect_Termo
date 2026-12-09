@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createPhysicalHostBridge } from "../src/application/round-session/createPhysicalHostBridge";
 import { createHostAdapter } from "../src/infrastructure/host-adapter/hostAdapter.mjs";
 import type { HostAdapterSnapshot } from "../src/infrastructure/host-adapter/hostAdapter.mjs";
-import { createGameDashboardViewModel } from "../src/console/createGameDashboardViewModel";
+import { createGameDashboardViewModel, deriveBoardIndicators } from "../src/console/createGameDashboardViewModel";
 import { physicalHostPolicy, physicalScenario } from "../src/console/physicalScenario";
 
 const newBridge = () => {
@@ -95,6 +95,18 @@ describe("game dashboard view model", () => {
     expect(model.live.status).toBe(status);
     expect(model.live.lightFill).toBeNull();
     expect(model.live.requestedM3s).toBeNull();
+  });
+
+  it.each([
+    { name: "before any round", decisions: [], expected: { supply: false, reserveAlert: false } },
+    { name: "critical load served", decisions: [{ requestedM3s: 1, batteryMode: "idle" }], expected: { supply: true, reserveAlert: false } },
+    { name: "critical load unserved", decisions: [{ requestedM3s: 0, batteryMode: "idle" }], expected: { supply: false, reserveAlert: true } },
+    { name: "battery below its starting reserve", decisions: [{ requestedM3s: 0.15, batteryMode: "discharge" }], expected: { supply: true, reserveAlert: true } },
+  ] as const)("derives board LEDs $name", ({ decisions, expected }) => {
+    const bridge = newBridge();
+    for (const decision of decisions) bridge.confirmManual(decision);
+
+    expect(deriveBoardIndicators(bridge.snapshot(), physicalScenario)).toEqual(expected);
   });
 
   it("marks device-driven rounds and the device input mode", () => {
