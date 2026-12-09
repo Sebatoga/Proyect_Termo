@@ -22,7 +22,7 @@
   .mono { font-family: var(--mono); }
 
   /* Header */
-  header { display: grid; grid-template-columns: 1fr; gap: 8mm; align-items: center;
+  header { display: grid; grid-template-columns: 172mm 1fr; gap: 10mm; align-items: center;
     padding: 7mm 8mm; border: var(--px) solid var(--yellow); background:
     repeating-linear-gradient(0deg, rgb(0 0 0 / 0.28) 0 0.6mm, transparent 0.6mm 1.2mm), var(--panel);
     box-shadow: 2.4mm 2.4mm 0 #000, 4.8mm 4.8mm 0 var(--yellow); }
@@ -30,6 +30,7 @@
     align-items: center; justify-content: center; text-align: center; gap: 3mm; padding: 5mm;
     font-family: var(--mono); font-size: 17pt; line-height: 1.25; color: var(--pink); background: #000; }
   .slot b { font-size: 21pt; }
+  .logo { width: 172mm; height: auto; display: block; }
   .title { text-align: center; }
   .title h1 { font-family: var(--mono); font-weight: 700; color: var(--yellow); font-size: 120pt; line-height: 1;
     letter-spacing: 0.02em; text-shadow: 1.3mm 1.3mm 0 #000, 2.6mm 2.6mm 0 var(--wine); }
@@ -91,6 +92,7 @@
 
 <!-- SECCIÓN 1: Encabezado institucional -->
 <header>
+  <img class="logo" src="assets/unal-logosimbolo-lateral-blanco.png" alt="Universidad Nacional de Colombia">
   <div class="title">
     <h1>EcoGrid</h1>
     <div class="sub">CIUDAD AL LÍMITE</div>
