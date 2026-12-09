@@ -2,6 +2,7 @@ import type { HostAdapterSnapshot } from "../infrastructure/host-adapter/hostAda
 
 export interface DeviceSerialCallbacks {
   readonly canConnect: () => boolean;
+  readonly sessionStarting: () => void;
   readonly ingestLine: (line: string) => HostAdapterSnapshot;
   readonly disconnect: () => void;
   readonly manualInputBlocked: (blocked: boolean) => void;

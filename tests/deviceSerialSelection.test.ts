@@ -24,6 +24,7 @@ describe("Web Serial port selection", () => {
     let manualInputChanges = 0;
     mountDeviceSerialConnection(ui.elements, null, {
       canConnect: () => true,
+      sessionStarting: () => undefined,
       ingestLine: (line) => adapter.ingest(line),
       disconnect: () => adapter.disconnect(),
       manualInputBlocked: () => { manualInputChanges += 1; },
@@ -45,6 +46,7 @@ describe("Web Serial port selection", () => {
       requestPort: async () => { throw new DOMException("Selection dismissed.", "NotFoundError"); },
     }, {
       canConnect: () => true,
+      sessionStarting: () => undefined,
       ingestLine: (line) => adapter.ingest(line),
       disconnect: () => adapter.disconnect(),
       manualInputBlocked: (blocked) => {

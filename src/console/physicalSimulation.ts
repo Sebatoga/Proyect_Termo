@@ -1,12 +1,37 @@
-import { createPhysicalRoundSession } from "../application/round-session/createPhysicalRoundSession";
-import type { PhysicalSession, PhysicalSessionSnapshot } from "../application/round-session/createPhysicalRoundSession";
-import { physicalEvents, physicalScenario } from "./physicalScenario";
+import { createPhysicalHostBridge } from "../application/round-session/createPhysicalHostBridge";
+import type {
+  PhysicalHostBridge,
+  PhysicalHostBridgeResponse,
+  PhysicalHostBridgeSnapshot,
+} from "../application/round-session/createPhysicalHostBridge";
+import type { HostAdapterSnapshot } from "../infrastructure/host-adapter/hostAdapter.mjs";
+import { createGameDashboardViewModel } from "./createGameDashboardViewModel";
+import { physicalEvents, physicalHostPolicy, physicalScenario } from "./physicalScenario";
+import { renderGameDashboard } from "./renderGameDashboard";
+import type { GameDashboardTargets } from "./renderGameDashboard";
 
-export function mountPhysicalSimulation(root: HTMLElement): void {
+/** How device lines reached the console; pasted lines are a device simulation, not hardware. */
+export type DeviceChannel = "serial" | "pasted-lines";
+
+export type PrimaryGame = Readonly<{
+  ingestDevice: (snapshot: HostAdapterSnapshot, receivedAtMs: number, channel: DeviceChannel) => void;
+  disconnectDevice: (snapshot: HostAdapterSnapshot) => void;
+  beginDeviceSession: () => void;
+  reset: () => void;
+}>;
+
+const CHANNEL_LABELS: Readonly<Record<DeviceChannel, string>> = {
+  serial: "Web Serial (sin prueba de banco ni calibración validada)",
+  "pasted-lines": "líneas JSON pegadas (simulación de dispositivo)",
+};
+
+/** One primary six-round session: device inputs drive it when accepted; the form is the manual fallback. */
+export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
   const form = root.querySelector<HTMLFormElement>("#physical-form");
   const hydro = root.querySelector<HTMLInputElement>("#physical-hydro");
   const battery = root.querySelector<HTMLSelectElement>("#physical-battery");
   const progress = root.querySelector<HTMLElement>("#physical-progress");
+  const source = root.querySelector<HTMLElement>("#physical-source");
   const error = root.querySelector<HTMLElement>("#physical-error");
   const batteryError = root.querySelector<HTMLElement>("#physical-battery-error");
   const formError = root.querySelector<HTMLElement>("#physical-form-error");
@@ -17,10 +42,25 @@ export function mountPhysicalSimulation(root: HTMLElement): void {
   const empty = root.querySelector<HTMLElement>("#physical-empty");
   const history = root.querySelector<HTMLOListElement>("#physical-history");
   const result = root.querySelector<HTMLElement>("#physical-result");
-  if (!form || !hydro || !battery || !progress || !error || !batteryError || !formError || !batteryHelp || !instruction || !confirm || !reset || !empty || !history || !result) {
+  if (!form || !hydro || !battery || !progress || !source || !error || !batteryError || !formError || !batteryHelp || !instruction || !confirm || !reset || !empty || !history || !result) {
     throw new Error("Missing physical simulation controls.");
   }
-  let session: PhysicalSession | undefined;
+  const dashboard = {
+    track: root.querySelector<HTMLOListElement>("#round-track"),
+    live: root.querySelector<HTMLElement>("#live-readings"),
+    liveSummary: root.querySelector<HTMLElement>("#live-summary"),
+    liveValues: root.querySelector<HTMLElement>("#live-values"),
+    flows: root.querySelector<HTMLElement>("#round-flows"),
+    flowState: root.querySelector<HTMLElement>("#flow-state"),
+    flowCards: root.querySelector<HTMLElement>("#flow-cards"),
+  };
+  if (Object.values(dashboard).some((target) => target === null)) throw new Error("Missing game dashboard targets.");
+  const dashboardTargets = dashboard as GameDashboardTargets;
+  const created = createPhysicalHostBridge({ session: physicalScenario, policy: physicalHostPolicy });
+  if (!created.ok) throw new Error(`Physical game policy failed (${created.reason}).`);
+  const bridge: PhysicalHostBridge = created.bridge;
+  const channels = new Map<number, DeviceChannel>();
+  let lastHost: HostAdapterSnapshot | null = null;
   const number = (value: number): string => value.toLocaleString("es-CO", { maximumFractionDigits: 2 });
   const clearField = (field: HTMLInputElement | HTMLSelectElement, message: HTMLElement, help: string): void => {
     field.removeAttribute("aria-invalid");
@@ -34,6 +74,8 @@ export function mountPhysicalSimulation(root: HTMLElement): void {
     field.setAttribute("aria-describedby", `${field === hydro ? "physical-hydro-help" : "physical-battery-help"} ${field === hydro ? "physical-error" : "physical-battery-error"}`);
     field.focus();
   };
+  const showFormError = (text: string): void => { formError.textContent = text; formError.hidden = false; };
+  const clearFormError = (): void => { formError.textContent = ""; formError.hidden = true; };
   const updateBatteryHelp = (): void => {
     switch (battery.value) {
       case "idle": batteryHelp.textContent = "No carga ni descarga."; break;
@@ -43,21 +85,44 @@ export function mountPhysicalSimulation(root: HTMLElement): void {
       default: batteryHelp.textContent = "Seleccionen un modo de batería.";
     }
   };
-  const render = (state: PhysicalSessionSnapshot): void => {
-    const completed = state.roundIndex === 6;
-    const event = physicalEvents[state.roundIndex];
-    progress.textContent = completed ? "Se confirmaron las seis rondas." : `Ronda ${state.roundIndex + 1} de 6 · ${event.label}.`;
+  const describeDeviceResponse = (response: PhysicalHostBridgeResponse, snapshot: HostAdapterSnapshot): string | undefined => {
+    if (response.ok || response.reason === "INPUT_DISCONNECTED") return undefined;
+    if (snapshot.transport === "connected" && snapshot.inputStatus === "invalid" && snapshot.issue === null) {
+      return "Tablero anunciado; esperando su primera entrada válida. La ronda no avanzó.";
+    }
+    if (response.reason === "CONFIRMATION_REQUIRED") return "Lectura del tablero recibida; pulsen el botón de confirmación para resolver la ronda.";
+    return `Entrada del tablero rechazada (${response.reason}); la ronda no avanzó.`;
+  };
+  const render = (state: PhysicalHostBridgeSnapshot, sourceMessage?: string): void => {
+    const physical = state.physical;
+    const completed = physical.roundIndex === 6;
+    const event = physicalEvents[physical.roundIndex];
+    progress.textContent = completed ? "Se confirmaron las seis rondas." : `Ronda ${physical.roundIndex + 1} de 6 · ${event.label}.`;
+    const model = createGameDashboardViewModel({ state, host: lastHost, policy: physicalHostPolicy, scenario: physicalScenario });
+    renderGameDashboard(dashboardTargets, model);
+    source.dataset.mode = model.input.mode;
+    source.textContent = sourceMessage ?? model.input.label;
     instruction.hidden = completed;
-    confirm.disabled = completed;
-    hydro.disabled = completed;
-    battery.disabled = completed;
-    empty.hidden = state.history.length > 0;
-    history.replaceChildren(...state.history.map((round, index) => {
+    confirm.disabled = completed || state.connected;
+    hydro.disabled = completed || state.connected;
+    battery.disabled = completed || state.connected;
+    empty.hidden = physical.history.length > 0;
+    history.replaceChildren(...physical.history.map((round, index) => {
       const item = document.createElement("li");
-      const scenario = physicalScenario.rounds[index];
+      const roundSource = state.roundSources[index];
       const roundEvent = physicalEvents[index];
+      const device = roundSource?.kind === "device" ? roundSource : null;
+      const channel = channels.get(index) ?? "pasted-lines";
+      item.dataset.source = device ? channel : "manual";
+      const nonCriticalDemandKW = device ? device.conditions.nonCriticalDemandKW : physicalScenario.rounds[index].nonCriticalDemandKW;
       const mode = { idle: "inactiva", auto: "automático", charge: "carga", reserve: "reserva", discharge: "descarga" }[round.decision.batteryMode];
-      item.textContent = `Ronda ${index + 1}, ${roundEvent.label}: consigna ${number(round.decision.requestedM3s)} m³/s (derivación ${number(round.generation.hydro.turbineM3s)} m³/s, bypass ${number(round.generation.hydro.bypassM3s)} m³/s), batería ${mode}. Resultados provisionales: generación hidro ${number(round.generation.hydro.powerKW)} kW y solar ${number(round.generation.pv.powerKW)} kW; servicio crítico ${number(round.dispatch.criticalServedKW)} de ${number(scenario.criticalDemandKW)} kW y no crítico ${number(round.dispatch.nonCriticalServedKW)} de ${number(scenario.nonCriticalDemandKW)} kW; SOC ${number(round.dispatch.soc * 100)} % (${number(round.dispatch.energyKWh)} kWh); célula ${number(round.generation.pv.nextCellC)} °C.`;
+      const origin = device
+        ? `Origen: ${CHANNEL_LABELS[channel]}, secuencia ${device.sequence}, calibración declarada «${device.calibrationVersion}».`
+        : "Origen: decisión manual en la consola (respaldo).";
+      item.textContent = `Ronda ${index + 1}, ${roundEvent.label}: consigna ${number(round.decision.requestedM3s)} m³/s (derivación ${number(round.generation.hydro.turbineM3s)} m³/s, bypass ${number(round.generation.hydro.bypassM3s)} m³/s), batería ${mode}. ${origin} Resultados provisionales: generación hidro ${number(round.generation.hydro.powerKW)} kW y solar ${number(round.generation.pv.powerKW)} kW; servicio crítico ${number(round.dispatch.criticalServedKW)} de ${number(physicalScenario.rounds[index].criticalDemandKW)} kW y no crítico ${number(round.dispatch.nonCriticalServedKW)} de ${number(nonCriticalDemandKW)} kW; SOC ${number(round.dispatch.soc * 100)} % (${number(round.dispatch.energyKWh)} kWh); célula ${number(round.generation.pv.nextCellC)} °C.`;
+      const conditions = device
+        ? `El dispositivo fijó las condiciones con la política provisional: aire ${number(device.conditions.airC)} °C, irradiancia de escenario ${number(device.conditions.irradianceWm2)} W/m² elegida por banda del proxy de luz (no es una medición) y demanda no crítica ${number(device.conditions.nonCriticalDemandKW)} kW según la prioridad.`
+        : roundEvent.explanation;
       const batteryEffect = round.dispatch.chargeKW > 0
         ? `La batería absorbió ${number(round.dispatch.chargeKW)} kW del excedente.`
         : round.dispatch.dischargeKW > 0
@@ -68,37 +133,31 @@ export function mountPhysicalSimulation(root: HTMLElement): void {
         : round.dispatch.nonCriticalUnservedKW > 0
           ? `Se atienden las cargas críticas; quedan ${number(round.dispatch.nonCriticalUnservedKW)} kW no críticos sin servicio.`
           : "Se atienden las cargas críticas y no críticas.";
-      item.textContent += ` Causa y efecto (modelo provisional): ${roundEvent.explanation} ${serviceEffect} ${batteryEffect}`;
+      item.textContent += ` Causa y efecto (modelo provisional): ${conditions} ${serviceEffect} ${batteryEffect}`;
       return item;
     }));
-    if (state.scorecard.outcome === "incomplete") {
+    if (physical.scorecard.outcome === "incomplete") {
       result.textContent = "Resultado provisional: incompleto hasta confirmar las seis rondas.";
     } else {
-      const metrics = state.scorecard.metrics;
-      const outcome = state.scorecard.outcome === "victory" ? "objetivos alcanzados" : "objetivos no alcanzados";
+      const metrics = physical.scorecard.metrics;
+      const outcome = physical.scorecard.outcome === "victory" ? "objetivos alcanzados" : "objetivos no alcanzados";
       result.textContent = `Resultado provisional: ${outcome}. Cobertura crítica ${number(metrics.criticalCoverage * 100)} %, total ${number(metrics.totalCoverage * 100)} %; criterio ambiental del modelo: ${metrics.environmentalCompliance ? "cumplido" : "no cumplido"}.`;
     }
   };
-  const start = (): void => {
-    formError.textContent = ""; formError.hidden = true;
-    const created = createPhysicalRoundSession(physicalScenario);
-    if (!created.ok) {
-      session = undefined;
-      confirm.disabled = true;
-      formError.textContent = `No se pudo iniciar la simulación (${created.source}: ${created.reason}). Reinicia para intentarlo de nuevo.`; formError.hidden = false;
-      return;
-    }
-    session = created.session;
+  const restart = (): void => {
+    clearFormError();
+    const response = bridge.reset();
+    channels.clear();
     form.reset();
     clearField(hydro, error, "physical-hydro-help");
     clearField(battery, batteryError, "physical-battery-help");
     updateBatteryHelp();
-    render(session.snapshot());
+    render(response.state);
+    if (!response.ok) showFormError(`No se pudo reiniciar la partida (${response.reason}).`);
   };
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    formError.textContent = ""; formError.hidden = true;
-    if (!session) return;
+    clearFormError();
     const requestedM3s = hydro.valueAsNumber;
     if (!Number.isFinite(requestedM3s) || requestedM3s < 0 || requestedM3s > 3 || !hydro.validity.valid) {
       showFieldError(hydro, error, "Introduce una consigna hidro válida entre 0 y 3 m³/s, en pasos de 0,1. La ronda no avanzó.");
@@ -111,12 +170,13 @@ export function mountPhysicalSimulation(root: HTMLElement): void {
       return;
     }
     clearField(battery, batteryError, "physical-battery-help");
-    const confirmation = session.confirm({ requestedM3s, batteryMode: mode });
-    if (!confirmation.ok) {
-      formError.textContent = `No se confirmó la ronda (${confirmation.source}: ${confirmation.reason}). Corrige la decisión o reinicia; no se avanzó.`; formError.hidden = false;
-      return;
+    const response = bridge.confirmManual({ requestedM3s, batteryMode: mode });
+    render(response.state);
+    if (!response.ok) {
+      showFormError(response.reason === "DEVICE_CONNECTED"
+        ? "El dispositivo conectado controla la partida; la ronda no avanzó."
+        : `No se confirmó la ronda (${response.reason}). Corrige la decisión o reinicia; no se avanzó.`);
     }
-    render(confirmation.state);
   });
   hydro.addEventListener("input", () => {
     if (Number.isFinite(hydro.valueAsNumber) && hydro.valueAsNumber >= 0 && hydro.valueAsNumber <= 3 && hydro.validity.valid) clearField(hydro, error, "physical-hydro-help");
@@ -125,6 +185,30 @@ export function mountPhysicalSimulation(root: HTMLElement): void {
     updateBatteryHelp();
     if (["idle", "auto", "reserve", "discharge"].includes(battery.value)) clearField(battery, batteryError, "physical-battery-help");
   });
-  reset.addEventListener("click", start);
-  start();
+  reset.addEventListener("click", restart);
+  restart();
+
+  return Object.freeze({
+    ingestDevice(snapshot, receivedAtMs, channel) {
+      lastHost = snapshot;
+      let response = bridge.ingest(snapshot, receivedAtMs);
+      if (response.ok && response.reason === "INPUT_PENDING" && snapshot.values.confirm === true) {
+        response = bridge.confirm(receivedAtMs);
+        if (response.ok) channels.set(response.state.physical.roundIndex - 1, channel);
+      }
+      render(response.state, describeDeviceResponse(response, snapshot));
+    },
+    disconnectDevice(snapshot) {
+      lastHost = snapshot;
+      render(bridge.disconnect());
+    },
+    beginDeviceSession() {
+      lastHost = null;
+      render(bridge.beginDeviceSession());
+    },
+    reset() {
+      lastHost = null;
+      restart();
+    },
+  });
 }

@@ -11,6 +11,9 @@ class ElementStub extends EventTarget {
   valueAsNumber = 1;
   validity = { valid: true };
   dataset: Record<string, string> = {};
+  className = "";
+  readonly styleProperties = new Map<string, string>();
+  readonly style = { setProperty: (name: string, value: string) => { this.styleProperties.set(name, value); } };
   children: ElementStub[] = [];
   private readonly attributes = new Map<string, string>();
   constructor(private readonly elements: Map<string, ElementStub>) { super(); }
@@ -44,7 +47,6 @@ async function mountEntry(): Promise<(selector: string) => ElementStub> {
   };
   const root = element("#physical-simulation");
   root.querySelector = (selector: string) => element(selector);
-  element("#device-physical-simulation").querySelector = (selector: string) => element(selector);
   vi.stubGlobal("document", { querySelector: element, createElement: () => new ElementStub(elements) });
   await import("../src/main");
   return element;
@@ -103,7 +105,7 @@ it("initializes and advances the physical simulation through the application ent
     if (!target) { target = new ElementStub(elements); elements.set(id, target); }
     return target;
   };
-  for (const id of ["physical-simulation", "physical-form", "physical-hydro", "physical-battery", "physical-progress", "physical-error", "physical-confirm", "physical-reset", "physical-empty", "physical-history", "physical-result", "console-status", "round-scenario", "round-guide-title", "round-guide-question", "session-notice", "session-notice-label", "session-notice-title", "session-notice-message", "load-simulated-input", "confirm-simulated-round", "reset-simulated-session", "run-malformed-input-diagnostic", "observation-announcement", "accepted-input-summary", "accepted-input-values", "simulated-trace", "device-panel", "connect-serial", "disconnect-serial", "serial-connection-status", "device-lines", "process-device-lines", "disconnect-device", "reset-device-reading", "device-status", "device-summary", "device-issue", "device-values", "device-announcement", "device-physical-simulation", "device-physical-status", "device-physical-empty", "device-physical-history"]) element(`#${id}`);
+  for (const id of ["physical-simulation", "physical-form", "physical-hydro", "physical-battery", "physical-progress", "physical-error", "physical-confirm", "physical-reset", "physical-empty", "physical-history", "physical-result", "console-status", "round-scenario", "round-guide-title", "round-guide-question", "session-notice", "session-notice-label", "session-notice-title", "session-notice-message", "load-simulated-input", "confirm-simulated-round", "reset-simulated-session", "run-malformed-input-diagnostic", "observation-announcement", "accepted-input-summary", "accepted-input-values", "simulated-trace", "device-panel", "connect-serial", "disconnect-serial", "serial-connection-status", "device-lines", "process-device-lines", "disconnect-device", "reset-device-reading", "device-status", "device-summary", "device-issue", "device-values", "device-announcement", "physical-source", "round-track", "live-readings", "live-summary", "live-values", "round-flows", "flow-state", "flow-cards"]) element(`#${id}`);
   for (const id of ["physical-battery-error", "physical-form-error", "physical-battery-help", "physical-instruction"]) element(`#${id}`);
   vi.stubGlobal("document", { querySelector: (selector: string) => elements.get(selector) ?? null, createElement: () => new ElementStub(elements) });
 
@@ -130,9 +132,43 @@ it("initializes and advances the physical simulation through the application ent
   ].join("\n");
   element("#process-device-lines").dispatchEvent(new Event("click"));
 
-  expect(element("#device-physical-history").children).toHaveLength(6);
-  expect(element("#device-physical-status").textContent).toContain("Se completaron seis rondas");
-  expect(element("#device-physical-status").textContent).toContain("Resultado provisional:");
+  const rounds = element("#physical-history").children;
+  expect(rounds).toHaveLength(6);
+  expect(rounds.map((round) => round.dataset.source)).toEqual(["manual", ...Array(5).fill("pasted-lines")]);
+  expect(element("#physical-confirm").disabled).toBe(true);
+});
+
+it("blocks the manual fallback while an accepted device input drives the primary game", async () => {
+  const element = await mountEntry();
+  element("#device-lines").value = [
+    JSON.stringify({ type: "hello", protocolVersion: 1, sequence: 0, uptimeMs: 0, calibrationVersion: "sim-v1", status: "valid", capabilities: ["inputs", "output"] }),
+    JSON.stringify({
+      type: "inputs", protocolVersion: 1, sequence: 1, uptimeMs: 100, calibrationVersion: "sim-v1", status: "valid",
+      values: {
+        lightProxy: { value: 0.72, status: "valid" }, temperature: { value: 24.5, status: "valid" },
+        hydroSetpoint: { value: 0.4, status: "valid" }, batteryMode: { value: "idle", status: "valid" },
+        loadPriority: { value: "balanced", status: "valid" }, confirm: { value: false, status: "valid" },
+      },
+    }),
+  ].join("\n");
+  element("#process-device-lines").dispatchEvent(new Event("click"));
+
+  expect(element("#physical-confirm").disabled).toBe(true);
+  expect(element("#physical-hydro").disabled).toBe(true);
+  expect(element("#live-readings").dataset.status).toBe("valid");
+  expect(element("#physical-source").dataset.mode).toBe("device");
+  element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
+  expect(element("#physical-history").children).toHaveLength(0);
+  expect(element("#round-flows").dataset.level).toBe("none");
+
+  element("#disconnect-device").dispatchEvent(new Event("click"));
+  expect(element("#physical-confirm").disabled).toBe(false);
+  expect(element("#live-readings").dataset.status).toBe("disconnected");
+  expect(element("#physical-source").dataset.mode).toBe("device-lost");
+  element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
+  expect(element("#physical-history").children.map((round) => round.dataset.source)).toEqual(["manual"]);
+  expect(element("#flow-cards").children.map((card) => card.dataset.card)).toEqual(["pv", "hydro", "battery", "loads"]);
+  expect(element("#round-track").children.map((step) => step.dataset.status)).toEqual(["done", "current", "pending", "pending", "pending", "pending"]);
 });
 
 it("feeds serial JSON Lines through the canonical adapter and physical host bridge", async () => {
@@ -144,7 +180,7 @@ it("feeds serial JSON Lines through the canonical adapter and physical host brid
     if (!target) { target = new ElementStub(elements); elements.set(id, target); }
     return target;
   };
-  for (const id of ["physical-simulation", "physical-form", "physical-hydro", "physical-battery", "physical-progress", "physical-error", "physical-confirm", "physical-reset", "physical-empty", "physical-history", "physical-result", "console-status", "round-scenario", "round-guide-title", "round-guide-question", "session-notice", "session-notice-label", "session-notice-title", "session-notice-message", "load-simulated-input", "confirm-simulated-round", "reset-simulated-session", "run-malformed-input-diagnostic", "observation-announcement", "accepted-input-summary", "accepted-input-values", "simulated-trace", "device-panel", "connect-serial", "disconnect-serial", "serial-connection-status", "device-lines", "process-device-lines", "disconnect-device", "reset-device-reading", "device-status", "device-summary", "device-issue", "device-values", "device-announcement", "device-physical-simulation", "device-physical-status", "device-physical-empty", "device-physical-history"]) element(`#${id}`);
+  for (const id of ["physical-simulation", "physical-form", "physical-hydro", "physical-battery", "physical-progress", "physical-error", "physical-confirm", "physical-reset", "physical-empty", "physical-history", "physical-result", "console-status", "round-scenario", "round-guide-title", "round-guide-question", "session-notice", "session-notice-label", "session-notice-title", "session-notice-message", "load-simulated-input", "confirm-simulated-round", "reset-simulated-session", "run-malformed-input-diagnostic", "observation-announcement", "accepted-input-summary", "accepted-input-values", "simulated-trace", "device-panel", "connect-serial", "disconnect-serial", "serial-connection-status", "device-lines", "process-device-lines", "disconnect-device", "reset-device-reading", "device-status", "device-summary", "device-issue", "device-values", "device-announcement", "physical-source", "round-track", "live-readings", "live-summary", "live-values", "round-flows", "flow-state", "flow-cards"]) element(`#${id}`);
   for (const id of ["physical-battery-error", "physical-form-error", "physical-battery-help", "physical-instruction"]) element(`#${id}`);
   vi.stubGlobal("document", { querySelector: (selector: string) => elements.get(selector) ?? null, createElement: () => new ElementStub(elements) });
 
@@ -181,12 +217,11 @@ it("feeds serial JSON Lines through the canonical adapter and physical host brid
   port.push(`${messages.map((message) => JSON.stringify(message)).join("\n")}\n`);
 
   await vi.waitFor(() => {
-    expect(element("#device-physical-history").children).toHaveLength(6);
+    expect(element("#physical-history").children).toHaveLength(6);
   });
   expect(element("#device-status").dataset.level).toBe("valid");
-  expect(element("#device-physical-status").textContent).toContain("Se completaron seis rondas");
-  expect(element("#device-physical-history").children[0]?.textContent).toContain("Ronda 1:");
-  expect(element("#device-physical-history").children[5]?.textContent).toContain("Ronda 6:");
+  expect(element("#physical-history").children.every((round) => round.dataset.source === "serial")).toBe(true);
+  expect(element("#physical-confirm").disabled).toBe(true);
 
   const writesBeforeClose = port.writes.length;
   element("#disconnect-serial").dispatchEvent(new Event("click"));
@@ -203,6 +238,45 @@ it("feeds serial JSON Lines through the canonical adapter and physical host brid
   expect(element("#reset-device-reading").disabled).toBe(false);
 });
 
+it("keeps the game when the board reconnects after a reboot", async () => {
+  const ports = [new FakeWebSerialPort(), new FakeWebSerialPort()];
+  let opened = 0;
+  vi.stubGlobal("navigator", { serial: { requestPort: async () => ports[opened++] } });
+  const element = await mountEntry();
+  const boardLines = (count: number) => [
+    { type: "hello", protocolVersion: 1, sequence: 0, uptimeMs: 0, calibrationVersion: "reboot-v1", status: "valid", capabilities: ["inputs", "output"] },
+    ...Array.from({ length: count }, (_, index) => ({
+      type: "inputs", protocolVersion: 1, sequence: index + 1, uptimeMs: (index + 1) * 80, calibrationVersion: "reboot-v1", status: "valid",
+      values: {
+        lightProxy: { value: 0.72, status: "valid" }, temperature: { value: 24.5, status: "valid" },
+        hydroSetpoint: { value: 0.4, status: "valid" }, batteryMode: { value: "idle", status: "valid" },
+        loadPriority: { value: "balanced", status: "valid" }, confirm: { value: true, status: "valid" },
+      },
+    })),
+  ].map((message) => JSON.stringify(message)).join("\n") + "\n";
+  const [first, second] = ports;
+  if (!first || !second) throw new Error("Missing fake ports.");
+
+  element("#connect-serial").dispatchEvent(new Event("click"));
+  await first.waitForWrites(1);
+  first.push(boardLines(2));
+  await vi.waitFor(() => { expect(element("#physical-history").children).toHaveLength(2); });
+  const firstClosed = first.waitForClose();
+  element("#disconnect-serial").dispatchEvent(new Event("click"));
+  await firstClosed;
+  await vi.waitFor(() => { expect(element("#connect-serial").disabled).toBe(false); });
+
+  element("#connect-serial").dispatchEvent(new Event("click"));
+  await second.waitForWrites(1);
+  second.push(boardLines(1));
+
+  await vi.waitFor(() => { expect(element("#physical-history").children).toHaveLength(3); });
+  expect(element("#physical-history").children.map((round) => round.dataset.source)).toEqual(["serial", "serial", "serial"]);
+  const secondClosed = second.waitForClose();
+  element("#disconnect-serial").dispatchEvent(new Event("click"));
+  await secondClosed;
+});
+
 it("keeps serial connection disabled after manual device lines until reset", async () => {
   const port = new FakeWebSerialPort();
   const requestPort = vi.fn(async () => port);
@@ -213,7 +287,7 @@ it("keeps serial connection disabled after manual device lines until reset", asy
     if (!target) { target = new ElementStub(elements); elements.set(id, target); }
     return target;
   };
-  for (const id of ["physical-simulation", "physical-form", "physical-hydro", "physical-battery", "physical-progress", "physical-error", "physical-confirm", "physical-reset", "physical-empty", "physical-history", "physical-result", "console-status", "round-scenario", "round-guide-title", "round-guide-question", "session-notice", "session-notice-label", "session-notice-title", "session-notice-message", "load-simulated-input", "confirm-simulated-round", "reset-simulated-session", "run-malformed-input-diagnostic", "observation-announcement", "accepted-input-summary", "accepted-input-values", "simulated-trace", "device-panel", "connect-serial", "disconnect-serial", "serial-connection-status", "device-lines", "process-device-lines", "disconnect-device", "reset-device-reading", "device-status", "device-summary", "device-issue", "device-values", "device-announcement", "device-physical-simulation", "device-physical-status", "device-physical-empty", "device-physical-history"]) element(`#${id}`);
+  for (const id of ["physical-simulation", "physical-form", "physical-hydro", "physical-battery", "physical-progress", "physical-error", "physical-confirm", "physical-reset", "physical-empty", "physical-history", "physical-result", "console-status", "round-scenario", "round-guide-title", "round-guide-question", "session-notice", "session-notice-label", "session-notice-title", "session-notice-message", "load-simulated-input", "confirm-simulated-round", "reset-simulated-session", "run-malformed-input-diagnostic", "observation-announcement", "accepted-input-summary", "accepted-input-values", "simulated-trace", "device-panel", "connect-serial", "disconnect-serial", "serial-connection-status", "device-lines", "process-device-lines", "disconnect-device", "reset-device-reading", "device-status", "device-summary", "device-issue", "device-values", "device-announcement", "physical-source", "round-track", "live-readings", "live-summary", "live-values", "round-flows", "flow-state", "flow-cards"]) element(`#${id}`);
   for (const id of ["physical-battery-error", "physical-form-error", "physical-battery-help", "physical-instruction"]) element(`#${id}`);
   vi.stubGlobal("document", { querySelector: (selector: string) => elements.get(selector) ?? null, createElement: () => new ElementStub(elements) });
 

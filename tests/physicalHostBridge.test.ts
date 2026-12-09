@@ -173,6 +173,84 @@ describe("physical host bridge", () => {
     expect(game.reset()).toMatchObject({ ok: true, state: { connected: false, acceptedSequence: null, physical: { roundIndex: 0 } } });
   });
 
+  it("resolves a manual fallback decision in the same session and records its source", () => {
+    const game = bridge();
+
+    const result = game.confirmManual({ requestedM3s: 1.2, batteryMode: "auto" });
+
+    expect(result).toMatchObject({ ok: true, reason: "ROUND_RESOLVED", state: { physical: { roundIndex: 1 } } });
+    expect(game.snapshot().roundSources).toEqual([{ kind: "manual" }]);
+    expect(game.snapshot().physical.history[0]?.generation.pv.powerKW).toBeCloseTo(20, 12);
+  });
+
+  it("blocks manual decisions while an accepted device input drives the session", () => {
+    const game = bridge();
+    game.ingest(hostSnapshot(1, { confirm: false }), 100);
+    const before = game.snapshot();
+
+    expect(game.confirmManual({ requestedM3s: 1, batteryMode: "idle" })).toMatchObject({ ok: false, reason: "DEVICE_CONNECTED" });
+    expect(game.snapshot()).toEqual(before);
+  });
+
+  it("returns to the manual fallback after disconnect and keeps mixed round sources in order", () => {
+    const game = bridge();
+    game.ingest(hostSnapshot(1, { lightProxy: 0.2 }), 100);
+    game.confirm(120);
+    game.disconnect();
+
+    const manual = game.confirmManual({ requestedM3s: 1, batteryMode: "idle" });
+
+    expect(manual).toMatchObject({ ok: true, reason: "ROUND_RESOLVED", state: { physical: { roundIndex: 2 } } });
+    expect(game.snapshot().roundSources).toEqual([
+      {
+        kind: "device", sequence: 1, calibrationVersion: "sim-host-policy-v1",
+        conditions: { airC: 24.5, irradianceWm2: 300, nonCriticalDemandKW: 10 },
+      },
+      { kind: "manual" },
+    ]);
+    expect(game.snapshot().physical.history[0]?.generation.pv.powerKW).toBeCloseTo(6, 12);
+  });
+
+  it("rejects manual decisions after six rounds and clears sources on reset", () => {
+    const game = bridge();
+    for (let round = 0; round < 6; round += 1) game.confirmManual({ requestedM3s: 1, batteryMode: "auto" });
+
+    expect(game.confirmManual({ requestedM3s: 1, batteryMode: "auto" })).toMatchObject({ ok: false, reason: "SESSION_COMPLETED" });
+    expect(game.snapshot().roundSources).toHaveLength(6);
+    expect(game.reset().state.roundSources).toEqual([]);
+  });
+
+  it("continues the same game with a new device session after a disconnect", () => {
+    const game = bridge();
+    game.ingest(hostSnapshot(3), 100);
+    game.confirm(110);
+    game.disconnect();
+    expect(game.ingest(hostSnapshot(4), 120)).toMatchObject({ ok: false, reason: "INPUT_DISCONNECTED" });
+
+    game.beginDeviceSession();
+
+    expect(game.ingest(hostSnapshot(1), 130)).toMatchObject({ ok: true, reason: "INPUT_PENDING" });
+    expect(game.confirm(140)).toMatchObject({ ok: true, reason: "ROUND_RESOLVED", state: { physical: { roundIndex: 2 } } });
+    expect(game.snapshot().roundSources.map((source) => source.kind)).toEqual(["device", "device"]);
+    expect(game.ingest(hostSnapshot(1), 150)).toMatchObject({ ok: false, reason: "INPUT_REPLAYED" });
+  });
+
+  it("starts a new device session when the device announces itself again", () => {
+    const game = bridge();
+    game.ingest(hostSnapshot(5), 100);
+    game.confirm(110);
+    const rebooted = createHostAdapter();
+
+    rebooted.ingest(JSON.stringify({
+      type: "hello", protocolVersion: 1, sequence: 0, uptimeMs: 0,
+      calibrationVersion: "sim-host-policy-v1", status: "valid", capabilities: ["inputs", "output"],
+    }));
+    game.ingest(rebooted.snapshot(), 120);
+
+    expect(game.snapshot()).toMatchObject({ acceptedSequence: null, physical: { roundIndex: 1 } });
+    expect(game.ingest(hostSnapshot(1), 130)).toMatchObject({ ok: true, reason: "INPUT_PENDING" });
+  });
+
   it("requires explicit policy ranges and scenario bands at construction", () => {
     expect(createPhysicalHostBridge({
       session: physicalScenario,

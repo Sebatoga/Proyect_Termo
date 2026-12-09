@@ -232,7 +232,7 @@ async function run() {
     while (!observed?.ready && Date.now() < deadline) {
       try {
         const evaluation = await cdp.send("Runtime.evaluate", {
-          expression: `(() => { const host = document.querySelector('#game-container'); const canvas = host?.querySelector('canvas'); const text = document.body?.innerText ?? ''; const guide = document.querySelector('#round-scenario'); const notice = document.querySelector('#session-notice'); return { ready: document.readyState === 'complete' && Boolean(canvas), shell: text.includes('EcoGrid: Ciudad al Límite'), secondary: text.includes('Juego cooperativo digital'), simulated: text.toLowerCase().includes('modo simulado'), waiting: text.includes('Esperando una entrada validada.'), confirmationUnavailable: text.includes('Confirmación disponible: no.'), initialGuide: guide?.hidden === false && guide?.dataset.eventKey === 'base-demand' && document.querySelector('#round-guide-title')?.textContent === 'Condición base' && document.querySelector('#round-guide-question')?.textContent?.trim() === '¿Entendemos el tablero y qué cargas debemos priorizar?', initialNotice: notice?.hidden === false && notice?.dataset.level === 'attention' && document.querySelector('#session-notice-label')?.textContent === 'Atención' && document.querySelector('#session-notice-title')?.textContent === 'Entrada desconectada', canvasWidth: canvas?.width ?? 0, canvasHeight: canvas?.height ?? 0, rectWidth: canvas?.getBoundingClientRect().width ?? 0, rectHeight: canvas?.getBoundingClientRect().height ?? 0 }; })()`,
+          expression: `(() => { const host = document.querySelector('#game-container'); const canvas = host?.querySelector('canvas'); const text = document.body?.innerText ?? ''; const guide = document.querySelector('#round-scenario'); const notice = document.querySelector('#session-notice'); return { ready: document.readyState === 'complete' && Boolean(canvas), shell: text.includes('EcoGrid: Ciudad al Límite'), secondary: text.includes('Diagnósticos opcionales para desarrollo'), simulated: text.includes('Prueba técnica local opcional'), waiting: text.includes('Esperando una entrada validada.'), confirmationUnavailable: text.includes('Confirmación disponible: no.'), initialGuide: guide?.hidden === false && guide?.dataset.eventKey === 'base-demand' && document.querySelector('#round-guide-title')?.textContent === 'Condición base' && document.querySelector('#round-guide-question')?.textContent?.trim() === '¿Entendemos el tablero y qué cargas debemos priorizar?', initialNotice: notice?.hidden === false && notice?.dataset.level === 'attention' && document.querySelector('#session-notice-label')?.textContent === 'Atención' && document.querySelector('#session-notice-title')?.textContent === 'Entrada desconectada', canvasWidth: canvas?.width ?? 0, canvasHeight: canvas?.height ?? 0, rectWidth: canvas?.getBoundingClientRect().width ?? 0, rectHeight: canvas?.getBoundingClientRect().height ?? 0 }; })()`,
           returnByValue: true,
         }, sessionId);
         observed = evaluation.result.value;
@@ -462,9 +462,9 @@ async function run() {
         const deviceValid = document.querySelector('#device-status')?.dataset.level === 'valid'
           && document.querySelectorAll('#device-values dd').length === 6
           && document.querySelector('#device-values [data-field="temperature"]')?.textContent === '24.5'
-          && document.querySelector('#device-summary')?.textContent?.includes('La simulación local manual no se modifica')
-          && document.querySelectorAll('#device-physical-history li').length === 1
-          && document.querySelector('#device-physical-status')?.textContent?.includes('Ronda simulada 1 confirmada')
+          && document.querySelectorAll('#physical-history li[data-source="pasted-lines"]').length === 1
+          && document.querySelectorAll('#physical-history li').length === 1
+          && document.querySelector('#physical-confirm')?.disabled === true
           && disconnectDevice?.disabled === false
           && resetDevice?.disabled === false;
         resetDevice?.click();
@@ -478,8 +478,8 @@ async function run() {
         deviceLines.value = outOfRangeLines;
         processDevice?.click();
         const devicePhysicalRangeRejected = document.querySelector('#device-status')?.dataset.level === 'valid'
-          && document.querySelectorAll('#device-physical-history li').length === 0
-          && document.querySelector('#device-physical-status')?.textContent?.includes('INPUT_RANGE_INVALID');
+          && document.querySelectorAll('#physical-history li').length === 0
+          && document.querySelector('#physical-source')?.textContent?.includes('INPUT_RANGE_INVALID');
         resetDevice?.click();
         const calibrationMarkup = '<svg onload="window.__transportMarkupExecuted=true"></svg>';
         const markupLines = nominalDeviceLines.split(String.fromCharCode(10))
@@ -541,7 +541,7 @@ async function run() {
         resetDevice?.click();
         const deviceReset = document.querySelector('#device-status')?.dataset.level === 'empty'
           && document.querySelector('#device-values')?.children.length === 0
-          && document.querySelectorAll('#device-physical-history li').length === 0
+          && document.querySelectorAll('#physical-history li').length === 0
           && disconnectDevice?.disabled === true;
         const deviceResetClearsInput = deviceLines?.value === ''
           && document.activeElement === deviceLines
@@ -674,7 +674,7 @@ async function run() {
       const guideDetails = document.querySelector('#round-guide-details');
       const panel = document.querySelector('.observation-panel')?.getBoundingClientRect();
         const devicePanel = document.querySelector('.device-panel')?.getBoundingClientRect();
-        const hostSimulation = document.querySelector('#device-physical-simulation')?.getBoundingClientRect();
+        const hostSimulation = document.querySelector('#physical-source')?.getBoundingClientRect();
       const deviceInput = document.querySelector('#device-lines')?.getBoundingClientRect();
       const deviceActions = document.querySelector('.device-actions')?.getBoundingClientRect();
       const deviceActionButtons = [...document.querySelectorAll('#process-device-lines, #disconnect-device, #reset-device-reading')].map((element) => element.getBoundingClientRect());
@@ -699,7 +699,7 @@ async function run() {
         devicePanelVisible: contained(devicePanel) && contained(deviceInput) && contained(deviceActions)
           && deviceActionButtons.length === 3 && deviceActionButtons.every(contained),
         hostSimulationVisible: contained(hostSimulation)
-          && [...document.querySelectorAll('#device-physical-history li')].every((row) => contained(row.getBoundingClientRect())),
+          && [...document.querySelectorAll('#physical-history li')].every((row) => contained(row.getBoundingClientRect())),
       };
     })()`;
     await cdp.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, sessionId);
@@ -734,7 +734,7 @@ async function run() {
     if (!passed || !interaction.guideInitiallyVisible || !interaction.guideInitiallyClosed || !interaction.guideOpened || !interaction.guideClosed || !interaction.completedGuide || !interaction.resetGuide) throw new Error(`Browser assertions failed: ${JSON.stringify({ observed, interaction, mobile, narrow, errors: errors.length, screenshotBytes: screenshot.length, dimensions })}`);
     await writeFile(screenshotPath, screenshot);
     console.log(`CHROME_VERSION=${browser.version}`);
-      console.log(`PRODUCT_BROWSER_SMOKE=PASS marker=true shell=true secondary=true mode=simulated-device-manual-jsonl initial_status=waiting-input skip_navigation=focus-visible-target-main device_snapshot=hello-awaiting-input-valid-invalid-recovered-without-reset-disconnected-reset-buffer-cleared-focus-returned physical_host_bridge=valid-six-rounds-out-of-range-rejected-confirmation-provisional-separate calibration_markup=rendered-as-text-no-elements-or-event-execution error_detail_markup=issue-and-live-announcement-rendered-as-text-no-elements-or-event-execution game_state=unchanged notices=disconnected-invalid-next-step-visible-ready-completed-hidden keyboard_focus=load-confirm-load-reset-cycle action_semantics=fieldset-legend-help-native-buttons diagnostic=malformed-rejected-recovered-counts-0-and-1 observation_panel=rendered accepted_values=exact round_guides=6-ordered-visible-replayed trace_rows=6-ordered interaction=two-six-round-runs-identical reset=fresh-focused-load canvas_instance=preserved terminal_controls=load-confirm-disabled-reset-enabled reflow=390px-and-320px-contained-no-overflow canvas=${observed.canvasWidth}x${observed.canvasHeight} displayed=${observed.rectWidth}x${observed.rectHeight} screenshot=${dimensions.width}x${dimensions.height} screenshot_bytes=${screenshot.length} javascript_errors=${errors.length}`);
+      console.log(`PRODUCT_BROWSER_SMOKE=PASS marker=true shell=true secondary=true mode=simulated-device-manual-jsonl initial_status=waiting-input skip_navigation=focus-visible-target-main device_snapshot=hello-awaiting-input-valid-invalid-recovered-without-reset-disconnected-reset-buffer-cleared-focus-returned physical_host_bridge=valid-primary-round-out-of-range-rejected-manual-form-locked-provisional calibration_markup=rendered-as-text-no-elements-or-event-execution error_detail_markup=issue-and-live-announcement-rendered-as-text-no-elements-or-event-execution game_state=unchanged notices=disconnected-invalid-next-step-visible-ready-completed-hidden keyboard_focus=load-confirm-load-reset-cycle action_semantics=fieldset-legend-help-native-buttons diagnostic=malformed-rejected-recovered-counts-0-and-1 observation_panel=rendered accepted_values=exact round_guides=6-ordered-visible-replayed trace_rows=6-ordered interaction=two-six-round-runs-identical reset=fresh-focused-load canvas_instance=preserved terminal_controls=load-confirm-disabled-reset-enabled reflow=390px-and-320px-contained-no-overflow canvas=${observed.canvasWidth}x${observed.canvasHeight} displayed=${observed.rectWidth}x${observed.rectHeight} screenshot=${dimensions.width}x${dimensions.height} screenshot_bytes=${screenshot.length} javascript_errors=${errors.length}`);
   } catch (error) {
     primaryError = error;
   } finally {

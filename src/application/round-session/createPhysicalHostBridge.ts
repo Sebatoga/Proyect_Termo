@@ -1,6 +1,6 @@
 import type { HostAdapterSnapshot } from "../../infrastructure/host-adapter/hostAdapter.mjs";
 import { createPhysicalRoundSession } from "./createPhysicalRoundSession";
-import { isValidPhysicalHostPolicy } from "./physicalHostPolicy";
+import { interpretHostValues, isValidPhysicalHostPolicy } from "./physicalHostPolicy";
 import type { PhysicalHostPolicy } from "./physicalHostPolicy";
 import type {
   PhysicalDecision,
@@ -10,11 +10,17 @@ import type {
   PhysicalSessionSnapshot,
 } from "./createPhysicalRoundSession";
 
+/** Origin of each resolved round; a manual round is the console fallback, not a device reading. */
+export type PhysicalRoundSource =
+  | Readonly<{ kind: "manual" }>
+  | Readonly<{ kind: "device"; sequence: number; calibrationVersion: string; conditions: PhysicalRoundConditions }>;
+
 export type PhysicalHostBridgeSnapshot = Readonly<{
   provisional: true;
   connected: boolean;
   acceptedSequence: number | null;
   pendingInput: boolean;
+  roundSources: readonly PhysicalRoundSource[];
   physical: PhysicalSessionSnapshot;
 }>;
 
@@ -29,6 +35,7 @@ export type PhysicalHostBridgeReason =
   | "RECEIPT_TIME_INVALID"
   | "INPUT_STALE"
   | "SESSION_COMPLETED"
+  | "DEVICE_CONNECTED"
   | "PHYSICAL_RESOLUTION_FAILED";
 
 export type PhysicalHostBridgeResponse =
@@ -39,6 +46,10 @@ export type PhysicalHostBridge = Readonly<{
   snapshot: () => PhysicalHostBridgeSnapshot;
   ingest: (snapshot: HostAdapterSnapshot, receivedAtMs: number) => PhysicalHostBridgeResponse;
   confirm: (nowMs: number) => PhysicalHostBridgeResponse;
+  /** Console fallback; refused while an accepted device input drives the session. */
+  confirmManual: (decision: PhysicalDecision) => PhysicalHostBridgeResponse;
+  /** New serial connection or device reboot: restarts replay protection, keeps resolved rounds. */
+  beginDeviceSession: () => PhysicalHostBridgeSnapshot;
   disconnect: () => PhysicalHostBridgeSnapshot;
   reset: () => PhysicalHostBridgeResponse;
 }>;
@@ -47,7 +58,8 @@ export type PhysicalHostBridgeCreation =
   | Readonly<{ ok: true; bridge: PhysicalHostBridge }>
   | Readonly<{ ok: false; reason: "POLICY_INVALID" | "SESSION_INVALID" }>;
 
-type ScenarioOverride = Readonly<{
+/** Scenario values replaced by a device input under the provisional gameplay policy. */
+export type PhysicalRoundConditions = Readonly<{
   airC: number;
   irradianceWm2: number;
   nonCriticalDemandKW: number;
@@ -55,10 +67,11 @@ type ScenarioOverride = Readonly<{
 
 type PendingInput = Readonly<{
   sequence: number;
+  calibrationVersion: string;
   receivedAtMs: number;
   confirm: boolean;
   decision: PhysicalDecision;
-  override: ScenarioOverride;
+  override: PhysicalRoundConditions;
 }>;
 
 function validHostSnapshot(snapshot: HostAdapterSnapshot): boolean {
@@ -76,7 +89,7 @@ function validHostSnapshot(snapshot: HostAdapterSnapshot): boolean {
 
 function applyOverrides(
   options: PhysicalSessionOptions,
-  overrides: readonly (ScenarioOverride | null)[],
+  overrides: readonly (PhysicalRoundConditions | null)[],
 ): PhysicalSessionOptions {
   return {
     ...options,
@@ -110,40 +123,58 @@ export function createPhysicalHostBridge(
   let acceptedSequence: number | null = null;
   let pending: PendingInput | null = null;
   let decisions: readonly PhysicalDecision[] = [];
-  let overrides: readonly (ScenarioOverride | null)[] = [];
+  let overrides: readonly (PhysicalRoundConditions | null)[] = [];
+  let roundSources: readonly PhysicalRoundSource[] = [];
 
   const snapshot = (): PhysicalHostBridgeSnapshot => ({
     provisional: true,
     connected,
     acceptedSequence,
     pendingInput: pending !== null,
+    roundSources,
     physical: session.snapshot(),
   });
   const reject = (reason: PhysicalHostBridgeReason): PhysicalHostBridgeResponse => ({ ok: false, reason, state: snapshot() });
+  const beginDeviceSession = (): PhysicalHostBridgeSnapshot => {
+    connected = false;
+    acceptedSequence = null;
+    pending = null;
+    return snapshot();
+  };
 
-  const mapInput = (host: HostAdapterSnapshot): Readonly<{ decision: PhysicalDecision; override: ScenarioOverride }> | null => {
-    const { lightProxy, temperature, hydroSetpoint, batteryMode, loadPriority } = host.values;
+  // Replays every committed decision with its overrides so a failed candidate never mutates the session.
+  const resolve = (
+    decision: PhysicalDecision,
+    override: PhysicalRoundConditions | null,
+    source: PhysicalRoundSource,
+  ): PhysicalHostBridgeResponse => {
+    const roundIndex = session.snapshot().roundIndex;
+    const proposedOverrides = [...overrides, override];
+    const candidate = createPhysicalRoundSession(applyOverrides(sessionOptions, proposedOverrides));
+    if (!candidate.ok) return reject("PHYSICAL_RESOLUTION_FAILED");
+    for (const committed of decisions) {
+      if (!candidate.session.confirm(committed).ok) return reject("PHYSICAL_RESOLUTION_FAILED");
+    }
+    const result = candidate.session.confirm(decision);
+    if (!result.ok || result.state.roundIndex !== roundIndex + 1) return reject("PHYSICAL_RESOLUTION_FAILED");
+    session = candidate.session;
+    decisions = [...decisions, decision];
+    overrides = proposedOverrides;
+    roundSources = [...roundSources, source];
+    return { ok: true, reason: "ROUND_RESOLVED", state: snapshot() };
+  };
+
+  const mapInput = (host: HostAdapterSnapshot): Readonly<{ decision: PhysicalDecision; override: PhysicalRoundConditions }> | null => {
     const round = sessionOptions.rounds[session.snapshot().roundIndex];
     if (!round) return null;
-    if (typeof lightProxy !== "number" || lightProxy < policy.lightProxyRange.minimum || lightProxy > policy.lightProxyRange.maximum
-      || typeof temperature !== "number" || temperature < policy.temperatureCRange.minimum || temperature > policy.temperatureCRange.maximum
-      || typeof hydroSetpoint !== "number" || hydroSetpoint < policy.hydroSetpointFractionRange.minimum
-      || hydroSetpoint > policy.hydroSetpointFractionRange.maximum
-      || (batteryMode !== "idle" && batteryMode !== "charge" && batteryMode !== "discharge")
-      || (loadPriority !== "critical" && loadPriority !== "balanced" && loadPriority !== "comfort")) return null;
-    const lightBand = policy.lightProxyBands.find(({ maximumProxy }) => lightProxy <= maximumProxy);
-    if (!lightBand) return null;
-    const fraction = (hydroSetpoint - policy.hydroSetpointFractionRange.minimum)
-      / (policy.hydroSetpointFractionRange.maximum - policy.hydroSetpointFractionRange.minimum);
+    const reading = interpretHostValues(policy, host.values);
+    if (!reading) return null;
     return {
-      decision: {
-        requestedM3s: fraction * policy.maximumRequestedFlowM3s,
-        batteryMode,
-      },
+      decision: { requestedM3s: reading.requestedM3s, batteryMode: reading.batteryMode },
       override: {
-        airC: temperature,
-        irradianceWm2: lightBand.irradianceWm2,
-        nonCriticalDemandKW: round.nonCriticalDemandKW * policy.nonCriticalDemandFractionByPriority[loadPriority],
+        airC: reading.airC,
+        irradianceWm2: reading.irradianceWm2,
+        nonCriticalDemandKW: round.nonCriticalDemandKW * reading.nonCriticalFraction,
       },
     };
   };
@@ -155,6 +186,11 @@ export function createPhysicalHostBridge(
         connected = false;
         pending = null;
         return reject("INPUT_DISCONNECTED");
+      }
+      // The adapter reports exactly this shape after accepting a valid hello.
+      if (hostSnapshot.transport === "connected" && hostSnapshot.inputStatus === "invalid" && hostSnapshot.issue === null) {
+        beginDeviceSession();
+        return reject("INPUT_INVALID");
       }
       if (!connected && acceptedSequence !== null) return reject("INPUT_DISCONNECTED");
       if (!validHostSnapshot(hostSnapshot)) {
@@ -185,7 +221,13 @@ export function createPhysicalHostBridge(
       }
       connected = true;
       acceptedSequence = sequence;
-      pending = { sequence, receivedAtMs, confirm: hostSnapshot.values.confirm === true, ...mapped };
+      pending = {
+        sequence,
+        calibrationVersion: hostSnapshot.calibrationVersion ?? "",
+        receivedAtMs,
+        confirm: hostSnapshot.values.confirm === true,
+        ...mapped,
+      };
       return { ok: true, reason: "INPUT_PENDING", state: snapshot() };
     },
     confirm(nowMs) {
@@ -196,32 +238,16 @@ export function createPhysicalHostBridge(
         return reject("INPUT_STALE");
       }
       if (!pending.confirm) return reject("CONFIRMATION_REQUIRED");
-      const roundIndex = session.snapshot().roundIndex;
-      const proposedDecisions = [...decisions, pending.decision];
-      const proposedOverrides = [...overrides, pending.override];
-      const candidate = createPhysicalRoundSession(applyOverrides(sessionOptions, proposedOverrides));
-      if (!candidate.ok) {
-        pending = null;
-        return reject("PHYSICAL_RESOLUTION_FAILED");
-      }
-      for (const decision of decisions) {
-        const replay = candidate.session.confirm(decision);
-        if (!replay.ok) {
-          pending = null;
-          return reject("PHYSICAL_RESOLUTION_FAILED");
-        }
-      }
-      const result = candidate.session.confirm(pending.decision);
-      if (!result.ok || result.state.roundIndex !== roundIndex + 1) {
-        pending = null;
-        return reject("PHYSICAL_RESOLUTION_FAILED");
-      }
-      session = candidate.session;
-      decisions = proposedDecisions;
-      overrides = proposedOverrides;
+      const { decision, override, sequence, calibrationVersion } = pending;
       pending = null;
-      return { ok: true, reason: "ROUND_RESOLVED", state: snapshot() };
+      return resolve(decision, override, { kind: "device", sequence, calibrationVersion, conditions: override });
     },
+    confirmManual(decision) {
+      if (connected) return reject("DEVICE_CONNECTED");
+      if (session.snapshot().roundIndex >= sessionOptions.rounds.length) return reject("SESSION_COMPLETED");
+      return resolve(decision, null, { kind: "manual" });
+    },
+    beginDeviceSession,
     disconnect() {
       connected = false;
       pending = null;
@@ -236,6 +262,7 @@ export function createPhysicalHostBridge(
       pending = null;
       decisions = [];
       overrides = [];
+      roundSources = [];
       return { ok: true, reason: "SESSION_RESET", state: snapshot() };
     },
   } };

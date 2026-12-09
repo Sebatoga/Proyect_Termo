@@ -30,6 +30,7 @@ describe("Web Serial failure outcomes", () => {
     const manualEnabled = new Promise<void>((resolve) => { resolveManualEnabled = resolve; });
     mountDeviceSerialConnection(ui.elements, { requestPort: async () => port }, {
       canConnect: () => true,
+      sessionStarting: () => undefined,
       ingestLine: (line) => adapter.ingest(line),
       disconnect: () => adapter.disconnect(),
       manualInputBlocked: (value) => {
@@ -66,6 +67,7 @@ describe("Web Serial failure outcomes", () => {
     const manualEnabled = new Promise<void>((resolve) => { resolveManualEnabled = resolve; });
     mountDeviceSerialConnection(ui.elements, { requestPort: async () => port }, {
       canConnect: () => true,
+      sessionStarting: () => undefined,
       ingestLine: (line) => adapter.ingest(line),
       disconnect: () => adapter.disconnect(),
       manualInputBlocked: (value) => {

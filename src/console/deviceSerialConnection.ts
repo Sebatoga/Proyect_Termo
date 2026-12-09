@@ -128,6 +128,7 @@ export function mountDeviceSerialConnection(
       setStatus("Reinicia la lectura del dispositivo antes de abrir otra sesión serial.", "awaiting-input");
       return;
     }
+    callbacks.sessionStarting();
 
     opening = true;
     renderControls();

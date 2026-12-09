@@ -62,8 +62,8 @@ function summarize(
   }
   if (level === "valid") {
     return `Secuencia ${String(snapshot.acceptedSequence)} aceptada con calibración `
-      + `declarada “${String(snapshot.calibrationVersion)}”. La simulación local manual `
-      + "no se modifica; el puente host separado evalúa esta lectura con su política provisional.";
+      + `declarada “${String(snapshot.calibrationVersion)}”. La partida la interpreta con su `
+      + "política provisional de gameplay; no es una medición calibrada.";
   }
   if (level === "invalid") {
     return "La última línea fue rechazada; los seis valores quedan vacíos hasta una entrada válida.";

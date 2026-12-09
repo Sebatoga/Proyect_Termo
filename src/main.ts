@@ -6,7 +6,6 @@ import { createDeviceObservationViewModel } from "./console/createDeviceObservat
 import { mountDeviceSerialConnection } from "./console/deviceSerialConnection";
 import { createRoundConsoleViewModel } from "./console/createRoundConsoleViewModel";
 import { focusNextSimulatedAction } from "./console/focusNextSimulatedAction";
-import { mountPhysicalHostSimulation } from "./console/physicalHostSimulation";
 import { mountPhysicalSimulation } from "./console/physicalSimulation";
 import { renderDeviceObservation } from "./console/renderDeviceObservation";
 import { renderProvisionalRoundGuide } from "./console/renderProvisionalRoundGuide";
@@ -19,13 +18,11 @@ import "./theme.css";
 import "./styles.css";
 import "./console/diagnostics.css";
 import "./console/physicalSimulation.css";
+import "./console/gameDashboard.css";
 
 const physicalRoot = document.querySelector<HTMLElement>("#physical-simulation");
 if (physicalRoot === null) throw new Error("Missing physical simulation section.");
-mountPhysicalSimulation(physicalRoot);
-const physicalHostRoot = document.querySelector<HTMLElement>("#device-physical-simulation");
-if (physicalHostRoot === null) throw new Error("Missing host physical simulation section.");
-const physicalHostSimulation = mountPhysicalHostSimulation(physicalHostRoot);
+const primaryGame = mountPhysicalSimulation(physicalRoot);
 
 const statusTarget = document.querySelector<HTMLElement>("#console-status");
 if (statusTarget === null) throw new Error("Missing console status target.");
@@ -126,6 +123,7 @@ renderSession();
 
 let deviceAdapter = createHostAdapter();
 let processedDeviceLines = 0;
+let pastedDeviceLines = false;
 let serialActive = false;
 let deviceSerial: ReturnType<typeof mountDeviceSerialConnection> | null = null;
 const deviceTargets = Object.freeze({
@@ -151,7 +149,7 @@ const renderDevice = (): void => {
 const ingestDeviceLine = (line: string) => {
   const snapshot = deviceAdapter.ingest(line);
   processedDeviceLines += 1;
-  physicalHostSimulation.ingest(snapshot, performance.now());
+  primaryGame.ingestDevice(snapshot, performance.now(), serialActive ? "serial" : "pasted-lines");
   return snapshot;
 };
 
@@ -162,18 +160,20 @@ processDeviceButton.addEventListener("click", () => {
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
   for (const line of lines) ingestDeviceLine(line);
+  if (lines.length > 0) pastedDeviceLines = true;
   renderDevice();
 });
 disconnectDeviceButton.addEventListener("click", () => {
   if (serialActive) return;
   deviceAdapter.disconnect();
-  physicalHostSimulation.disconnect();
+  primaryGame.disconnectDevice(deviceAdapter.snapshot());
   renderDevice();
 });
 resetDeviceButton.addEventListener("click", () => {
   deviceAdapter = createHostAdapter();
-  physicalHostSimulation.reset();
+  primaryGame.reset();
   processedDeviceLines = 0;
+  pastedDeviceLines = false;
   deviceLines.value = "";
   deviceSerial?.invalidateInputs();
   renderDevice();
@@ -192,7 +192,13 @@ deviceSerial = mountDeviceSerialConnection({
   disconnectButton: disconnectSerialButton,
   status: serialConnectionStatus,
 }, navigator.serial ?? null, {
-  canConnect: () => processedDeviceLines === 0,
+  canConnect: () => !pastedDeviceLines,
+  sessionStarting() {
+    deviceAdapter = createHostAdapter();
+    processedDeviceLines = 0;
+    primaryGame.beginDeviceSession();
+    renderDevice();
+  },
   ingestLine(line) {
     const snapshot = ingestDeviceLine(line);
     renderDevice();
@@ -200,7 +206,7 @@ deviceSerial = mountDeviceSerialConnection({
   },
   disconnect() {
     deviceAdapter.disconnect();
-    physicalHostSimulation.disconnect();
+    primaryGame.disconnectDevice(deviceAdapter.snapshot());
     renderDevice();
   },
   manualInputBlocked(blocked) {

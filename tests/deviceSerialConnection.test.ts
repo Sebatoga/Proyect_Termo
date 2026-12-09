@@ -62,6 +62,7 @@ describe("Web Serial console connection", () => {
       requestPort: async () => port,
     }, {
       canConnect: () => processedLines === 0,
+      sessionStarting: () => undefined,
       ingestLine: (line) => {
         processedLines += 1;
         const snapshot = adapter.ingest(line);
@@ -151,6 +152,7 @@ describe("Web Serial console connection", () => {
     const manualEnabled = new Promise<void>((resolve) => { resolveManualEnabled = resolve; });
     const controller = mountDeviceSerialConnection(ui.elements, { requestPort: async () => port }, {
       canConnect: () => processedLines === 0,
+      sessionStarting: () => undefined,
       ingestLine: (line) => {
         processedLines += 1;
         const snapshot = adapter.ingest(line);
@@ -207,6 +209,7 @@ describe("Web Serial console connection", () => {
     const manualEnabled = new Promise<void>((resolve) => { resolveManualEnabled = resolve; });
     mountDeviceSerialConnection(ui.elements, { requestPort: async () => port }, {
       canConnect: () => processedLines === 0,
+      sessionStarting: () => undefined,
       ingestLine: (line) => { processedLines += 1; return adapter.ingest(line); },
       disconnect: () => adapter.disconnect(),
       manualInputBlocked: (value) => {

@@ -145,7 +145,6 @@ describe("device observation view model", () => {
       "no",
     ]);
     expect(viewModel.summary).toContain("Secuencia 1");
-    expect(viewModel.summary).toContain("La simulación local manual no se modifica");
   });
 
   it("labels finite extreme values as transport-only without implying physical validity", () => {
@@ -168,7 +167,6 @@ describe("device observation view model", () => {
       "1e+300",
       "-1e+100",
     ]);
-    expect(viewModel.summary).toContain("La simulación local manual no se modifica");
   });
 
   it("clears every value when a later line is rejected", () => {
