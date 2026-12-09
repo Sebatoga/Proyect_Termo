@@ -21,6 +21,14 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: strin
   return node;
 }
 
+/** Rebuilds children only when their content changes, so entry animations run once per change, not per live reading. */
+export function replaceChildrenIfChanged(target: HTMLElement, content: unknown, build: () => readonly Node[]): void {
+  const signature = JSON.stringify(content);
+  if (target.dataset.signature === signature) return;
+  target.dataset.signature = signature;
+  target.replaceChildren(...build());
+}
+
 function renderMeter(meter: Meter): HTMLElement {
   const wrapper = element("div", "dash-meter");
   const caption = element("p", "dash-meter-caption", `${meter.label}: ${meter.text}`);
@@ -32,7 +40,7 @@ function renderMeter(meter: Meter): HTMLElement {
 }
 
 export function renderGameDashboard(targets: GameDashboardTargets, model: GameDashboardViewModel): void {
-  targets.track.replaceChildren(...model.steps.map((step, index) => {
+  replaceChildrenIfChanged(targets.track, model.steps, () => model.steps.map((step, index) => {
     const item = element("li", "round-step");
     item.dataset.status = step.status;
     item.dataset.source = step.source ?? "none";
@@ -60,22 +68,22 @@ export function renderGameDashboard(targets: GameDashboardTargets, model: GameDa
     return [term, value];
   }));
 
-  targets.flowStrip.replaceChildren(...model.flows.stages.map((stage, index) => {
+  replaceChildrenIfChanged(targets.flowStrip, model.flows.stages, () => model.flows.stages.map((stage, index) => {
     const item = element("li", "flow-stage");
     item.dataset.stage = stage.id;
     item.style.setProperty("--step", String(index));
     item.append(element("span", "flow-stage-label", stage.label), element("strong", "flow-stage-value", stage.value), element("span", "dash-detail", stage.detail));
     return item;
   }));
-  if (targets.flowStrip.dataset.key !== model.flows.key) {
-    targets.flowStrip.dataset.key = model.flows.key;
-    if (model.flows.stages.length === 0) delete targets.flowStrip.dataset.phase;
-    else targets.flowStrip.dataset.phase = targets.flowStrip.dataset.phase === "a" ? "b" : "a";
+  if (targets.flows.dataset.key !== model.flows.key) {
+    targets.flows.dataset.key = model.flows.key;
+    if (model.flows.stages.length === 0) delete targets.flows.dataset.phase;
+    else targets.flows.dataset.phase = targets.flows.dataset.phase === "a" ? "b" : "a";
   }
 
   targets.flows.dataset.level = model.flows.level;
   targets.flowState.textContent = `${LEVEL_MARKS[model.flows.level]} ${model.flows.label}`;
-  targets.flowCards.replaceChildren(...model.flows.cards.map((card) => {
+  replaceChildrenIfChanged(targets.flowCards, model.flows.cards, () => model.flows.cards.map((card) => {
     const article = element("article", "dash-flow");
     article.dataset.card = card.id;
     article.dataset.flags = card.flags.join(" ");

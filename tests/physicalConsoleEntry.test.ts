@@ -76,6 +76,25 @@ it("associates a hydro error with the invalid field and clears it after correcti
   expect(element("#physical-history").children).toHaveLength(1);
 });
 
+it("keeps resolved-round elements in place across live re-renders so animations do not replay", async () => {
+  const element = await mountEntry();
+  element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
+  const stage = element("#flow-strip").children[0];
+  const card = element("#flow-cards").children[0];
+  const step = element("#round-track").children[0];
+  const criterion = element("#mission-criteria").children[0];
+  const phase = element("#round-flows").dataset.phase;
+
+  element("#device-lines").value = "{";
+  element("#process-device-lines").dispatchEvent(new Event("click"));
+
+  expect(element("#flow-strip").children[0]).toBe(stage);
+  expect(element("#flow-cards").children[0]).toBe(card);
+  expect(element("#round-track").children[0]).toBe(step);
+  expect(element("#mission-criteria").children[0]).toBe(criterion);
+  expect(element("#round-flows").dataset.phase).toBe(phase);
+});
+
 it("hides the round instruction on completion and restores it on reset", async () => {
   const element = await mountEntry();
   const progress = element("#physical-progress");
@@ -88,7 +107,7 @@ it("hides the round instruction on completion and restores it on reset", async (
   for (let round = 0; round < 6; round += 1) {
     element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
     revealPhases.add(element("#round-reveal").dataset.phase);
-    expect(element("#flow-strip").dataset.key).toBe(`round-${round + 1}`);
+    expect(element("#round-flows").dataset.key).toBe(`round-${round + 1}`);
   }
   expect(revealPhases).toEqual(new Set(["a", "b"]));
   expect(element("#round-reveal").dataset.key).toBe("completed");
@@ -103,8 +122,8 @@ it("hides the round instruction on completion and restores it on reset", async (
   element("#physical-reset").dispatchEvent(new Event("click"));
   expect(element("#round-reveal").dataset.key).toBe("round-1");
   expect(element("#mission-evaluation").dataset.status).toBe("pending");
-  expect(element("#flow-strip").dataset.key).toBe("none");
-  expect(element("#flow-strip").dataset.phase).toBeUndefined();
+  expect(element("#round-flows").dataset.key).toBe("none");
+  expect(element("#round-flows").dataset.phase).toBeUndefined();
   expect(progress.textContent).toBe(initialProgress);
   expect(element("#physical-history").children).toHaveLength(0);
   expect(element("#physical-confirm").disabled).toBe(false);

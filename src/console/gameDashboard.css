@@ -174,9 +174,24 @@
 @keyframes reveal-b { from { opacity: 0.35; translate: 0 0.5rem; } to { opacity: 1; translate: 0 0; } }
 .round-reveal[data-phase="a"], .mission-evaluation[data-phase="a"] { animation: reveal-a 320ms ease-out both; }
 .round-reveal[data-phase="b"], .mission-evaluation[data-phase="b"] { animation: reveal-b 320ms ease-out both; }
-.flow-strip[data-phase="a"] .flow-stage { animation: reveal-a 300ms ease-out both; animation-delay: calc(var(--step, 0) * 220ms); }
-.flow-strip[data-phase="b"] .flow-stage { animation: reveal-b 300ms ease-out both; animation-delay: calc(var(--step, 0) * 220ms); }
+@property --fill { syntax: "<number>"; inherits: true; initial-value: 0; }
+@keyframes grow-a { from { --fill: 0; } }
+@keyframes grow-b { from { --fill: 0; } }
+@keyframes arrow-a { from { opacity: 0; scale: 0.4; } to { opacity: 1; scale: 1; } }
+@keyframes arrow-b { from { opacity: 0; scale: 0.4; } to { opacity: 1; scale: 1; } }
+@keyframes step-pop { from { scale: 0.7; } to { scale: 1; } }
+
+#round-flows[data-phase="a"] .flow-stage { animation: reveal-a 300ms ease-out both; animation-delay: calc(var(--step, 0) * 220ms); }
+#round-flows[data-phase="b"] .flow-stage { animation: reveal-b 300ms ease-out both; animation-delay: calc(var(--step, 0) * 220ms); }
+#round-flows[data-phase="a"] .flow-stage:not(:last-child)::after { animation: arrow-a 320ms ease-out both; animation-delay: calc(var(--step, 0) * 220ms + 240ms); }
+#round-flows[data-phase="b"] .flow-stage:not(:last-child)::after { animation: arrow-b 320ms ease-out both; animation-delay: calc(var(--step, 0) * 220ms + 240ms); }
+#round-flows[data-phase="a"] .dash-flow .dash-meter-bar { animation: grow-a 700ms ease-out 650ms both; }
+#round-flows[data-phase="b"] .dash-flow .dash-meter-bar { animation: grow-b 700ms ease-out 650ms both; }
+.mission-evaluation[data-phase="a"] .mission-criteria li { animation: reveal-a 280ms ease-out both; animation-delay: calc(var(--step, 0) * 180ms + 250ms); }
+.mission-evaluation[data-phase="b"] .mission-criteria li { animation: reveal-b 280ms ease-out both; animation-delay: calc(var(--step, 0) * 180ms + 250ms); }
+.round-step[data-status="current"] .round-step-mark { animation: step-pop 360ms ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
-  .round-reveal, .mission-evaluation, .flow-strip .flow-stage { animation: none !important; }
+  .round-reveal, .mission-evaluation, .mission-criteria li, .flow-stage, .flow-stage::after,
+  .dash-meter-bar, .round-step-mark { animation: none !important; }
 }

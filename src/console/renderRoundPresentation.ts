@@ -1,4 +1,5 @@
 import type { MissionEvaluationViewModel, RoundRevealViewModel } from "./createRoundPresentationViewModel";
+import { replaceChildrenIfChanged } from "./renderGameDashboard";
 
 export type RoundRevealTargets = Readonly<{
   container: HTMLElement;
@@ -53,11 +54,12 @@ export function renderMissionEvaluation(targets: MissionEvaluationTargets, model
   targets.container.dataset.status = model.status;
   targets.headline.textContent = model.headline;
   targets.sequence.textContent = model.sequence;
-  targets.criteria.replaceChildren(...model.criteria.map((criterion) => {
+  replaceChildrenIfChanged(targets.criteria, model.criteria, () => model.criteria.map((criterion, index) => {
     const state = criterion.met === null ? "pending" : criterion.met ? "met" : "failed";
     const item = document.createElement("li");
     item.dataset.criterion = criterion.id;
     item.dataset.state = state;
+    item.style.setProperty("--step", String(index));
     const mark = document.createElement("span");
     mark.className = "mission-mark";
     mark.setAttribute("aria-hidden", "true");

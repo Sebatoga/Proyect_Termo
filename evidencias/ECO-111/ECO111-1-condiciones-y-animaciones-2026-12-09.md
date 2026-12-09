@@ -26,6 +26,19 @@ Archivos: `src/console/createRoundPresentationViewModel.ts`,
 `tests/roundPresentationViewModel.test.ts`, `tests/gameDashboardViewModel.test.ts`,
 `tests/physicalConsoleEntry.test.ts` y documentos 04, 08, 13, 17.
 
+## Ampliación de animaciones (pedida por el usuario, 2026-12-09)
+
+- Barras de turbina, batería y cargas crecen hasta su valor (700 ms, tras el flujo).
+- Flechas del flujo se encienden tras cada etapa; criterios ✓/✗ aparecen uno a uno;
+  la marca de la ronda actual hace un «pop» al avanzar. Todo una vez por cambio.
+- **Defecto corregido:** el flujo, las tarjetas, la pista y los criterios se
+  reconstruían en cada lectura del tablero (~12/s), lo que con el tablero conectado
+  habría repetido la animación sin parar. Ahora solo se reconstruyen si cambia su
+  contenido (test de regresión en `physicalConsoleEntry.test.ts`).
+- Navegador: barra de turbina 0,37 a mitad de animación y 0,75 al final; con CDP
+  `prefers-reduced-motion: reduce` todas las animaciones nuevas quedan en `none` y la
+  barra muestra su valor final directamente. Vitest 266/266, typecheck y smoke PASS.
+
 ## Verificación
 
 | Comando / prueba | Resultado |
