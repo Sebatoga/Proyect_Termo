@@ -66,7 +66,10 @@ export function dispatchBattery(input: BatteryDispatchInput): BatteryDispatchRes
   const dischargeBusKWh = dischargedEnergyKWh * dischargeEfficiency;
   const chargeKW = dtH > 0 ? chargeBusKWh / dtH : 0;
   const dischargeKW = dtH > 0 ? dischargeBusKWh / dtH : 0;
-  const nextEnergyKWh = energyKWh + chargeEnergyKWh - dischargedEnergyKWh;
+  // Charge and discharge are already bounded by the free capacity and the stored energy, so the
+  // result lies in [0, capacity] exactly; the clamp only removes floating-point drift (e.g. -5.6e-17
+  // after a full discharge), which would otherwise make the next round reject its own battery state.
+  const nextEnergyKWh = Math.min(capacityKWh, Math.max(0, energyKWh + chargeEnergyKWh - dischargedEnergyKWh));
   const batteryLossKWh = chargeBusKWh - chargeEnergyKWh + dischargedEnergyKWh - dischargeBusKWh;
   const availableKW = generationKW + dischargeKW;
   const criticalServedKW = Math.min(criticalDemandKW, availableKW);

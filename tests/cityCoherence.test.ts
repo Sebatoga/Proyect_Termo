@@ -143,3 +143,23 @@ describe("full game is reproducible from the seed (S9)", () => {
     expect(playAll(77)).toEqual(playAll(77));
   });
 });
+
+describe("every seeded game can always resolve its next round (S8, S9)", () => {
+  it("never freezes, even after damage, repairs, upgrades and a fully drained bigger battery", () => {
+    for (let seed = 1; seed <= 200; seed += 1) {
+      const game = createBridge();
+      const cityGame = createCityGame({ rules, seed, scenario: physicalScenario, bridge: () => game });
+      for (let round = 0; round < 6 && cityGame.snapshot().status === "running"; round += 1) {
+        for (const kind of ["residential", "commercial", "industrial"] as const) cityGame.build(kind);
+        if (cityGame.snapshot().city.hydroDamaged) cityGame.repair();
+        for (const kind of ["battery", "hydro", "pv"] as const) cityGame.upgrade(kind);
+        cityGame.planRound();
+        if (rollUnit(seed, round, 0) < 0.8) cityGame.damageHydro(0.05);
+        const response = game.confirmManual({ requestedM3s: 3, batteryMode: round % 2 === 0 ? "discharge" : "auto" });
+        expect(response, `seed ${seed} round ${round + 1}`).toMatchObject({ ok: true });
+        cityGame.closeRound();
+      }
+      expect(cityGame.snapshot().status).not.toBe("running");
+    }
+  });
+});
