@@ -27,6 +27,7 @@ describe("in-app manual matches the live city rules (S10)", () => {
     expect(manual).toContain(`reparación (${rules.repairCost} monedas)`);
     expect(manual).toContain(`durante ${rules.damage.sustainedMs / 1000} segundos la probabilidad es ${es((rules.damage.riskPoints.at(-1)?.risk ?? 0) * 100)} %`);
     expect(manual).not.toContain("seis edificios");
+    expect(html).not.toMatch(/cartas? impresas?/);
   });
 
   it("states the per-round base demand and starting battery the scenario uses", () => {
