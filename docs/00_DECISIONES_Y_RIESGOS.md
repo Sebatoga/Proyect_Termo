@@ -94,6 +94,7 @@
 | R16 | Presentar la referencia ECO-004 como score balanceado o regla ambiental validada | alto | mantener umbrales inyectables y provisionales; evaluar con playtesting y revisión ambiental al cierre del MVP, antes de la aceptación final |
 | R17 | Tratar una publicación comercial volátil o con contenido ajeno como fuente técnica confiable | alto | separar hechos visibles de vendedor; revalidar opción/precio/stock al comprar y autenticar datasheet, identidad y pinout antes de energizar |
 | R18 | Inferir pinout, USB o límites eléctricos desde una etiqueta comercial ESP32 | crítico | cotejar `Nano ESP32-C6 V1.0`/`V1711` con documentación aplicable; el USB genérico `303a:1001` no identifica la portadora; revisar esquema desenergizado y verificar por etapas antes de grabar el sketch con GPIO o conectar señales |
+| R21 | Reglas provisionales de ciudad (ECO-112) que hacen la partida imposible de ganar o dependiente sólo de la semilla | alto | Simulación con semilla antes de jugar con personas; la ronda 6 actual no puede cumplir el objetivo; decidir umbrales/crisis/escenario con el usuario y validar con playtest; no presentar los parámetros como balanceados |
 
 ## Cambios de decisión
 Registrar: ADR, fecha, decisión anterior, nueva, fundamento, impacto en física/UX/plazo, responsable y autorización.

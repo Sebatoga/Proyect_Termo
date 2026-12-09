@@ -24,6 +24,24 @@
   ambas caras de placa y cableado con la alimentación desconectada. No compartir
   contraseñas. Después se podrá completar identificación y G1; eso precede al flash.
 
+## ECO-112 — ciudad en vivo, 2026-12-09 (EN CURSO)
+
+- Implementado y verificado en software (rama `feat/eco-112-live-city`): seis rondas de
+  120 s; construir con energía excedente (la no atendida ni almacenada) y demanda permanente;
+  población, monedas, mejoras y reparación; dos crisis ×1,35 elegidas con semilla; avería
+  hidro sorteada con semilla tras 6 s de sobrecarga (80 % al 200 %, ~5 % al 100 %) que
+  persiste hasta reparar; éxodo y derrota tras dos rondas fallidas seguidas.
+- Coherencia: proyección, escena, dashboard e historial usan la ronda efectiva de la ciudad;
+  skyline dinámico; resultado final único (éxodo o scorecard); semilla visible y `?semilla=N`.
+  Se corrigió una deriva de la batería que podía bloquear una ronda.
+- Evidencia: [ECO112-1](../evidencias/ECO-112/ECO112-1-ciudad-en-vivo-2026-12-09.md).
+  typecheck, Vitest 430/430, build, contraste y browser smoke PASS; recorrido real en
+  navegador; smoke offline NO EJECUTADO (ruta `/tmp/opencode/` ausente).
+- **Bloqueo de balance:** con los parámetros provisionales todas las estrategias simuladas
+  pierden por éxodo y la ronda 6 no puede cumplir el objetivo. Falta la decisión de diseño
+  del usuario y playtesting. Pendientes también: revisión UX humana, prueba con tablero
+  (HW-HIL) y revisión científica. Nada de esto es validación científica ni de hardware.
+
 ## ECO111-3 — escena animada de la red eléctrica, 2026-12-09
 
 - Miniatura SVG con sol y paneles, río partido en turbina/cauce, batería y seis edificios que reaccionan en vivo a la proyección (y quedan como «última ronda guardada»); cifras y texto equivalente siempre visibles; interruptor de movimiento y respeto de `prefers-reduced-motion`. Evidencia: [ECO111-3](../evidencias/ECO-111/ECO111-3-escena-animada-2026-12-09.md).
