@@ -20,11 +20,16 @@ it("shows only the known conditions before the round starts", async () => {
 it("animates from the live projection while the clock runs and reacts to the controls", async () => {
   const element = await mountEntry();
   startRound(element);
+  element("#physical-hydro").valueAsNumber = 3;
+  element("#physical-hydro").dispatchEvent(new Event("input"));
 
   expect(element("#grid-scene").dataset.source).toBe("projection");
   expect(element("#grid-scene").dataset.live).toBe("true");
   expect(element("#scene-caption").textContent).toContain("Proyección");
   expect(element("#scene-river-turbine").styleProperties.get("--flow")).not.toBe("0");
+  expect(element("#grid-scene").dataset.hydro).toBe("on");
+  expect(element("#grid-scene").dataset.battery).toBe("charging");
+  expect(element("#scene-chip-city").textContent).toBe("6/6");
 
   element("#physical-hydro").valueAsNumber = 0;
   element("#physical-battery").value = "idle";
@@ -35,6 +40,9 @@ it("animates from the live projection while the clock runs and reacts to the con
   expect(element("#scene-caption").textContent).toContain("sin servicio");
   expect(element("#scene-river-turbine").styleProperties.get("--flow")).toBe("0");
   expect(element("#scene-battery").dataset.state).toBe("idle");
+  expect(element("#grid-scene").dataset.hydro).toBe("off");
+  expect(element("#grid-scene").dataset.battery).toBe("idle");
+  expect(element("#scene-chip-city").textContent).not.toBe("6/6");
 });
 
 it("keeps the last saved round on screen, labelled as saved, once the round closes", async () => {

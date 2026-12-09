@@ -223,42 +223,74 @@
   background: var(--technical);
 }
 .grid-scene h3 { margin-top: 0; }
-.grid-scene svg { display: block; width: 100%; max-width: 42rem; height: auto; margin-inline: auto; }
+.grid-scene svg { display: block; width: 100%; max-width: 46rem; height: auto; margin-inline: auto; }
 .grid-scene[data-level="critical"] { border-style: double; border-width: 6px; border-color: var(--error); }
 .grid-scene[data-level="attention"] { border-style: dashed; border-color: var(--warning); }
+.scene-howto { max-width: 70ch; }
 .scene-legend { margin: var(--space-3) 0; padding-inline-start: 1.25rem; line-height: 1.5; }
+.scene-motion-toggle { margin-top: var(--space-3); min-height: 2.75rem; }
+
+.scene-sky { fill: var(--accent); opacity: 0.3; }
+.scene-night { fill: #000000; opacity: calc((1 - var(--light, 1)) * 0.65); transition: opacity 400ms steps(4); }
+.scene-ground { fill: var(--input, var(--technical)); }
 .scene-sun-core { fill: var(--warning); }
 .scene-sun-glow { fill: var(--warning); opacity: calc(0.1 + var(--light, 0) * 0.5); transition: opacity 400ms steps(4); }
+.scene-rays { stroke: var(--warning); stroke-width: 4; opacity: var(--light, 0); transform-box: fill-box; transform-origin: center; transition: opacity 400ms steps(4); }
+.scene-cloud { fill: var(--text); opacity: calc((1 - var(--light, 1)) * 0.95); transition: opacity 400ms steps(4); }
 .scene-panel { fill: var(--accent); stroke: var(--text); stroke-width: 2; opacity: calc(0.25 + var(--light, 0) * 0.75); transition: opacity 400ms steps(4); }
-.scene-water-bg { fill: none; stroke: var(--border); stroke-width: 2; }
-.scene-turbine-flow, .scene-bypass-flow {
-  transform-box: fill-box;
-  transform-origin: left center;
-  transform: scaleX(var(--flow, 0));
-  transition: transform 400ms steps(5);
-}
+.scene-stand { stroke: var(--text); stroke-width: 3; fill: none; }
+.scene-tag { fill: var(--text); font-size: 13px; font-weight: 700; text-anchor: middle; letter-spacing: 0.08em; paint-order: stroke; stroke: #000000; stroke-width: 3px; }
+.scene-chip { fill: var(--warning); font-size: 16px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #000000; stroke-width: 4px; }
+.scene-lane { fill: none; stroke: var(--border); stroke-width: 2; }
+.scene-lane-label { fill: var(--text); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; paint-order: stroke; stroke: #000000; stroke-width: 3px; }
+.scene-turbine-flow, .scene-bypass-flow { transform-box: fill-box; transform-origin: left center; transform: scaleX(var(--flow, 0)); transition: transform 400ms steps(5); }
 .scene-turbine-flow { fill: var(--accent); }
 .scene-bypass-flow { fill: var(--success); }
+.scene-ripples { fill: none; stroke: var(--text); stroke-width: 2; stroke-dasharray: 10 18; opacity: 0.8; }
+.scene-house { fill: var(--input, var(--technical)); stroke: var(--text); stroke-width: 3; }
 .scene-turbine-wheel { fill: none; stroke: var(--text); stroke-width: 3; }
+.scene-spokes { stroke: var(--text); stroke-width: 3; }
+.scene-wheel { transform-box: fill-box; transform-origin: center; }
+.scene-bus { fill: var(--warning); stroke: #000000; stroke-width: 2; }
+.scene-wire { fill: none; stroke: var(--border); stroke-width: 4; opacity: 0.35; }
+.grid-scene[data-pv="on"] .wire-pv,
+.grid-scene[data-hydro="on"] .wire-hydro,
+.grid-scene[data-battery="charging"] .wire-battery,
+.grid-scene[data-battery="discharging"] .wire-battery,
+.grid-scene[data-city="on"] .wire-city { stroke: var(--warning); opacity: 1; stroke-dasharray: 6 10; }
 .scene-battery-body { fill: none; stroke: var(--text); stroke-width: 3; }
-.scene-battery-fill {
-  fill: var(--success);
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  transform: scaleY(var(--soc, 0));
-  transition: transform 400ms steps(5);
-}
-.scene-battery-mark { fill: var(--text); font-size: 28px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: var(--technical); stroke-width: 4px; }
+.scene-battery-cap { fill: var(--text); }
+.scene-battery-fill { fill: var(--success); transform-box: fill-box; transform-origin: center bottom; transform: scaleY(var(--soc, 0)); transition: transform 400ms steps(5); }
+.scene-battery-cells { stroke: #000000; stroke-width: 3; fill: none; }
+.scene-battery-mark { fill: var(--text); font-size: 28px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #000000; stroke-width: 4px; }
 .scene-building-body { fill: var(--input, var(--technical)); stroke: var(--border); stroke-width: 2; }
 .scene-building[data-kind="critical"] .scene-building-body { stroke: var(--warning); stroke-width: 3; }
 .scene-windows { fill: var(--border); opacity: 0.3; }
+.scene-deco { fill: var(--text); opacity: 0.9; }
+.scene-nopower { fill: var(--error); font-size: 20px; font-weight: 700; text-anchor: middle; display: none; }
+.scene-building[data-lit="false"] .scene-nopower { display: block; }
+.scene-building[data-lit="false"] .scene-deco { opacity: 0.4; }
 .scene-building[data-lit="true"] .scene-windows { fill: var(--warning); opacity: 1; }
+.scene-building[data-lit="true"] .scene-building-body { filter: drop-shadow(0 0 5px var(--warning)); }
 .scene-mark { fill: var(--text); font-size: 18px; text-anchor: middle; }
-.scene-wire { fill: none; stroke: var(--border); stroke-width: 3; stroke-dasharray: 6 6; }
-.scene-motion-toggle { margin-top: var(--space-3); min-height: 2.75rem; }
-@keyframes wire-flow { to { stroke-dashoffset: -24; } }
+
+@keyframes wire-flow { to { stroke-dashoffset: -32; } }
+@keyframes wire-flow-back { to { stroke-dashoffset: 32; } }
+@keyframes wheel-spin { to { transform: rotate(360deg); } }
+@keyframes ripple-flow { to { stroke-dashoffset: -56; } }
+@keyframes rays-spin { to { transform: rotate(360deg); } }
+@keyframes cloud-drift { 50% { transform: translateX(12px); } }
 @keyframes mark-pulse { 50% { opacity: 0.4; } }
-.grid-scene[data-live="true"] .scene-wire { animation: wire-flow 1s linear infinite; }
+.grid-scene[data-live="true"][data-pv="on"] .wire-pv,
+.grid-scene[data-live="true"][data-hydro="on"] .wire-hydro,
+.grid-scene[data-live="true"][data-city="on"] .wire-city,
+.grid-scene[data-live="true"][data-battery="charging"] .wire-battery { animation: wire-flow calc(2.2s - var(--gen, 0) * 1.5s) linear infinite; }
+.grid-scene[data-live="true"][data-battery="discharging"] .wire-battery { animation: wire-flow-back calc(2.2s - var(--gen, 0) * 1.5s) linear infinite; }
+.grid-scene[data-live="true"][data-hydro="on"] .scene-wheel { animation: wheel-spin calc(3s - var(--turbine, 0) * 3s) linear infinite; }
+.grid-scene[data-live="true"] .ripples-turbine { animation: ripple-flow calc(3s - var(--turbine, 0) * 3s) linear infinite; }
+.grid-scene[data-live="true"] .ripples-bypass { animation: ripple-flow 3s linear infinite; }
+.grid-scene[data-live="true"] .scene-rays { animation: rays-spin 24s linear infinite; }
+.grid-scene[data-live="true"] .scene-cloud { animation: cloud-drift 8s ease-in-out infinite; }
 .grid-scene[data-live="true"] .scene-battery[data-state="charging"] .scene-battery-mark,
 .grid-scene[data-live="true"] .scene-battery[data-state="discharging"] .scene-battery-mark { animation: mark-pulse 1.4s ease-in-out infinite; }
 .grid-scene[data-motion="off"] *, .grid-scene[data-motion="off"] *::before { animation: none !important; transition: none !important; }

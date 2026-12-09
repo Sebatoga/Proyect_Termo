@@ -13,6 +13,10 @@
 - Las cifras y alertas siguen visibles en una leyenda y un texto equivalente bajo el dibujo.
 - **Movimiento:** cables con flujo y pulso de la marca de batería solo mientras corre la ronda; el botón «Movimiento: sí/no» y `prefers-reduced-motion` lo desactivan sin afectar la partida.
 
+## Rediseño (pedido del usuario: más claro e intuitivo)
+
+Escena con rótulos (SOL, BATERÍA, CIUDAD, TURBINA, CAUCE), cifras sobre cada elemento (kW solares, caudal turbina + cauce, % de batería, edificios con suministro), cables que se animan según qué fuentes generan y hacia dónde fluye la batería, edificios distintos con ✕ y ○ cuando no reciben energía y un texto «Cómo leerla». Los rótulos llevan halo oscuro para leerse sobre el río y los cables. Captura: `scene-d-redesign.png`.
+
 ## Verificación
 
 Vitest todo en verde (tests nuevos: modelo de la escena, 9; integración, 4), typecheck, build, smoke y contraste PASS. Navegador a 1440, 390 y 320 px sin desbordamiento y sin errores de consola; capturas `scene-*.png` en esta carpeta.

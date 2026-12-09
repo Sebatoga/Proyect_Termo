@@ -13,6 +13,10 @@ export type GridSceneTargets = Readonly<{
   battery: HTMLElement;
   batteryMark: HTMLElement;
   batteryLabel: HTMLElement;
+  chipPv: HTMLElement;
+  chipRiver: HTMLElement;
+  chipBattery: HTMLElement;
+  chipCity: HTMLElement;
   buildings: readonly Readonly<{ group: HTMLElement; title: HTMLElement; mark: HTMLElement }>[];
 }>;
 
@@ -24,6 +28,7 @@ export function collectGridSceneTargets(root: HTMLElement): GridSceneTargets | n
     container: find("grid-scene"), caption: find("scene-caption"), motionToggle: find<HTMLButtonElement>("scene-motion-toggle"),
     light: find("scene-light"), pvLabel: find("scene-pv-label"), turbine: find("scene-river-turbine"), bypass: find("scene-river-bypass"),
     riverLabel: find("scene-river-label"), battery: find("scene-battery"), batteryMark: find("scene-battery-mark"), batteryLabel: find("scene-battery-label"),
+    chipPv: find("scene-chip-pv"), chipRiver: find("scene-chip-river"), chipBattery: find("scene-chip-battery"), chipCity: find("scene-chip-city"),
   };
   const buildings = SCENE_BUILDING_IDS.map((id) => ({ group: find(`scene-building-${id}`), title: find(`scene-title-${id}`), mark: find(`scene-mark-${id}`) }));
   if (Object.values(single).some((target) => target === null)
@@ -35,6 +40,16 @@ export function renderGridScene(targets: GridSceneTargets, model: GridSceneViewM
   targets.container.dataset.source = model.source;
   targets.container.dataset.level = model.level;
   targets.container.dataset.live = String(model.live);
+  targets.container.dataset.pv = model.flows.pv ? "on" : "off";
+  targets.container.dataset.hydro = model.flows.hydro ? "on" : "off";
+  targets.container.dataset.battery = model.flows.battery;
+  targets.container.dataset.city = model.flows.city ? "on" : "off";
+  targets.container.style.setProperty("--gen", String(model.flows.intensity));
+  targets.container.style.setProperty("--turbine", String(model.river.turbineFlow));
+  targets.chipPv.textContent = model.chips.pv;
+  targets.chipRiver.textContent = model.chips.river;
+  targets.chipBattery.textContent = model.chips.battery;
+  targets.chipCity.textContent = model.chips.city;
   targets.light.style.setProperty("--light", String(model.light));
   targets.pvLabel.textContent = model.pvLabel;
   targets.turbine.style.setProperty("--flow", String(model.river.turbineFlow));

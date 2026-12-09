@@ -27,6 +27,7 @@
 ## ECO111-3 — escena animada de la red eléctrica, 2026-12-09
 
 - Miniatura SVG con sol y paneles, río partido en turbina/cauce, batería y seis edificios que reaccionan en vivo a la proyección (y quedan como «última ronda guardada»); cifras y texto equivalente siempre visibles; interruptor de movimiento y respeto de `prefers-reduced-motion`. Evidencia: [ECO111-3](../evidencias/ECO-111/ECO111-3-escena-animada-2026-12-09.md).
+- Rediseño posterior: rótulos, cifras sobre cada elemento, flujo de cables según la generación y edificios con ✕/○ sin energía.
 - Pendiente: medallas y consejos; revisión humana de UX/juego.
 
 ## ECO111-2 — rondas con reloj de 75 s, proyección en vivo y cierre automático, 2026-12-09

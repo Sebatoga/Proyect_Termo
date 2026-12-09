@@ -70,62 +70,99 @@
         </section>
         <section id="grid-scene" class="grid-scene" aria-labelledby="grid-scene-title" data-source="none" data-live="false" data-level="none" data-motion="on">
           <h3 id="grid-scene-title">Red eléctrica en vivo</h3>
-          <svg viewBox="0 0 640 270" role="img" aria-labelledby="grid-scene-title scene-caption" focusable="false">
+          <svg viewBox="0 0 720 320" role="img" aria-labelledby="grid-scene-title scene-caption" focusable="false">
+            <rect class="scene-sky" x="0" y="0" width="720" height="250"/>
+            <rect class="scene-night" x="0" y="0" width="720" height="250"/>
+            <rect class="scene-ground" x="0" y="250" width="720" height="70"/>
             <g id="scene-light" class="scene-light">
-              <circle class="scene-sun-glow" cx="70" cy="56" r="42"/>
-              <circle class="scene-sun-core" cx="70" cy="56" r="20"/>
-              <rect class="scene-panel" x="30" y="120" width="52" height="40"/>
-              <rect class="scene-panel" x="94" y="120" width="52" height="40"/>
-              <rect class="scene-panel" x="158" y="120" width="52" height="40"/>
+              <circle class="scene-sun-glow" cx="70" cy="62" r="46"/>
+              <path class="scene-rays" d="M100.0 62.0 L112.0 62.0 M91.2 83.2 L99.7 91.7 M70.0 92.0 L70.0 104.0 M48.8 83.2 L40.3 91.7 M40.0 62.0 L28.0 62.0 M48.8 40.8 L40.3 32.3 M70.0 32.0 L70.0 20.0 M91.2 40.8 L99.7 32.3"/>
+              <circle class="scene-sun-core" cx="70" cy="62" r="22"/>
+              <g class="scene-cloud"><rect x="48" y="62" width="66" height="16"/><rect x="62" y="50" width="36" height="14"/><rect x="38" y="70" width="30" height="12"/></g>
+              <text class="scene-tag" x="70" y="18">SOL</text>
+              <polygon class="scene-panel" points="30,226 76,226 84,200 38,200"/>
+              <polygon class="scene-panel" points="96,226 142,226 150,200 104,200"/>
+              <polygon class="scene-panel" points="162,226 208,226 216,200 170,200"/>
+              <path class="scene-stand" d="M53 226 V250 M119 226 V250 M185 226 V250"/>
+              <text id="scene-chip-pv" class="scene-chip" x="123" y="190">–</text>
             </g>
-            <path class="scene-wire" d="M210 140 H330 M394 145 H410"/>
-            <rect class="scene-water-bg" x="20" y="196" width="260" height="62"/>
-            <rect id="scene-river-turbine" class="scene-turbine-flow" x="20" y="198" width="260" height="26"/>
-            <rect id="scene-river-bypass" class="scene-bypass-flow" x="20" y="230" width="260" height="26"/>
-            <circle class="scene-turbine-wheel" cx="302" cy="211" r="14"/>
-            <path class="scene-wire" d="M302 197 V170 H330"/>
+            <path class="scene-wire wire-pv" d="M216 213 H380"/>
+            <path class="scene-wire wire-hydro" d="M317 232 V213"/>
+            <path class="scene-wire wire-battery" d="M380 213 H400"/>
+            <path class="scene-wire wire-city" d="M380 213 V238 H520"/>
+            <rect class="scene-bus" x="374" y="207" width="12" height="12"/>
+            <rect class="scene-lane" x="20" y="266" width="270" height="20"/>
+            <rect class="scene-lane" x="20" y="292" width="324" height="20"/>
+            <rect id="scene-river-turbine" class="scene-turbine-flow" x="20" y="266" width="270" height="20"/>
+            <rect id="scene-river-bypass" class="scene-bypass-flow" x="20" y="292" width="324" height="20"/>
+            <path class="scene-ripples ripples-turbine" d="M24 276 H290"/>
+            <path class="scene-ripples ripples-bypass" d="M24 302 H344"/>
+            <text class="scene-lane-label" x="26" y="281">TURBINA</text>
+            <text class="scene-lane-label" x="26" y="307">CAUCE</text>
+            <text id="scene-chip-river" class="scene-chip" x="155" y="260">–</text>
+            <rect class="scene-house" x="290" y="232" width="54" height="34"/>
+            <g class="scene-wheel"><circle class="scene-turbine-wheel" cx="317" cy="249" r="11"/><path class="scene-spokes" d="M317 238 V260 M306 249 H328"/></g>
             <g id="scene-battery" class="scene-battery" data-state="idle">
-              <rect class="scene-battery-body" x="330" y="90" width="64" height="110"/>
-              <rect class="scene-battery-fill" x="336" y="96" width="52" height="98"/>
-              <text id="scene-battery-mark" class="scene-battery-mark" x="362" y="156">–</text>
+              <rect class="scene-battery-cap" x="422" y="142" width="16" height="8"/>
+              <rect class="scene-battery-body" x="400" y="150" width="60" height="76"/>
+              <rect class="scene-battery-fill" x="406" y="156" width="48" height="64"/>
+              <path class="scene-battery-cells" d="M406 172 H454 M406 188 H454 M406 204 H454"/>
+              <text id="scene-battery-mark" class="scene-battery-mark" x="430" y="194">–</text>
+              <text class="scene-tag" x="430" y="242">BATERÍA</text>
+              <text id="scene-chip-battery" class="scene-chip" x="430" y="134">–</text>
             </g>
-        <g id="scene-building-critical-1" class="scene-building" data-kind="critical" data-lit="false">
-          <title id="scene-title-critical-1"></title>
-          <rect class="scene-building-body" x="410" y="136" width="32" height="96"/>
-          <rect class="scene-windows" x="416" y="144" width="20" height="48"/>
-          <text id="scene-mark-critical-1" class="scene-mark" x="426" y="254">○</text>
-        </g>
-        <g id="scene-building-critical-2" class="scene-building" data-kind="critical" data-lit="false">
-          <title id="scene-title-critical-2"></title>
-          <rect class="scene-building-body" x="448" y="154" width="32" height="78"/>
-          <rect class="scene-windows" x="454" y="162" width="20" height="39"/>
-          <text id="scene-mark-critical-2" class="scene-mark" x="464" y="254">○</text>
-        </g>
-        <g id="scene-building-noncritical-1" class="scene-building" data-kind="noncritical" data-lit="false">
-          <title id="scene-title-noncritical-1"></title>
-          <rect class="scene-building-body" x="486" y="168" width="32" height="64"/>
-          <rect class="scene-windows" x="492" y="176" width="20" height="32"/>
-          <text id="scene-mark-noncritical-1" class="scene-mark" x="502" y="254">○</text>
-        </g>
-        <g id="scene-building-noncritical-2" class="scene-building" data-kind="noncritical" data-lit="false">
-          <title id="scene-title-noncritical-2"></title>
-          <rect class="scene-building-body" x="524" y="148" width="32" height="84"/>
-          <rect class="scene-windows" x="530" y="156" width="20" height="42"/>
-          <text id="scene-mark-noncritical-2" class="scene-mark" x="540" y="254">○</text>
-        </g>
-        <g id="scene-building-noncritical-3" class="scene-building" data-kind="noncritical" data-lit="false">
-          <title id="scene-title-noncritical-3"></title>
-          <rect class="scene-building-body" x="562" y="176" width="32" height="56"/>
-          <rect class="scene-windows" x="568" y="184" width="20" height="28"/>
-          <text id="scene-mark-noncritical-3" class="scene-mark" x="578" y="254">○</text>
-        </g>
-        <g id="scene-building-noncritical-4" class="scene-building" data-kind="noncritical" data-lit="false">
-          <title id="scene-title-noncritical-4"></title>
-          <rect class="scene-building-body" x="600" y="162" width="32" height="70"/>
-          <rect class="scene-windows" x="606" y="170" width="20" height="35"/>
-          <text id="scene-mark-noncritical-4" class="scene-mark" x="616" y="254">○</text>
-        </g>
+            <text class="scene-tag" x="610" y="112">CIUDAD</text>
+            <text id="scene-chip-city" class="scene-chip" x="610" y="132">–</text>
+            <g id="scene-building-critical-1" class="scene-building" data-kind="critical" data-lit="false">
+              <title id="scene-title-critical-1"></title>
+              <rect class="scene-building-body" x="520" y="154" width="26" height="96"/>
+              <rect class="scene-windows" x="525" y="162" width="16" height="40"/>
+              <path class="scene-deco" d="M530 216 h6 v6 h6 v6 h-6 v6 h-6 v-6 h-6 v-6 h6z"/>
+              <text class="scene-nopower" x="533" y="132">✕</text>
+              <text id="scene-mark-critical-1" class="scene-mark" x="533" y="268">○</text>
+            </g>
+            <g id="scene-building-critical-2" class="scene-building" data-kind="critical" data-lit="false">
+              <title id="scene-title-critical-2"></title>
+              <rect class="scene-building-body" x="552" y="180" width="26" height="70"/>
+              <rect class="scene-windows" x="557" y="188" width="16" height="27"/>
+              <rect class="scene-deco" x="555" y="164" width="20" height="12"/><rect class="scene-deco" x="563" y="176" width="4" height="4"/>
+              <text class="scene-nopower" x="565" y="158">✕</text>
+              <text id="scene-mark-critical-2" class="scene-mark" x="565" y="268">○</text>
+            </g>
+            <g id="scene-building-noncritical-1" class="scene-building" data-kind="noncritical" data-lit="false">
+              <title id="scene-title-noncritical-1"></title>
+              <rect class="scene-building-body" x="584" y="194" width="26" height="56"/>
+              <rect class="scene-windows" x="589" y="202" width="16" height="20"/>
+              <path class="scene-deco" d="M597 194 V176 h12 v7 h-12"/>
+              <text class="scene-nopower" x="597" y="172">✕</text>
+              <text id="scene-mark-noncritical-1" class="scene-mark" x="597" y="268">○</text>
+            </g>
+            <g id="scene-building-noncritical-2" class="scene-building" data-kind="noncritical" data-lit="false">
+              <title id="scene-title-noncritical-2"></title>
+              <rect class="scene-building-body" x="616" y="206" width="26" height="44"/>
+              <rect class="scene-windows" x="621" y="214" width="16" height="14"/>
+              <rect class="scene-deco" x="615" y="224" width="28" height="6"/>
+              <text class="scene-nopower" x="629" y="184">✕</text>
+              <text id="scene-mark-noncritical-2" class="scene-mark" x="629" y="268">○</text>
+            </g>
+            <g id="scene-building-noncritical-3" class="scene-building" data-kind="noncritical" data-lit="false">
+              <title id="scene-title-noncritical-3"></title>
+              <rect class="scene-building-body" x="648" y="190" width="26" height="60"/>
+              <rect class="scene-windows" x="653" y="198" width="16" height="22"/>
+              <rect class="scene-deco" x="665" y="172" width="6" height="18"/>
+              <text class="scene-nopower" x="661" y="168">✕</text>
+              <text id="scene-mark-noncritical-3" class="scene-mark" x="661" y="268">○</text>
+            </g>
+            <g id="scene-building-noncritical-4" class="scene-building" data-kind="noncritical" data-lit="false">
+              <title id="scene-title-noncritical-4"></title>
+              <rect class="scene-building-body" x="680" y="202" width="26" height="48"/>
+              <rect class="scene-windows" x="685" y="210" width="16" height="16"/>
+              <circle class="scene-deco" cx="693" cy="196" r="6"/>
+              <text class="scene-nopower" x="693" y="180">✕</text>
+              <text id="scene-mark-noncritical-4" class="scene-mark" x="693" y="268">○</text>
+            </g>
           </svg>
+          <p class="dash-detail scene-howto">Cómo leerla: el sol y el río generan; la energía viaja por los cables hacia la batería y la ciudad; ● edificio con energía, ○ sin energía (✕).</p>
           <ul class="scene-legend" aria-label="Datos de la escena">
             <li id="scene-pv-label"></li>
             <li id="scene-river-label"></li>

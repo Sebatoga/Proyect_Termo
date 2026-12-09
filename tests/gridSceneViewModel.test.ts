@@ -21,12 +21,16 @@ describe("grid scene view model", () => {
     expect(scene.buildings).toHaveLength(6);
     expect(scene.buildings.every(({ lit, mark }) => lit && mark === "●")).toBe(true);
     expect(scene.caption).toContain("6 de 6");
+    expect(scene.chips).toMatchObject({ city: "6/6", river: "3 + 1 m³/s" });
+    expect(scene.flows).toMatchObject({ pv: true, hydro: true, battery: "charging", city: true });
+    expect(scene.flows.intensity).toBeGreaterThan(0.5);
   });
 
   it("leaves critical buildings dark when critical load would stay unserved, with a text mark", () => {
     const scene = projectionScene({ requestedM3s: 0, batteryMode: "idle" });
 
     expect(scene.level).toBe("critical");
+    expect(scene.flows.hydro).toBe(false);
     expect(scene.buildings.filter(({ kind, lit }) => kind === "critical" && lit).length).toBeLessThan(2);
     expect(scene.buildings.some(({ lit, mark }) => !lit && mark === "○")).toBe(true);
     expect(scene.caption).toContain("sin servicio");
@@ -83,6 +87,8 @@ describe("grid scene view model", () => {
     expect(scene.battery).toMatchObject({ soc: null, state: "idle" });
     expect(scene.river).toMatchObject({ turbineFlow: 0, bypassFlow: 0 });
     expect(scene.buildings.every(({ lit }) => !lit)).toBe(true);
+    expect(scene.flows).toMatchObject({ pv: false, hydro: false, battery: "idle", city: false, intensity: 0 });
+    expect(scene.chips).toMatchObject({ pv: "–", city: "–" });
     expect(scene.caption).toContain("Sin datos");
   });
 });
