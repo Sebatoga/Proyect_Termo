@@ -1,0 +1,131 @@
+{
+  "source": "HEAD index copy text restored over the pre-edit dist asset references; current JS/CSS bundle unchanged",
+  "captures": [
+    {
+      "filename": "baseline-diagnostics-390-light.png",
+      "state": "diagnostic-idle-scrolled-to-section",
+      "theme": "light",
+      "cssViewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "oldIndexSha256": "5bcae1e925eee56c5e8610c24830a8ffe02c3cb758ad6880417e4cd59bb5be3a",
+      "temporaryBuildId": "8037f5d5c3d17b17914fb3b7c9d0769c7d5942f6265421c6e6f467bfe409f2ba",
+      "diagnostic": {
+        "title": "Diagnósticos opcionales para desarrollo",
+        "note": "Esta área técnica es independiente de la partida anterior. No hace falta usarla ni conectar hardware para jugar."
+      }
+    },
+    {
+      "filename": "baseline-diagnostics-390-dark.png",
+      "state": "diagnostic-idle-scrolled-to-section",
+      "theme": "dark",
+      "cssViewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "oldIndexSha256": "5bcae1e925eee56c5e8610c24830a8ffe02c3cb758ad6880417e4cd59bb5be3a",
+      "temporaryBuildId": "8037f5d5c3d17b17914fb3b7c9d0769c7d5942f6265421c6e6f467bfe409f2ba",
+      "diagnostic": {
+        "title": "Diagnósticos opcionales para desarrollo",
+        "note": "Esta área técnica es independiente de la partida anterior. No hace falta usarla ni conectar hardware para jugar."
+      }
+    },
+    {
+      "filename": "baseline-diagnostics-1440-light.png",
+      "state": "diagnostic-idle-scrolled-to-section",
+      "theme": "light",
+      "cssViewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "oldIndexSha256": "5bcae1e925eee56c5e8610c24830a8ffe02c3cb758ad6880417e4cd59bb5be3a",
+      "temporaryBuildId": "8037f5d5c3d17b17914fb3b7c9d0769c7d5942f6265421c6e6f467bfe409f2ba",
+      "diagnostic": {
+        "title": "Diagnósticos opcionales para desarrollo",
+        "note": "Esta área técnica es independiente de la partida anterior. No hace falta usarla ni conectar hardware para jugar."
+      }
+    },
+    {
+      "filename": "baseline-diagnostics-1440-dark.png",
+      "state": "diagnostic-idle-scrolled-to-section",
+      "theme": "dark",
+      "cssViewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "oldIndexSha256": "5bcae1e925eee56c5e8610c24830a8ffe02c3cb758ad6880417e4cd59bb5be3a",
+      "temporaryBuildId": "8037f5d5c3d17b17914fb3b7c9d0769c7d5942f6265421c6e6f467bfe409f2ba",
+      "diagnostic": {
+        "title": "Diagnósticos opcionales para desarrollo",
+        "note": "Esta área técnica es independiente de la partida anterior. No hace falta usarla ni conectar hardware para jugar."
+      }
+    },
+    {
+      "filename": "baseline-diagnostics-1920-light.png",
+      "state": "diagnostic-idle-scrolled-to-section",
+      "theme": "light",
+      "cssViewport": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "oldIndexSha256": "5bcae1e925eee56c5e8610c24830a8ffe02c3cb758ad6880417e4cd59bb5be3a",
+      "temporaryBuildId": "8037f5d5c3d17b17914fb3b7c9d0769c7d5942f6265421c6e6f467bfe409f2ba",
+      "diagnostic": {
+        "title": "Diagnósticos opcionales para desarrollo",
+        "note": "Esta área técnica es independiente de la partida anterior. No hace falta usarla ni conectar hardware para jugar."
+      }
+    },
+    {
+      "filename": "baseline-diagnostics-1920-dark.png",
+      "state": "diagnostic-idle-scrolled-to-section",
+      "theme": "dark",
+      "cssViewport": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "oldIndexSha256": "5bcae1e925eee56c5e8610c24830a8ffe02c3cb758ad6880417e4cd59bb5be3a",
+      "temporaryBuildId": "8037f5d5c3d17b17914fb3b7c9d0769c7d5942f6265421c6e6f467bfe409f2ba",
+      "diagnostic": {
+        "title": "Diagnósticos opcionales para desarrollo",
+        "note": "Esta área técnica es independiente de la partida anterior. No hace falta usarla ni conectar hardware para jugar."
+      }
+    }
+  ]
+}

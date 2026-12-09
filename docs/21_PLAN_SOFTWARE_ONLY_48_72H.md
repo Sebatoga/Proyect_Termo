@@ -1,4 +1,10 @@
-# Plan de producto software-only — 48–72 horas
+# Plan histórico de producto software-only — corte del 2026-12-03
+
+> **SUPERSEDIDO como plan operativo el 2026-12-08:** por nueva instrucción del
+> usuario, la dirección vigente vuelve al objetivo híbrido de Liga 4 (ADR-015).
+> Este documento se conserva para su estimación, gates y evidencia del prototipo
+> digital; sus 60 horas no estiman el trabajo híbrido pendiente. El plan vigente
+> está en [`docs/23_PLAN_MVP_HIBRIDO_LIGA4.md`](23_PLAN_MVP_HIBRIDO_LIGA4.md).
 
 **Fecha del pivote:** 2026-12-03, dirigido por instrucción del usuario.
 **Estimación de trabajo de agente:** 60 horas, dentro de la ventana solicitada de
@@ -122,8 +128,11 @@ links y 0 rotos; browser smoke PASS en Chrome 158 con 390/320 sin overflow y 0
 errores JavaScript; offline smoke exit 0, scan de 89 source/config actuales más 3
 build, 8 solicitudes locales/data, 0 errores y display 1000 ms tras apagar el
 servidor; build PASS con warning Vite por bundle Phaser de 1,253.94 kB. LSP no
-disponible. La navegación manual de teclado sigue `NOT_RUN`: Tab fue denegado
-previamente y no se reintentó.
+disponible. En ese corte del 2026-12-03 la navegación de teclado seguía
+`NOT_RUN`. El recorrido posterior del 2026-12-08 se registra en
+[`evidencias/ECO-105/browser-qa/keyboard-qa-2026-12-08.md`](../evidencias/ECO-105/browser-qa/keyboard-qa-2026-12-08.md):
+Playwright recorrió foco, salto al contenido, confirmación, rechazo recuperable y
+reinicio. No constituye evaluación humana, asistiva ni auditoría WCAG completa.
 
 La partida manual terminó en 92.74% de cobertura crítica y 90.83% total, con
 “objetivos alcanzados” y criterio ambiental conforme según el modelo provisional.

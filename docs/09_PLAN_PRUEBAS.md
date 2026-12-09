@@ -7,6 +7,39 @@ pueden ejecutarse durante desarrollo como regresiones, sin llamarlos validación
 científica. Seguridad, calibración de entrada y límites de runtime deben
 satisfacerse antes de energizar hardware o introducir datos físicos.
 
+## Objetivo vigente: pruebas del MVP híbrido (ADR-015, 2026-12-08)
+
+La dirección seleccionada requiere juego de mesa + electrónica donde entradas
+reales afecten el resultado. Las pruebas de software-only abajo son un corte
+histórico reutilizable; no cierran el MVP híbrido. Seguir los gates en orden y no
+inferir aprobación por compilación:
+
+1. **G1 / HW-BANK-01:** identificar portadora, conectores y esquema; revisar el
+   cableado desenergizado y límites eléctricos; con acceso serial autorizado,
+   observar arranque y tramas `hello`/`inputs` en el puerto real. La enumeración
+   USB `303a:1001` y el build CDC de ECO109-25 no satisfacen esta prueba.
+2. **Banco incremental:** tras G1, probar por separado DS18B20, proxy de luz,
+   potenciómetro, pulsadores y salidas LED. Registrar esperado/obtenido, crudos,
+   estados inválidos/desconectados, seguridad y responsables; calibrar/versionar
+   entradas antes de usarlas en una ronda.
+3. **Integración física:** conducir las entradas por adaptador, validación y
+   modelos hasta las fichas/tablero y consola secundaria. Confirmar que los valores
+   físicos cambian causalmente el resultado y que la desconexión o lectura inválida
+   no resuelve ni reutiliza la decisión anterior.
+4. **HIL/E2E:** ejecutar seis rondas reproducibles con luz/temperatura/control real,
+   revisar feedback, botón confirmar, recuperación, desconexión, reinicio y estado
+   seguro. Repetir fallos tras corregirlos; conservar versión de firmware, esquema,
+   calibración, escenario y resultados observados.
+5. **Cierre:** playtest híbrido con participantes, auditoría de seguridad, análisis
+   dimensional, reproducción independiente y revisiones especializadas según
+   ADR-013 antes de declarar aceptación académica o científica.
+
+El checklist de tareas y dependencias vive en
+[`docs/23_PLAN_MVP_HIBRIDO_LIGA4.md`](23_PLAN_MVP_HIBRIDO_LIGA4.md); el
+procedimiento de banco, seguridad y registros está en
+[`docs/18_MANUAL_HARDWARE.md`](18_MANUAL_HARDWARE.md). G-ACA-01 sigue abierto
+y no consta autorización docente para el pivote ni aceptación del producto.
+
 ## Verificación del producto software-only (pivote 2026-12-03)
 La rebanada local offline cubre inicio, seis rondas, decisiones digitales de
 hidro/batería, consecuencias visibles, scorecard, rechazo recuperable y reinicio.
@@ -35,8 +68,9 @@ aceptación del curso o cumplimiento híbrido de Liga 4.
   JavaScript y página visible 1000 ms tras cerrar el servidor.
 - Build: PASS con el warning existente de Vite por el bundle Phaser de 1,253.94
   kB. LSP no disponible.
-- QA manual de teclado: `NOT_RUN`; la acción Tab previa fue denegada y no se
-  reintentó. No se afirma accesibilidad de teclado ni revisión asistiva.
+- Al corte del 2026-12-03, QA de teclado: `NOT_RUN`; la acción Tab previa había
+  sido denegada y no se reintentó entonces. El recorrido posterior está registrado
+  abajo y no se atribuye a ese corte.
 
 Los checks anteriores son resultados reportados para el corte del 2026-12-03;
 no se reejecutan como parte de la preparación del protocolo de usuarios. Valores,
@@ -79,6 +113,22 @@ un playtest humano que mida aprendizaje en ≤90 s. ECO-201 sigue pendiente de
 validación de hardware/LED y confirmación humana. No es auditoría WCAG completa,
 prueba de teclado, hardware, ciencia ni aprobación académica; ADR-014 continúa
 operativa y no hubo cambio de alcance.
+
+### ECO-105 / ECO-204 — recorrido de teclado observado, 2026-12-08
+
+Tras la nueva autorización del usuario, se recorrió la build estática local en
+Chromium con eventos de teclado Playwright. Tab enfocó el enlace de salto y los
+controles; Enter activó el salto al contenido. Una consigna `4` se rechazó con
+aviso visible, foco devuelto al campo y sin avance de ronda; corregirla a `1`
+permitió confirmar y avanzar a ronda 2. Reiniciar volvió a ronda 1 e historial
+vacío. Se observó outline sólido de 3 px en el campo y el botón enfocados; errores
+de consola: 0. Registro detallado y hash del JS probado:
+[`keyboard-qa-2026-12-08.md`](../evidencias/ECO-105/browser-qa/keyboard-qa-2026-12-08.md).
+
+Esto prueba el recorrido técnico con eventos sintéticos del navegador, no uso por
+una persona con teclado físico, lector de pantalla, comprensión de jugadores,
+auditoría WCAG completa ni el flujo de seis rondas entero. Las dos revisiones
+visuales anteriores `REVISE`, ECO-202 y la revisión humana UX permanecen abiertas.
 
 ECO-109/Web Serial queda fuera del flujo principal de jugador. Hasta cerrar el
 código asociado, sus pruebas solo son diagnósticos opcionales de software, no

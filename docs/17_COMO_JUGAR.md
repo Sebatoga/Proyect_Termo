@@ -1,12 +1,16 @@
 # Cómo jugar EcoGrid: Ciudad al Límite
 
-> **Manual del prototipo digital local — 2026-12-03.** El flujo de seis rondas
-> descrito primero ya se observó en navegador. Sus valores, modelos, criterios
-> ambientales y resultados son provisionales. Esta evidencia acredita una
-> rebanada de software, no aceptación académica híbrida, validez científica,
-> comprensión de jugadores, accesibilidad de teclado ni hardware.
+> **Manual del objetivo híbrido Liga 4 — dirección ADR-015, 2026-12-08.** EcoGrid
+> se diseña como juego de mesa con electrónica donde variables reales afectan las
+> rondas. G1, identificación de placa/cableado, banco, calibración, HIL y seguridad
+> continúan pendientes; las instrucciones físicas son de diseño, no autorización
+> para energizar u operar el montaje.
+>
+> La rebanada digital local observada el 2026-12-03 es un prototipo de software
+> reutilizable, no evidencia de partida híbrida, comprensión de jugadores, validez
+> científica ni aceptación docente.
 
-## Partida digital local
+## Prototipo digital local — corte de software ADR-014
 
 La partida es cooperativa en un solo dispositivo y no requiere cuenta, servidor
 remoto, red ni hardware. Usa los controles digitales de hidro y batería que muestra
@@ -43,14 +47,16 @@ Capturas de inicio, entrada inválida, partida completa y reinicio, junto con la
 traza, están en
 [`evidencias/ECO-401/software-game-2026-12-03.md`](../evidencias/ECO-401/software-game-2026-12-03.md).
 
-## Referencia histórica de mesa e integración híbrida
+## Partida híbrida de mesa — flujo objetivo
 
-Las secciones siguientes conservan el flujo, componentes y criterios previstos
-para el producto híbrido académico. No son instrucciones de uso del prototipo
-digital ni evidencia de que exista hardware funcional. El requisito de Liga 4,
-la validación científica, el playtesting y la aceptación humana siguen abiertos.
+Las secciones siguientes describen cómo se pretende jugar el producto híbrido. No
+certifican que exista hardware funcional. Solo se convierten en instrucciones de
+operación cuando estén identificados la placa y el conector, revisado el esquema
+desenergizado y superados G1, el banco y la inspección de seguridad indicados en
+`docs/18_MANUAL_HARDWARE.md`. El tablero es la superficie principal; la consola
+local es apoyo y no sustituye las decisiones ni fichas físicas.
 
-## El juego en un minuto
+## El juego híbrido en un minuto
 
 EcoGrid es un juego cooperativo de mesa con electrónica para **2–4 jugadores**.
 El grupo opera durante **seis rondas** una ciudad alimentada por energía solar,

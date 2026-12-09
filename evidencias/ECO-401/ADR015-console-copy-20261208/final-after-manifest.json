@@ -1,0 +1,496 @@
+{
+  "pages": [
+    {
+      "url": "http://127.0.0.1:4174/",
+      "pageCount": 1
+    }
+  ],
+  "captures": [
+    {
+      "filename": "final-after-empty-390-light.png",
+      "state": "initial-empty",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d"
+    },
+    {
+      "filename": "final-after-end-390-light.png",
+      "state": "initial-scrolled-end",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "scrollY": 4424,
+      "scrollHeight": 5268
+    },
+    {
+      "filename": "final-after-diagnostics-390-light.png",
+      "state": "diagnostic-idle-scrolled-to-section",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "title": "Diagnósticos opcionales para desarrollo",
+      "note": "El proyecto híbrido está en desarrollo. Este diagnóstico es independiente y no afecta la partida anterior."
+    },
+    {
+      "filename": "final-after-invalid-390-light.png",
+      "state": "invalid-hydro",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "progress": "Ronda 1 de 6 · Condición base.",
+      "historyCount": 0,
+      "alert": "Introduce una consigna hidro válida entre 0 y 3 m³/s, en pasos de 0,1. La ronda no avanzó.",
+      "title": "EcoGrid | Consola local",
+      "heading": "Prototipo digital"
+    },
+    {
+      "filename": "final-after-empty-390-dark.png",
+      "state": "initial-empty",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d"
+    },
+    {
+      "filename": "final-after-end-390-dark.png",
+      "state": "initial-scrolled-end",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "scrollY": 4424,
+      "scrollHeight": 5268
+    },
+    {
+      "filename": "final-after-diagnostics-390-dark.png",
+      "state": "diagnostic-idle-scrolled-to-section",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "title": "Diagnósticos opcionales para desarrollo",
+      "note": "El proyecto híbrido está en desarrollo. Este diagnóstico es independiente y no afecta la partida anterior."
+    },
+    {
+      "filename": "final-after-invalid-390-dark.png",
+      "state": "invalid-hydro",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "progress": "Ronda 1 de 6 · Condición base.",
+      "historyCount": 0,
+      "alert": "Introduce una consigna hidro válida entre 0 y 3 m³/s, en pasos de 0,1. La ronda no avanzó.",
+      "title": "EcoGrid | Consola local",
+      "heading": "Prototipo digital"
+    },
+    {
+      "filename": "final-after-empty-1440-light.png",
+      "state": "initial-empty",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 1440,
+        "cssHeight": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d"
+    },
+    {
+      "filename": "final-after-end-1440-light.png",
+      "state": "initial-scrolled-end",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 1440,
+        "cssHeight": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "scrollY": 3054,
+      "scrollHeight": 3954
+    },
+    {
+      "filename": "final-after-diagnostics-1440-light.png",
+      "state": "diagnostic-idle-scrolled-to-section",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 1440,
+        "cssHeight": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "title": "Diagnósticos opcionales para desarrollo",
+      "note": "El proyecto híbrido está en desarrollo. Este diagnóstico es independiente y no afecta la partida anterior."
+    },
+    {
+      "filename": "final-after-invalid-1440-light.png",
+      "state": "invalid-hydro",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 1440,
+        "cssHeight": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "progress": "Ronda 1 de 6 · Condición base.",
+      "historyCount": 0,
+      "alert": "Introduce una consigna hidro válida entre 0 y 3 m³/s, en pasos de 0,1. La ronda no avanzó.",
+      "title": "EcoGrid | Consola local",
+      "heading": "Prototipo digital"
+    },
+    {
+      "filename": "final-after-empty-1440-dark.png",
+      "state": "initial-empty",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 1440,
+        "cssHeight": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d"
+    },
+    {
+      "filename": "final-after-end-1440-dark.png",
+      "state": "initial-scrolled-end",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 1440,
+        "cssHeight": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "scrollY": 3054,
+      "scrollHeight": 3954
+    },
+    {
+      "filename": "final-after-diagnostics-1440-dark.png",
+      "state": "diagnostic-idle-scrolled-to-section",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 1440,
+        "cssHeight": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "title": "Diagnósticos opcionales para desarrollo",
+      "note": "El proyecto híbrido está en desarrollo. Este diagnóstico es independiente y no afecta la partida anterior."
+    },
+    {
+      "filename": "final-after-invalid-1440-dark.png",
+      "state": "invalid-hydro",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 1440,
+        "cssHeight": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "progress": "Ronda 1 de 6 · Condición base.",
+      "historyCount": 0,
+      "alert": "Introduce una consigna hidro válida entre 0 y 3 m³/s, en pasos de 0,1. La ronda no avanzó.",
+      "title": "EcoGrid | Consola local",
+      "heading": "Prototipo digital"
+    },
+    {
+      "filename": "final-after-empty-1920-light.png",
+      "state": "initial-empty",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d"
+    },
+    {
+      "filename": "final-after-end-1920-light.png",
+      "state": "initial-scrolled-end",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "scrollY": 2874,
+      "scrollHeight": 3954
+    },
+    {
+      "filename": "final-after-diagnostics-1920-light.png",
+      "state": "diagnostic-idle-scrolled-to-section",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "title": "Diagnósticos opcionales para desarrollo",
+      "note": "El proyecto híbrido está en desarrollo. Este diagnóstico es independiente y no afecta la partida anterior."
+    },
+    {
+      "filename": "final-after-invalid-1920-light.png",
+      "state": "invalid-hydro",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "progress": "Ronda 1 de 6 · Condición base.",
+      "historyCount": 0,
+      "alert": "Introduce una consigna hidro válida entre 0 y 3 m³/s, en pasos de 0,1. La ronda no avanzó.",
+      "title": "EcoGrid | Consola local",
+      "heading": "Prototipo digital"
+    },
+    {
+      "filename": "final-after-empty-1920-dark.png",
+      "state": "initial-empty",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d"
+    },
+    {
+      "filename": "final-after-end-1920-dark.png",
+      "state": "initial-scrolled-end",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "scrollY": 2874,
+      "scrollHeight": 3954
+    },
+    {
+      "filename": "final-after-diagnostics-1920-dark.png",
+      "state": "diagnostic-idle-scrolled-to-section",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "title": "Diagnósticos opcionales para desarrollo",
+      "note": "El proyecto híbrido está en desarrollo. Este diagnóstico es independiente y no afecta la partida anterior."
+    },
+    {
+      "filename": "final-after-invalid-1920-dark.png",
+      "state": "invalid-hydro",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "htmlSha256": "c9aa48a74e0c8ae12b17b75f82231aa5a7e7630cc6d18638f7f45a9ce4189db6",
+      "jsSha256": "27b4bcff15ea0f69f683dc65e5b89910d38dc1c671ed8edcf702f60c7412d424",
+      "buildId": "90415d07ce9379def0c9fd568db9e5b37e08f467356f0ff2e7fd89a57120499d",
+      "progress": "Ronda 1 de 6 · Condición base.",
+      "historyCount": 0,
+      "alert": "Introduce una consigna hidro válida entre 0 y 3 m³/s, en pasos de 0,1. La ronda no avanzó.",
+      "title": "EcoGrid | Consola local",
+      "heading": "Prototipo digital"
+    }
+  ]
+}

@@ -1,7 +1,9 @@
 # Registro de decisiones (ADR) y riesgos
 
-## Decisiones tomadas por el equipo (base de proyecto)
-> **Estado operativo actual, 2026-12-03:** la instrucción del usuario pivota el producto a un juego digital cooperativo local y offline de seis rondas en un dispositivo. Este registro no constituye decisión del equipo ni aprobación docente. El criterio oficial híbrido de Liga 4 permanece y el pivote no lo satisface; G-ACA-01 está reabierto.
+## Decisiones base e historial
+> **Dirección de producto vigente, 2026-12-08:** por instrucción explícita del usuario, se retoma el objetivo híbrido de Liga 4: juego de mesa más electrónica, con variables reales que afecten resultados. Es una selección de alcance del usuario, no una aprobación docente ni evidencia de integración terminada. G-ACA-01 permanece abierto.
+>
+> El pivote software-only del 2026-12-03 se conserva en ADR-014 y `docs/21_PLAN_SOFTWARE_ONLY_48_72H.md` como historial y evidencia de la rebanada digital reutilizable; ya no define el objetivo operativo final.
 - **ADR-001**: Nombre y género: *EcoGrid: Ciudad al Límite*, estrategia de gestión de renovables con crisis y supervivencia energética.
 - **ADR-002**: Público abierto; dificultades que permiten jugar sin formación previa.
 - **ADR-003**: Ingeniería tercera: ambiental (junto a termodinámica, fluidos y electrónica).
@@ -31,6 +33,10 @@
   proyecto. Se compiló un test genérico ESP-IDF v5.4.3 para `esp32c6`; esto no
   identifica la placa portadora ni confirma USB, pinout, tolerancias o cableado.
   G1 sigue bloqueando asignación de pines y energización.
+  **Observación 2026-12-08, sin cambio de decisión:** el host enumera USB
+  Serial/JTAG Espressif genérico `303a:1001`; esto no identifica la portadora ni
+  valida el circuito. El perfil de compilación ahora dirige `Serial` a USB CDC,
+  pero no se ha grabado ni leído firmware en la placa. G1 permanece abierto.
 - **ADR-013 (adoptada por instrucción del usuario, 2026-11-22)**: La validación
   científica independiente, reproducción de cálculos y aceptación integrada se
   programan para cuando el MVP esté completo y antes de la entrega académica.
@@ -55,15 +61,20 @@
   aprobación docente ni validación de modelos. ECO-109/Web Serial queda fuera del
   flujo principal y solo como diagnóstico de software opcional hasta cerrar el código.
 
-## Gate académico G-ACA-01 — REABIERTO / DESAJUSTE NO RESUELTO
+- **ADR-015 (dirección seleccionada por instrucción explícita del usuario, 2026-12-08; implementación pendiente):** retomar como objetivo de producto el juego cooperativo híbrido de mesa + electrónica de Liga 4. Las entradas físicas de luz, temperatura y controles, una vez identificadas, calibradas y validadas, deberán afectar causalmente las rondas; el tablero es la superficie principal y la consola local offline es apoyo. La rebanada digital observada y el puente Web Serial existente se reutilizan como prototipos de software, pero no constituyen integración física. Esta decisión supersede ADR-014 únicamente como objetivo operativo vigente y preserva íntegra su historia y evidencia. No concede aprobación docente: G-ACA-01, G1/ECO-108, ECO-109, ECO-110, ECO-107, validación ECO-002 y gates humanos siguen pendientes; no afirmar producto híbrido funcional antes de las pruebas de banco/HIL.
+
+## Gate académico G-ACA-01 — ABIERTO / INTEGRACIÓN Y APROBACIÓN PENDIENTES
 **Problema:** página 4, numeral 5, Liga 4: *«Sistema híbrido (juego de mesa + electrónica) donde variables reales (luz, calor ambiental, etc.) afecten el juego»*. El documento en página 1 admite juego físico, digital o híbrido en términos generales. NO presuponer que ese enunciado general deroga la exigencia específica.
 
 **Resolución histórica (2026-10-23):** el equipo adoptó el formato híbrido específico de Liga 4. El gate se cerró entonces por corrección de alcance, no por permiso docente. Esa decisión histórica se conserva.
 
-**Estado vigente (2026-12-03):** el usuario dirige un pivote software-only. El juego digital no satisface el requisito híbrido específico. El gate queda reabierto; no consta consulta ni aprobación del profesor y no se presume que el curso acepte el pivote.
+**Estado histórico (2026-12-03):** el usuario dirigió un pivote software-only. El juego digital no satisfacía el requisito híbrido específico y el gate se reabrió; no constó aprobación del profesor.
 
-- Autorización para producto 100 % digital: **NO OBTENIDA; el pivote actual no tiene aprobación docente registrada**.
-- Evidencia del cierre histórico de 2026-10-23: ADR-010 y `docs/16_PLANTEAMIENTO_HIBRIDO_4_SEMANAS.md`. El gate está reabierto desde 2026-12-03 por el pivote software-only.
+**Estado vigente (2026-12-08):** el usuario seleccionó nuevamente la ruta híbrida como objetivo operativo. La dirección actual busca satisfacer el requisito, pero aún no hay integración física verificada, entrega ni aprobación docente registrada. El gate permanece abierto hasta contar con evidencia del producto híbrido y la decisión académica correspondiente.
+
+- Aprobación docente del pivote 100 % digital: **NO OBTENIDA** (hecho histórico; ADR-014).
+- Aprobación docente de la dirección híbrida retomada: **NO REGISTRADA**. La instrucción del usuario no sustituye la respuesta del profesor.
+- Evidencia de la adopción híbrida histórica de 2026-10-23: ADR-010 y `docs/16_PLANTEAMIENTO_HIBRIDO_4_SEMANAS.md`; la selección vigente del usuario queda en ADR-015. El gate no se cierra por adoptar un objetivo: requiere integración causal, seguridad, validación y aceptación aplicables.
 
 ## Riesgos y mitigaciones
 | ID | Riesgo | Impacto | Tratamiento |
@@ -82,7 +93,7 @@
 | R15 | Confundir proxy de luz con irradiancia medida | alto | mantener etiqueta provisional; realizar calibración metrológica en la etapa final antes de atribuir unidades físicas |
 | R16 | Presentar la referencia ECO-004 como score balanceado o regla ambiental validada | alto | mantener umbrales inyectables y provisionales; evaluar con playtesting y revisión ambiental al cierre del MVP, antes de la aceptación final |
 | R17 | Tratar una publicación comercial volátil o con contenido ajeno como fuente técnica confiable | alto | separar hechos visibles de vendedor; revalidar opción/precio/stock al comprar y autenticar datasheet, identidad y pinout antes de energizar |
-| R18 | Inferir pinout, USB o límites eléctricos desde una etiqueta comercial ESP32 | crítico | cotejar `Nano ESP32-C6 V1.0`/`V1711` con documentación aplicable; revisar esquema desenergizado y verificar por etapas antes de asignar pines o conectar señales |
+| R18 | Inferir pinout, USB o límites eléctricos desde una etiqueta comercial ESP32 | crítico | cotejar `Nano ESP32-C6 V1.0`/`V1711` con documentación aplicable; el USB genérico `303a:1001` no identifica la portadora; revisar esquema desenergizado y verificar por etapas antes de grabar el sketch con GPIO o conectar señales |
 
 ## Cambios de decisión
 Registrar: ADR, fecha, decisión anterior, nueva, fundamento, impacto en física/UX/plazo, responsable y autorización.

@@ -1,7 +1,7 @@
 # EcoGrid — Reglas permanentes del repositorio (OpenCode)
 
 ## Misión
-Construir **EcoGrid: Ciudad al Límite**, actualmente un juego cooperativo digital, local y offline para un solo dispositivo, de seis rondas, para público abierto. Este producto es un pivote dirigido por el usuario el 2026-12-03 y **no cumple** el criterio académico híbrido de Liga 4; no afirmar aceptación docente ni cierre de ese desajuste. La ciencia disponible sigue siendo provisional.
+Construir **EcoGrid: Ciudad al Límite** como juego cooperativo híbrido de mesa y electrónica para Liga 4, con variables reales verificadas que afecten sus seis rondas. Esta dirección fue seleccionada nuevamente por el usuario el 2026-12-08; no equivale a aprobación docente ni a integración física terminada. La build actual sigue siendo un prototipo digital/software y la ciencia disponible es provisional; mantener G-ACA-01, G1 y los gates científicos abiertos hasta evidencia real.
 
 ## Inicio OBLIGATORIO de cada sesión
 1. Leer `docs/08_ESTADO_DEL_PROYECTO.md`, `docs/00_DECISIONES_Y_RIESGOS.md` y el backlog.
@@ -12,22 +12,22 @@ Construir **EcoGrid: Ciudad al Límite**, actualmente un juego cooperativo digit
 
 ## Límites académicos
 - El PDF oficial prima sobre suposiciones. Aunque el enunciado general permite varios formatos, **la Liga 4 especifica un sistema híbrido (juego de mesa + electrónica) donde variables reales afectan el juego**; este es el alcance adoptado por el equipo el 2026-10-23.
-- El alcance operativo posterior, dirigido por el usuario el 2026-12-03, es software-only y se aparta del criterio específico de Liga 4. Reabrir G-ACA-01 como desajuste académico NO resuelto. La instrucción del usuario no es autorización del profesor; conservar ADR-010 y la historia sin reescribirlas.
+- ADR-014 registra el pivote software-only dirigido por el usuario el 2026-12-03 y sus gates de software; conservarlo como historia y evidencia reutilizable. La dirección vigente seleccionada por el usuario el 2026-12-08 retoma el objetivo híbrido, sin sustituir la necesidad de aprobación docente. G-ACA-01 continúa abierto hasta cumplir el requisito y obtener/registrar la decisión del profesor; no reescribir ADR-010 ni falsificar autorización.
 - Es obligatorio modelar como mínimo **un fenómeno de termodinámica** y **uno de mecánica de fluidos**, con ecuaciones, unidades SI, hipótesis, entradas/salidas, límites y un procedimiento de validación; deben cambiar el resultado del juego. Por decisión ADR-013, la validación científica independiente y la aceptación integrada se ejecutan al completar el MVP y antes de la entrega final. Hasta entonces, los modelos son candidatos de desarrollo, no resultados validados.
 - Integrar de forma funcional ingeniería electrónica o eléctrica y una tercera ingeniería: **ambiental**. No sustituir integración por preguntas tipo trivia.
 - Máximo **3 integrantes**; la sustentación pide evidencias, comparaciones, condiciones límite, código, manual, documentación de IA, pitch y póster.
 
 ## Invariantes de diseño
-- Para el producto operativo actual, la partida es offline y cooperativa en un único dispositivo; DOM es la presentación autoritativa y Phaser aporta una vista sin estado de partida. No diseñar multijugador, backend ni conexión física en el flujo principal; se permite servir la app por HTTP loopback.
-- Las decisiones digitales de hidro y batería, consecuencias visibles, scorecard, recuperación de errores y reinicio componen el flujo de seis rondas. La rebanada se recorrió en navegador y puede describirse como prototipo software-only jugable; no equivale a validación de jugadores, ciencia ni aceptación académica.
+- El objetivo de producto es un juego cooperativo híbrido de mesa y electrónica, de seis rondas, en una estación local offline. El tablero y los controles físicos son la experiencia principal; la consola DOM apoya estado, causas y alertas, y Phaser aporta una vista complementaria sin reglas. La partida debe ser utilizable sin red externa; no diseñar multijugador ni backend.
+- Existe una rebanada digital local observada en navegador, que se conserva como prototipo y base de pruebas. No es todavía el flujo híbrido: desde ECO109-26 `createPhysicalHostBridge` es la sesión de la partida primaria (dispositivo o respaldo manual), pero ECO-109/Web Serial no se considera integrado al jugador hasta que una entrada física validada afecte causalmente la resolución de una ronda en la mesa.
 - Los valores, modelos y umbrales científicos continúan rotulados provisionales; checks de software no son validación científica, aprobación humana ni aceptación académica.
-- ECO-109/Web Serial queda fuera del flujo principal. Hasta el cierre del código asociado, solo se conserva como diagnóstico opcional de software; no convierte el producto en híbrido ni habilita entradas físicas al juego.
+- ECO-109/Web Serial es la ruta provisional prevista para integrar las entradas electrónicas al host; el preflight CDC compila, pero no hubo flash, puerto abierto, lectura física ni prueba de placa. No habilitarlo en una partida ni describirlo como integración hasta pasar G1, banco, calibración y HIL.
 - El dominio científico NO importa Phaser, DOM, Canvas ni librerías de UI. Fórmulas implementadas y probadas separadamente.
 - En el motor físico usar SI y declarar explícitamente conversiones a kW/kWh; distinguir tiempo real de tiempo simulado.
 - Separar física, reglas de juego, generación de eventos, control electrónico y presentación. No hardcodear físicas dentro de componentes de interfaz.
 - Sensores y controles físicos atraviesan calibración, chequeos de validez y límites de rango antes de cada entrada al dominio; un sensor de luz no calibrado no se presenta como medidor de irradiancia. Estos controles de entrada no equivalen a la validación científica final del modelo.
 - El aplazamiento de validación final no aplaza controles de seguridad, límites de entrada, compilación ni pruebas de regresión necesarias durante desarrollo. No energizar ni exponer hardware a participantes antes de completar sus precondiciones de seguridad; no atribuir validez científica a prototipos.
-- Para cualquier trabajo futuro que pretenda satisfacer el alcance híbrido académico, la operación requiere USB de baja tensión, carcasa y cableado fijo; excluye agua real, bombas, calor peligroso y baterías de potencia. Esto no define el producto software-only operativo.
+- La operación híbrida requiere USB de baja tensión, montaje protegido, carcasa y cableado fijo; excluye agua real, bombas, calor peligroso y baterías de potencia. Ningún firmware con GPIO puede grabarse/energizarse hasta identificar la portadora, revisar el esquema desenergizado y superar los gates de seguridad.
 - Cada parámetro físico incluye unidad, rango y fuente/estatus (documentado, estimación para gameplay o calibración pendiente).
 - No atribuir capacidades imposibles: la energía no surge de la nada, el almacenamiento tiene pérdidas, PV no genera de noche, turbinas no extraen más caudal que el disponible tras caudal ecológico.
 - Escenarios reproducibles con semilla y reloj de simulación a paso fijo; no usar `Math.random()` sin semilla en lógica de dominio.

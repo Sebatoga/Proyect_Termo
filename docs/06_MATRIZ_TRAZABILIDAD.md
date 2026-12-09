@@ -2,7 +2,18 @@
 
 **Fuente primaria:** `referencias/Proyecto Termodinamica y MF 2026-2.pdf`, págs. 1–4; esta matriz es interpretación de requisitos, no transcripción completa. Consultar el PDF ante cualquier discrepancia.
 
-## Overlay del pivote operativo — 2026-12-03
+## Rebaseline vigente — dirección híbrida seleccionada por el usuario (2026-12-08)
+
+El usuario selecciona perseguir el objetivo híbrido de Liga 4: juego de mesa y
+electrónica donde variables físicas verificadas afecten las rondas. Esta es una
+dirección de producto, no evidencia de implementación ni aprobación docente.
+R13/G-ACA-01 siguen abiertos hasta demostrar la causalidad física, seguridad y
+aceptación exigibles; no se registra respuesta del profesor. La rebanada digital
+ECO-401–405 queda como evidencia histórica y software reutilizable. El preflight
+ECO109-25 solo demuestra build CDC genérico; no hubo flash, serial físico, sensores
+ni HIL.
+
+## Overlay del pivote software-only histórico — 2026-12-03
 El producto pedido por el usuario es software-only, local offline, cooperativo y de
 seis rondas en un dispositivo. Esta decisión de producto no cambia la fuente
 académica. R13 permanece **NO SATISFECHO** por ausencia del juego de mesa y la
@@ -28,13 +39,13 @@ backlog ECO-401–406 y plan de 48–72 horas.
 | R10 | p.3, Entregable 2 | modelo, comparación esperado/real, casos límite, código, manual, IA, aportes | `docs/09_PLAN_PRUEBAS.md`, `docs/10_ENTREGABLES_ACADEMICOS.md` | anexos/pruebas; checklist de revisión documental ECO-302 (`NOT_RUN`) | PENDIENTE |
 | R11 | p.3, Entregable 2 | feria, stand y póster | `docs/10_ENTREGABLES_ACADEMICOS.md` | póster + ensayo | PENDIENTE |
 | R12 | p.4, §5, Liga 4 | termo aplicada a energía alternativa | PV con proxy de luz y efecto térmico; batería/bus | modelo, pruebas y comparación | PENDIENTE / ECO-002 BLOQUEADA |
-| R13 | p.4, §5, Liga 4 | **juego de mesa + electrónica; variables reales afectan el juego** | Históricamente `docs/16_PLANTEAMIENTO_HIBRIDO_4_SEMANAS.md`; producto operativo actual software-only | prueba causal física por ronda | **NO SATISFECHO por pivote 2026-12-03; G-ACA-01 REABIERTO, sin aprobación docente** |
+| R13 | p.4, §5, Liga 4 | **juego de mesa + electrónica; variables reales afectan el juego** | `docs/23_PLAN_MVP_HIBRIDO_LIGA4.md`; `docs/16_PLANTEAMIENTO_HIBRIDO_4_SEMANAS.md` como fundamento | prueba causal física por ronda, montaje seguro y aceptación documentada | **OBJETIVO RETOMADO 2026-12-08; NO SATISFECHO aún; G-ACA-01 abierto y sin aprobación docente** |
 | R14 | p.3, Seguridad | operación segura para aula/feria | baja tensión, carcasa, cableado fijo; sin agua/calor/batería de potencia | inspección y checklist | PENDIENTE |
 | R15 | p.2, Evaluación | rigor, integración, coherencia, hardware/software, validación, calidad | `docs/05_CRITERIOS_ACEPTACION.md` | revisión conjunta al cierre del MVP | PENDIENTE — gate final |
 
 ## Brechas conscientes
-- El producto operativo ya no trata la consola como secundaria: es software-only, pero por ello no satisface R13 ni sustituye tablero, electrónica, controles físicos o variables reales exigidos por Liga 4.
-- ADR-004 y la solicitud original de permiso digital se conservan como historia sustituida por ADR-010. G-ACA-01 cerró históricamente en 2026-10-23 por corrección de alcance, no por autorización docente; se reabrió el 2026-12-03 por el pivote software-only.
+- El objetivo vigente vuelve a tratar el tablero como superficie principal y la consola como apoyo; el prototipo actual aún no integra la entrada física a la ronda principal y por eso no satisface R13.
+- ADR-004, ADR-010, ADR-014 y los cortes software-only se conservan como historia. G-ACA-01 cerró históricamente en 2026-10-23 por corrección de alcance, no por autorización docente; se reabrió el 2026-12-03 y permanece abierto tras la selección híbrida del usuario el 2026-12-08 hasta evidencia y decisión académica.
 - Entropía y ciclos de potencia aparecen en propósito/evaluación como contenidos de la disciplina, pero Liga 4 no exige implementar **todos** los fenómenos. Evitar atribuir a un modelo PV/hidro una simulación de entropía no desarrollada.
 - Fechas en el documento son sugeridas; confirmar en clase.
 

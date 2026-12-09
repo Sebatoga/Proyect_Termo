@@ -1,14 +1,107 @@
 # ESTADO / RELEVO OBLIGATORIO ENTRE SESIONES
 
-## Rebaseline vigente — pivote software-only, 2026-12-03
+## Rebaseline vigente — objetivo híbrido seleccionado por el usuario, 2026-12-08
+
+- El usuario seleccionó retomar el objetivo híbrido de Liga 4: tablero de mesa y
+  electrónica donde variables físicas reales afecten decisiones/resultados. Esta
+  dirección no equivale a aprobación docente ni prueba de implementación. ADR-015
+  registra el alcance; G-ACA-01 sigue abierto hasta completar evidencia y obtener
+  respuesta docente.
+- El juego digital de seis rondas ECO-401–405 sigue siendo un prototipo reutilizable
+  de software, pero el bridge/Web Serial y la simulación física están separados de
+  la partida primaria; actualmente no hay una ronda que se resuelva con telemetría
+  física verificada.
+- ECO-108/G1 y HW-BANK-01 siguen bloqueados: la interfaz `303a:1001` y la build CDC
+  genérica no autentican portadora/conector ni cableado. La cuenta de esta sesión
+  necesita acceso serial normal, y hay que inspeccionar el montaje desconectado
+  antes de flashear el sketch que configura GPIO. El preflight está en
+  `evidencias/ECO-109/ECO109-25-usb-preflight-2026-12-08.md`.
+- La LDR y su calibración siguen pendientes; temperatura y controles también
+  requieren prueba de banco. Todos los parámetros/modelos/resultados permanecen
+  provisionales. No se declararon flash, USB real, HIL, playtest físico o aceptación.
+- Instrucción local pendiente para el usuario: ejecutar `sudo usermod -aG dialout
+  "$USER"` en terminal propia, iniciar sesión de nuevo y aportar fotos legibles de
+  ambas caras de placa y cableado con la alimentación desconectada. No compartir
+  contraseñas. Después se podrá completar identificación y G1; eso precede al flash.
+
+## ECO109-27 / ECO-105 — banco LDR, flash y panel visual de partida, 2026-12-08
+
+- **Banco (autorizado por el usuario):** ESP32-C6 QFN40 v0.2, 16 MB, identificada con
+  `esptool`; flash respaldada fuera del repo; LDR en GPIO0 con 1 kΩ, barrido medido y
+  calibrada `ldr1k-gpio0-20261208`; firmware EcoGrid grabado y las seis entradas
+  observadas `valid` (21,94 °C). DS18B20 intermitente por rachas sin errores CRC:
+  revisar cableado. Rondas con botón, LEDs y HIL quedaron pospuestas por el usuario.
+  Evidencia: [ECO109-27](../evidencias/ECO-109/ECO109-27-banco-ldr-flash-2026-12-08.md).
+- **Defecto corregido:** el adaptador host se bloqueaba en `SEQUENCE_INVALID` para
+  siempre tras perder una línea; ahora un salto hacia delante se rechaza una vez y
+  resincroniza (duplicados/reordenados siguen rechazados). Tests nuevos en
+  `tools/host-adapter/adapter.test.mjs`.
+- **Panel visual:** `#physical-simulation` incluye pista de seis rondas (origen
+  tablero/manual), estado de entrada, lecturas del tablero en vivo interpretadas con
+  la misma política que el bridge (`interpretHostValues`) y tarjetas PV/Hidro/Batería/
+  Cargas con estado normal/atención/crítico (símbolo + texto + borde) y aviso de
+  caudal ecológico. Verificado en 1440 y 390 px sin desbordamiento; se corrigió un
+  ensanchamiento a 336 px en viewport de 320 px.
+- **Pruebas:** typecheck PASS; Vitest 248/248; referencias host 103/103; firmware
+  host PASS; contraste y enlaces PASS; browser smoke PASS. Smoke offline **NO
+  EJECUTADO** (puerto 4174 sigue ocupado por un servidor ajeno). Tema oscuro no
+  capturado: el CSS nuevo solo usa tokens existentes con variante oscura.
+- **Reconexión/reinicio de la placa:** cada conexión serie nueva o `hello` con
+  secuencia 0 inicia una sesión del dispositivo (`beginDeviceSession`): se reinicia
+  solo la protección contra repeticiones y la partida conserva sus rondas. Las líneas
+  pegadas a mano siguen sin mezclarse con Web Serial hasta «Reiniciar lectura».
+  Tests TDD en adaptador, bridge y entrada (reconexión con puerto falso).
+- Sin commit: falta `user.name` en git; decisión pendiente sobre las 110 capturas
+  (15 MB) de `evidencias/ECO-401/ADR015-console-copy-20261208/`.
+
+## ECO109-26 — sesión primaria única para entradas de dispositivo (gate 4), 2026-12-08
+
+- `createPhysicalHostBridge` es ahora la sesión de `#physical-simulation`: un snapshot
+  host aceptado (Web Serial o líneas pegadas) resuelve la ronda actual y bloquea el
+  formulario, que queda como respaldo manual; cada ronda registra su origen
+  (`manual`, `serial`, `pasted-lines`) y las condiciones aplicadas por la política. Se
+  eliminó la segunda sesión `#device-physical-simulation`.
+- Pruebas: TDD con 4 fallos previos esperados; Vitest 237/237, typecheck y build PASS;
+  browser smoke PASS (marcadores obsoletos previos corregidos); contraste y enlaces
+  PASS. Smoke offline **NO EJECUTADO**: puerto 4174 ocupado por un `serve:offline`
+  previo a la sesión. Evidencia: [ECO109-26](../evidencias/ECO-109/ECO109-26-sesion-primaria-unica-2026-12-08.md).
+- Sin hardware: solo fixtures, líneas pegadas y puerto serie falso. El usuario ya
+  figura en `dialout` (`id -nG`, 2026-12-08), pero G1 sigue bloqueado por fotos,
+  identificación de portadora y revisión desenergizada; no se abrió el puerto ni se
+  flasheó. Cambios sin commit, a la espera de autorización del usuario.
+
+## Rebaseline software-only histórica — pivote del usuario, 2026-12-03
 
 - Por instrucción del usuario, el producto operativo es un juego cooperativo digital, local y offline, en un dispositivo, de seis rondas fijas. El esfuerzo se estimó en 60 horas dentro de 48–72; no es una medición de horas trabajadas. Alcance y gates en `docs/21_PLAN_SOFTWARE_ONLY_48_72H.md`.
 - DOM es autoritativo; `src/main.ts` importa Phaser para una vista complementaria que no posee las reglas ni el estado de partida. Phaser sigue siendo dependencia del bootstrap actual. El flujo digital de hidro/batería, consecuencias, scorecard, recuperación y reinicio se completó y observó en navegador. ECO-401–405 están cerradas como gates de software; la evidencia no implica aceptación humana, teclado, ciencia, academia o hardware. Valores y resultados siguen provisionales.
 - **Desajuste académico abierto:** Liga 4 exige juego de mesa + electrónica donde variables reales afecten la partida. Este pivote no lo satisface. G-ACA-01 se reabre; no consta aprobación del profesor. ADR-010 y decisiones históricas se conservan como historia.
 - Los modelos, valores, salidas y umbrales continúan provisionales. No se han marcado completos gates científicos, hardware, estudio de usuarios ni aceptación híbrida.
 - ECO-109/Web Serial queda fuera del flujo del jugador; únicamente diagnóstico opcional de software hasta cerrar el código asociado.
-- La verificación manual de teclado permanece `NOT_RUN`: la acción Tab anterior fue denegada y no se reintentó. LSP no estuvo disponible.
+- El 2026-12-08 se observó el recorrido de teclado del jugador mediante eventos Playwright en la build local: foco, salto al contenido, confirmación, entrada inválida recuperable y reinicio. Esto no es evaluación humana/asistiva ni auditoría WCAG completa. Evidencia: `evidencias/ECO-105/browser-qa/keyboard-qa-2026-12-08.md`.
 - Los checks frescos aportados para este corte se enumeran en la sección “ECO-401–405 — partida digital local, 2026-12-03” y en `evidencias/ECO-401/software-game-2026-12-03.md`. Esta actualización es documental; no se reejecutaron tests de producto, build ni navegador.
+
+## ECO-108 / ECO-109 — USB CDC detectado, preflight sin grabación (2026-12-08)
+
+- El equipo anfitrión detectó una interfaz USB Serial/JTAG genérica Espressif
+  `303a:1001`, `/dev/ttyACM0` (`cdc_acm`). Este identificador no autentica la
+  portadora `V1711`, el SoC concreto, el conector utilizado ni el cableado.
+- El perfil Arduino anterior tenía `CDCOnBoot=default` (`Serial` en UART0 para
+  ESP32-C6 genérico), incompatible con el intercambio JSONL por el USB nativo
+  observado. `firmware/esp32-c6/arduino/ecogrid_c6/sketch.yaml` ahora usa
+  `CDCOnBoot=cdc`; no se modificaron los GPIO ni el perfil de luz `pending`.
+- Se recuperó Arduino CLI 1.6.0 oficial con SHA-256 cotejado en un directorio
+  temporal. La compilación del perfil CDC para el target genérico pasó (295426 B
+  flash / 15352 B RAM), con advertencias en cabeceras ESP-IDF empaquetadas.
+  Firmware host: 11 checks, parser 38/38, barrido 16; salida host: 17 escenarios;
+  runner 4/4; referencias host 101/101; typecheck PASS; Vitest 232/232.
+- **SIN FLASH NI PRUEBA EN PLACA:** el usuario de esta sesión no pertenece a
+  `dialout` y `/dev/ttyACM0` es `root:dialout` con modo `0660`; no se abrió el
+  puerto ni se cambiaron permisos. Tampoco se verificaron físicamente la revisión
+  de la placa, el esquema desenergizado, los límites de GPIO ni el montaje. El
+  sketch configura pines de salida al arrancar: la conexión USB y la compilación
+  no autorizan su grabación. ECO-108/G1 y HW-BANK-01 siguen abiertos; ECO-109
+  permanece EN CURSO. La LDR ausente mantiene bloqueadas las rondas originadas
+  en firmware. Evidencia: [ECO109-25](../evidencias/ECO-109/ECO109-25-usb-preflight-2026-12-08.md).
 
 ## ECO202-1 — preparación del primer playtest humano digital
 
@@ -191,18 +284,43 @@
 - En el primer intento Node v26.13.1 ejecutó tres comprobaciones directas: acumulación, pausa y rechazo de NaN, PASS. Esas comprobaciones no sustituyen la suite ni el typecheck posteriores.
 - El skill `modelo-fisico` está ausente; no se implementaron ecuaciones ni modelos físicos. ECO-003 sigue en curso; ECO-002 permanece bloqueada. Al disponer del skill auténtico, continuar los modelos y conservación. Revisiones humanas y validación científica independientes siguen pendientes para el gate final; seguridad previa al hardware no se aplaza.
 
-**Última actualización:** 2026-12-04 (ECO202-2, ajuste de UI y relevo documental).
-**Fase actual:** ECO202-2 está **EN REVISIÓN / VERIFICACIÓN PENDIENTE** tras el
+## Relevo vigente — dirección híbrida seleccionada (2026-12-08)
+
+- ADR-015 retoma como objetivo el juego de mesa + electrónica de Liga 4. El usuario
+  seleccionó esta dirección; no consta aprobación docente. G-ACA-01 permanece
+  abierto, y la integración real no está verificada.
+- ECO-401–405 acreditan solo la rebanada digital de software; el puente de host y
+  Web Serial siguen separados del flujo físico principal. ECO-108/G1, ECO-109
+  físico, ECO-110 y ECO-107 siguen abiertos; ECO-002 continúa bloqueada para
+  validación científica.
+- Siguiente gate: el usuario debe ejecutar la configuración local de `dialout`,
+  cerrar sesión y volver a entrar, y aportar fotos de la placa y del cableado con
+  la alimentación desconectada. Con ese material se podrá cotejar la portadora y
+  el esquema antes de una prueba de banco o flash. No compartir contraseña.
+- ECO-105 completó el 2026-12-08 un recorrido de teclado simulado por Playwright
+  en la build local; no es evaluación humana/asistiva ni WCAG. Evidencia:
+  `evidencias/ECO-105/browser-qa/keyboard-qa-2026-12-08.md`.
+
+## ECO202-2 — corte histórico de UI del 2026-12-04; nota posterior de teclado
+
+**Registro del corte:** ECO202-2 estaba **EN REVISIÓN / VERIFICACIÓN PENDIENTE** tras el
 ajuste CSS limitado de los controles diagnósticos opcionales. ECO-201 y ECO-202
-siguen **PENDIENTES**; el pivote software-only no satisface la integración híbrida
-académica.
-**Tarea vigente:** ECO202-2: registrar el ajuste responsive y la verificación DOM
-sin elevarlos a aceptación visual o humana. ECO-202 requiere un playtest humano
-cronometrado para comprobar aprendizaje en ≤90 s; ECO-201 mantiene pendientes de
-hardware/LED y confirmación humana. No capturar screenshots ni intentar Tab, según
-instrucción del usuario; no reiniciar las dos revisiones visuales previas que
-informaron `REVISE`. La aceptación humana, QA manual de teclado, ciencia e
-integración física siguen pendientes; ECO-002 permanece BLOQUEADA y G1 abierto. En ECO-002 se añadieron
+estaban **PENDIENTES**; en ese corte el pivote software-only no satisfacía la
+integración híbrida académica.
+**Evidencia y límites del corte:** ECO202-2 conserva la verificación DOM previa como evidencia
+limitada. En el corte del 2026-12-04 no se capturaron imágenes ni se intentó Tab
+por la instrucción vigente entonces; las dos revisiones visuales previas que
+informaron `REVISE` se preservan y no se consideran resueltas. Tras la nueva
+autorización del usuario, el 2026-12-08 se ejecutó en Chromium mediante Playwright
+un recorrido de teclado para foco, salto al contenido, confirmación, rechazo
+recuperable y reinicio; el recorrido observado pasó y no produjo errores de
+consola. Esto verifica key events y estados del DOM, no una persona usando teclado
+físico, lector de pantalla, comprensión de jugadores ni conformidad WCAG. La
+evidencia está en `evidencias/ECO-105/browser-qa/keyboard-qa-2026-12-08.md`.
+ECO-202 requiere playtest humano cronometrado para comprobar aprendizaje en ≤90 s;
+ECO-201 mantiene pendientes hardware/LED y confirmación humana. La validación
+científica e integración física siguen pendientes; ECO-002 permanece BLOQUEADA y
+G1 abierto. En ECO-002 se añadieron
 SRC-022/023/024 y PROV-019/020/021 bajo la autorización metadata-only ACCESS-003;
 `ECO-002-GATE-20261122-03` conserva el bloqueo por revisión humana, reconciliación
 W/kW y fronteras hidro, selección/aplicabilidad PV y revisión ambiental.
@@ -217,7 +335,7 @@ Por ADR-013, la validación científica independiente y la aceptación integrada
 se difieren hasta completar el MVP y antes de la entrega académica. El prototipado
 puede avanzar con modelos marcados provisionales; siguen vigentes controles de
 seguridad, validación de entradas y límites previos al uso de hardware.
-**Producto físico/hardware histórico:** el usuario confirma el SoC objetivo ESP32-C6 y reporta una placa `Nano ESP32-C6 V1.0`/`V1711` y el inventario listado en la BOM. Se encontraron fuentes candidatas de MuseLab (dual USB-C/CH343) y una variante diferente de UNIT Electronics; no se confirmó cuál coincide con la unidad. No hay inspección física cotejada, pinout adoptado, firmware cargado, calibración, USB integrado, tablero, carcasa ni pruebas HIL. Este material no integra el flujo operativo actual.
+**Inventario físico reportado; integración del objetivo híbrido pendiente:** el usuario reportó SoC ESP32-C6, placa `Nano ESP32-C6 V1.0`/`V1711` y componentes de la BOM. Se encontraron fuentes candidatas de MuseLab (dual USB-C/CH343) y una variante diferente de UNIT Electronics; no se confirmó cuál coincide con la unidad. No hay inspección física cotejada, pinout adoptado, firmware cargado, calibración, USB integrado, tablero protegido, carcasa ni pruebas HIL. El objetivo híbrido está seleccionado, pero estos componentes aún no forman un producto integrado.
 **Herramientas verificadas aquí:** Node `v26.9.0`, npm `11.19.1`, Git `2.55.0` y OpenCode `1.19.3` respondieron durante ECO-001. ADR-005 adopta Phaser `3.90.0`, Vite `8.3.5`, TypeScript `7.0.2` y Vitest `5.0.5`; Chrome headless `156.0.8078.47` verificó tanto el spike histórico como el bootstrap productivo local, con los límites registrados en ECO-101/ECO-105.
 
 ## Lo que está decidido
@@ -743,8 +861,10 @@ El usuario reportó inventario real, incluida la unidad `Nano ESP32-C6 V1.0`/`V1
    participantes, duración y resultado observado del criterio ≤90 s; mantenerlo
    pendiente hasta entonces. ECO-201 requiere validación de hardware/LED y
    confirmación humana; no inferirlas de la UI.
-3. Conservar el alcance operativo software-only y el desajuste académico explícito:
-   ADR-014 sigue vigente, sin aprobación docente. ECO-002 permanece BLOQUEADA;
+3. Alcance vigente: híbrido (ADR-015), sin aprobación docente; ADR-014 queda como
+   historia. Próximos pasos de software: correr `npm run test:offline-smoke` con el
+   puerto 4174 libre y pedir revisión UX del flujo con origen por ronda (ECO109-26).
+   G1 requiere fotos de ambas caras de la placa y cableado desconectados. ECO-002 permanece BLOQUEADA;
    modelos y resultados siguen provisionales hasta revisión científica independiente.
    Mantener G1, hardware y seguridad como gates abiertos.
 

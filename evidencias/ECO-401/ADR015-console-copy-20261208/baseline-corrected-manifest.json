@@ -1,0 +1,299 @@
+{
+  "rejectedAttempt": "capture-attempt-1.md",
+  "pages": [
+    {
+      "url": "http://127.0.0.1:4174/",
+      "pageCount": 1
+    }
+  ],
+  "captures": [
+    {
+      "filename": "baseline-empty-390-light.png",
+      "state": "initial-empty",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-end-390-light.png",
+      "state": "initial-scrolled-end",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-invalid-390-light.png",
+      "state": "invalid-hydro",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-empty-390-dark.png",
+      "state": "initial-empty",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-end-390-dark.png",
+      "state": "initial-scrolled-end",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-invalid-390-dark.png",
+      "state": "invalid-hydro",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "dpr": 3,
+        "mobile": true
+      },
+      "png": {
+        "width": 1170,
+        "height": 2532
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-empty-1440-light.png",
+      "state": "initial-empty",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 1440,
+        "cssHeight": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-end-1440-light.png",
+      "state": "initial-scrolled-end",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 1440,
+        "cssHeight": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-invalid-1440-light.png",
+      "state": "invalid-hydro",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 1440,
+        "cssHeight": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-empty-1440-dark.png",
+      "state": "initial-empty",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 1440,
+        "cssHeight": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-end-1440-dark.png",
+      "state": "initial-scrolled-end",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 1440,
+        "cssHeight": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-invalid-1440-dark.png",
+      "state": "invalid-hydro",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 1440,
+        "cssHeight": 900,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-empty-1920-light.png",
+      "state": "initial-empty",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-end-1920-light.png",
+      "state": "initial-scrolled-end",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-invalid-1920-light.png",
+      "state": "invalid-hydro",
+      "theme": "light",
+      "viewport": {
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-empty-1920-dark.png",
+      "state": "initial-empty",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-end-1920-dark.png",
+      "state": "initial-scrolled-end",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "build": "index-TtC40bdc.js"
+    },
+    {
+      "filename": "baseline-invalid-1920-dark.png",
+      "state": "invalid-hydro",
+      "theme": "dark",
+      "viewport": {
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "dpr": 1,
+        "mobile": false
+      },
+      "png": {
+        "width": 1920,
+        "height": 1080
+      },
+      "build": "index-TtC40bdc.js"
+    }
+  ]
+}

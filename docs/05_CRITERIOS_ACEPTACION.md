@@ -6,12 +6,31 @@ pueden usarse antes para regresión; no se contabilizan como aceptación final s
 la evidencia esperada. Los gates de seguridad previos a energizar o probar con
 personas permanecen vigentes.
 
-## Gates del producto operativo software-only (pivote 2026-12-03)
-Estos criterios describen el flujo digital local pedido por el usuario. El estado
-de SW-01–SW-09 y su evidencia se registran en `docs/21_PLAN_SOFTWARE_ONLY_48_72H.md`
-y `docs/08_ESTADO_DEL_PROYECTO.md`. ECO-401–405 cierran la aceptación técnica de la
-rebanada software-only, que puede llamarse prototipo digital jugable; no son
-aceptación de jugadores ni de producto académico.
+## Gates del MVP híbrido vigente — ADR-015 (2026-12-08)
+
+La dirección seleccionada es juego de mesa + electrónica con variables físicas
+reales que afecten causalmente las rondas. Los criterios originales híbridos CA-01
+a CA-38 siguen siendo la base; la tabla siguiente explicita dependencias y estados
+actuales. Ninguna build/fixture host satisface banco o integración. G-ACA-01 sigue
+abierto y no consta aprobación docente. La ejecución detallada está en
+[`docs/23_PLAN_MVP_HIBRIDO_LIGA4.md`](23_PLAN_MVP_HIBRIDO_LIGA4.md).
+
+| Gate | Aceptación | Estado al rebaseline |
+|---|---|---|
+| H-01 / G1 / ECO-108 | portadora, conector, límites y esquema desenergizado identificados y revisados | BLOQUEADO; USB `303a:1001` genérico y cableado sin inspección |
+| H-02 / ECO-109 | USB serial/firmware, sensores, controles y LEDs medidos; rangos y calibración versionados | BUILD CDC genérico PASS; NO flasheado ni leído; LDR ausente y calibración `pending` |
+| H-03 / ECO-110 / HW-SAFE-01 | tablero y electrónica integrados en montaje protegido de baja tensión | PENDIENTE; sin montaje probado |
+| H-04 / ECO-107 / HIL | entradas físicas válidas cambian resultados; error/desconexión no avanza ni reutiliza datos; seis rondas reproducibles | PENDIENTE; desde ECO109-26 el bridge conduce la partida primaria con fixtures/líneas pegadas, sin entrada física ni HIL |
+| H-05 / ECO-202 / ECO-204 | playtest híbrido con personas, accesibilidad y legibilidad a distancia registrados | NOT_RUN para el juego híbrido; el recorrido Playwright de teclado digital no lo sustituye |
+| H-06 / ECO-002 / ECO-205 | revisión y reproducción científica independiente al completar MVP | BLOQUEADA / PENDIENTE por ADR-013 |
+| H-07 / G-ACA-01 / ECO-305 | requisitos/evidencia reconciliados y decisión docente registrada | ABIERTO; la dirección elegida por el usuario no es aprobación docente |
+
+## Gates del prototipo software-only — corte histórico ADR-014 (2026-12-03)
+Estos criterios describen solo el flujo digital local anterior. El estado de
+SW-01–SW-09 y su evidencia se conservan en `docs/21_PLAN_SOFTWARE_ONLY_48_72H.md`
+y `docs/08_ESTADO_DEL_PROYECTO.md`. ECO-401–405 cerraron técnicamente aquella
+rebanada, que puede llamarse prototipo digital jugable; no son aceptación del MVP
+híbrido, de jugadores ni del producto académico.
 
 - SW-01: una partida cooperativa se ejecuta en un dispositivo, sin backend ni red externa; el navegador se sirve desde HTTP loopback.
 - SW-02: el flujo contiene exactamente seis rondas y permite iniciar, avanzar y completar cada una por interacción digital DOM.
@@ -23,11 +42,9 @@ aceptación de jugadores ni de producto académico.
 - SW-08: la rebanada se considera jugable como software al completar ECO-401–ECO-405 con evidencia de flujo; esto no valida comprensión humana ni balance.
 - SW-09: ningún gate software se interpreta como cumplimiento de Liga 4, aprobación docente o validación científica.
 
-El criterio oficial CA-36 más abajo sigue **NO SATISFECHO** por el pivote
-software-only: Liga 4 requiere mesa + electrónica con variables reales que afecten
-el juego. G-ACA-01 está reabierto; no consta aprobación del profesor. ECO-109/Web
-Serial no es parte de aceptación del jugador y permanece solo como diagnóstico
-opcional de software hasta cerrar el código asociado.
+Los gates SW-01–SW-09 no sustituyen los criterios CA-01–CA-38 del producto híbrido.
+ECO-109/Web Serial y el bridge host son rutas de integración por desarrollar y
+verificar; su existencia y build genérico no prueban aceptación física.
 
 ## Criterios originales del producto híbrido y requisitos académicos
 - CA-01: juego cooperativo de mesa finalizable por 2–4 personas en seis rondas y 8–12 minutos, desde preparación hasta resultado.

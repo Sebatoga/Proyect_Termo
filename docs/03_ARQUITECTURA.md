@@ -1,6 +1,22 @@
 # Arquitectura y contratos v0.2
 
-## Producto operativo software-only — pivote 2026-12-03
+## Dirección de producto vigente — híbrido Liga 4, ADR-015 (2026-12-08)
+
+El objetivo operativo seleccionado es un juego cooperativo híbrido de mesa y
+electrónica para seis rondas, con variables físicas validadas que afecten la
+resolución. El tablero y controles físicos son la superficie principal; la consola
+local offline es secundaria para estado, alertas y causalidad. Esta selección de
+producto no equivale a aprobación del profesor ni a integración terminada.
+
+Desde el 2026-12-08 (ECO109-26), `#physical-simulation` es la única partida y usa
+`createPhysicalHostBridge` como sesión: los snapshots host aceptados (Web Serial o
+líneas pegadas) resuelven la ronda actual y bloquean el formulario, que queda como
+respaldo manual; cada ronda registra su origen. La prueba técnica simulada del área
+de diagnóstico sigue separada y sin efectos de juego. La ruta CDC compila para el target genérico,
+pero no se ha flasheado ni verificado en placa. El objetivo físico sigue bloqueado
+por G1/HW-BANK-01, identidad de portadora, cableado, calibración y HIL.
+
+## Pivote software-only histórico — 2026-12-03 (ADR-014)
 El flujo operativo es una partida local offline de seis rondas en un dispositivo.
 DOM conserva autoridad sobre interacción y estado presentado; `src/main.ts` importa
 Phaser para renderizar una vista complementaria que no posee estado ni reglas de
@@ -17,16 +33,25 @@ gates científicos o académicos. Los módulos de
 `src/simulation/` y la scorecard se reutilizan en ese flujo; los valores, modelos,
 umbrales y resultados continúan provisionales.
 
-ECO-109/Web Serial queda fuera del flujo principal. Hasta cerrar el código asociado,
-puede conservarse solo como diagnóstico de software opcional, sin incidencia en la
-sesión digital principal. Este pivote no satisface ni reemplaza la exigencia de
-Liga 4 (mesa + electrónica + variables reales); no hay aprobación docente y los
-modelos/valores/umbrales siguen provisionales.
+En ese corte ECO-109/Web Serial estaba fuera del flujo principal y se conservó solo
+como diagnóstico opcional de software. El pivote no satisfacía ni reemplazaba la
+exigencia de Liga 4. Esa decisión y sus resultados se mantienen como historia y
+base software reutilizable; la dirección vigente está en ADR-015.
 
-## Contrato híbrido histórico (no es el flujo operativo actual)
-Separar adquisición física, transporte, adaptación, dominio científico, reglas por rondas y presentación. El flujo obligatorio es: sensores/controles → firmware → protocolo USB serial → adaptador host → dominio TypeScript puro → reglas por rondas → consola/feedback.
+## Contrato de arquitectura híbrida vigente (integración pendiente)
 
-## Propuesta de árbol futuro (no implementada por HYBRID-001)
+Separar adquisición física, transporte, adaptación, dominio científico, reglas por
+rondas y presentación. El flujo objetivo es: sensores/controles → firmware →
+protocolo USB serial → adaptador host → dominio TypeScript puro → reglas por rondas
+→ tablero físico + consola/feedback. Toda lectura debe pasar validez, rango y
+calibración antes de entrar al dominio. El puente host actual tiene esas fronteras
+software, pero sus bandas y escenarios son ficticios; no demuestra lecturas ni
+calibración real.
+
+## Mapa lógico objetivo (reutilizar módulos existentes)
+Este árbol es una separación de responsabilidades, no una solicitud de crear un
+segundo sistema paralelo. Mapear cada responsabilidad a los módulos existentes y
+crear un nuevo módulo solo si falta una responsabilidad concreta.
 ```
 src/
   main.ts

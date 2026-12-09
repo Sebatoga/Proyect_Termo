@@ -1,26 +1,32 @@
 # GDD — Game Design Document v0.2
 
-## Pivote operativo vigente — 2026-12-03
-El producto actual se redefine por instrucción del usuario como juego cooperativo
-digital, local y offline, para un dispositivo y seis rondas fijas. Cada ronda ofrece
-decisiones digitales de hidro y batería, consecuencias visibles, scorecard,
-recuperación de errores y reinicio. DOM es la fuente autoritativa de interacción y
-estado visible; Phaser aporta una vista complementaria sin reglas ni estado propio.
-La partida completa, el error recuperable, scorecard, reset y replay se observaron
-en navegador (ECO-401–405), por lo que existe un prototipo software-only jugable.
-Esto no acredita comprensión o aceptación de jugadores. Valores, modelos, reglas de
-balance y umbrales continúan provisionales.
+## Dirección de producto vigente — híbrido Liga 4, ADR-015 (2026-12-08)
 
-Este pivote **no cumple** el requisito específico de Liga 4 de juego de mesa más
-electrónica donde variables reales afecten la partida. No consta aprobación del
-profesor. ADR-010 y las decisiones históricas se mantienen como registro, no como
-descripción del producto operativo actual.
+EcoGrid se dirige como juego cooperativo de mesa con electrónica. Durante seis
+rondas, decisiones y variables físicas medidas con rango/estado documentados deben
+afectar causalmente los resultados de PV, hidro, batería y cargas; el tablero es la
+superficie principal y la consola local offline aporta estado y explicaciones. La
+selección de esta dirección por el usuario no es aprobación docente ni evidencia
+de implementación.
+
+**Estado real:** la rebanada digital ECO-401–405 se conserva como prototipo de
+software. El firmware CDC genérico compila, pero no hay firmware cargado, sensor
+de luz conectado/calibrado, controles/LEDs verificados, tablero integrado ni HIL.
+El flujo híbrido descrito en este GDD es un objetivo de diseño, no una partida
+física que ya pueda operarse. Modelos, valores, reglas de balance y umbrales siguen
+provisionales; G-ACA-01 y ECO-002 permanecen abiertos y no consta aprobación del
+profesor.
 
 ## Premisa
-De 2 a 4 personas cooperan en un único dispositivo para mantener una ciudad alimentada por renovables durante seis rondas. Las decisiones digitales de hidro y batería cambian el resultado provisional; la interfaz explica sus consecuencias.
+De 2 a 4 personas cooperan alrededor del tablero para sostener una ciudad con
+energía solar, una hidroeléctrica de pasada y batería, respetando el caudal
+ecológico. Sensores y controles físicos afectan la disponibilidad y las decisiones
+de cada ronda. La consola acompaña el juego; no sustituye tablero, componentes o
+feedback físico.
 
 ## Fantasía de jugador
-«Somos el equipo que mantiene viva la ciudad: acordamos cómo distribuir hidro y batería cuando cambian las condiciones de cada ronda».
+«Somos el equipo que mantiene viva la ciudad: observamos los recursos reales,
+acordamos cómo distribuir hidro y batería y vemos las consecuencias en el tablero».
 
 ## Experiencia deseada
 - Partidas de seis rondas y 8–12 minutos, sujetas a playtesting.
@@ -30,30 +36,36 @@ De 2 a 4 personas cooperan en un único dispositivo para mantener una ciudad ali
 - El equipo puede perder y mejorar al repetir una configuración documentada.
 
 ## Flujo de ronda
-Revelar demanda/evento → revisar condiciones digitales de la ronda → acordar decisiones de hidro y batería → confirmar → validar entradas digitales → resolver modelos provisionales → mostrar consecuencias y scorecard → permitir recuperación de error cuando aplique.
+Revelar carta y demanda → comprobar estado físico de sensores/controles → leer
+tablero, caudal y reserva → acordar prioridad, consigna hidro y modo de batería →
+confirmar con el control físico → validar entradas y calibración → resolver los
+modelos provisionales → mover fichas y presentar feedback/causas en tablero y
+consola → recuperar de forma segura ante error o desconexión.
 
-## Alcance operativo software-only
-1. Una partida local offline cooperativa en un único dispositivo, con seis rondas fijas.
-2. Decisiones digitales de hidro y batería y consecuencias visibles por ronda.
-3. Scorecard final explicable, errores recuperables y reinicio de partida.
-4. DOM autoritativo; Phaser aporta una vista sin reglas ni estado de partida. La app se sirve por HTTP loopback, sin backend ni red externa.
-5. El flujo completo se observó en navegador (ECO-401–405): es un prototipo jugable software-only, sin validación humana/científica ni aceptación académica.
+## Criterios de diseño híbrido objetivo
+1. Partida cooperativa de mesa para 2–4 personas, seis rondas, objetivo 8–12 minutos (duración pendiente de playtest).
+2. Tablero/fichas representan PV, río, hidro, reserva/batería y cargas; cada movimiento y decisión debe corresponder a una regla o estado observable.
+3. Variables físicas reales pasan por rango, validez y calibración antes de alterar el dominio: proxy de luz de gameplay, temperatura, controles hidro/batería/prioridad y confirmación.
+4. Cambios físicos alteran causalmente la resolución de la ronda: generación térmica PV, caudal ecológico e hidro, despacho/batería y servicio de cargas.
+5. Datos inválidos/desconectados pausan la resolución; no se inventan valores ni se reutilizan lecturas anteriores.
+6. La consola local/offline secundaria muestra conexión, validez, causas y resultados; el montaje requiere USB de baja tensión, cableado fijo y carcasa.
+7. Eólica, agua real, bombas, calor peligroso, batería de potencia, campaña, mapa isométrico, móvil y backend quedan fuera del MVP.
+8. Los criterios de aceptación de `docs/05_CRITERIOS_ACEPTACION.md` se cierran solo con evidencia física, HIL, playtest y aprobación que corresponda; G-ACA-01 y ECO-002 permanecen abiertos.
 
-Este alcance operativo no sustituye el requisito académico de Liga 4. El requisito
-de mesa + electrónica con variables reales permanece **NO SATISFECHO**; no hay
-aprobación docente registrada. Los criterios de aceptación software se complementan
-con `docs/05_CRITERIOS_ACEPTACION.md` y el plan `docs/21_PLAN_SOFTWARE_ONLY_48_72H.md`.
+## Prototipo digital de software — corte histórico ECO-401–405 / ADR-014
 
-## Referencia de alcance híbrido histórico (no flujo actual)
-1. Tablero físico de ciudad, río, PV, batería/bus y cargas críticas/no críticas; cartas o marcadores de ronda y fichas de energía/estado.
-2. Electrónica mínima integrada: microcontrolador compatible, sensor de luz, sensor de temperatura, potenciómetro o slider hidro, selector de batería, botón confirmar y LEDs.
-3. Batería con SOC y límite de potencia, electricidad demandada y cargas críticas.
-4. Proxy de luz calibrado para gameplay y temperatura ambiente medida; estados inválido y desconectado visibles.
-5. Consigna hidro física, modo batería y prioridad de cargas; el tablero y los controles alteran la resolución de cada ronda.
-6. Consola local offline secundaria con variables, unidades, alertas y explicación causal breve.
-7. Se excluyen del MVP: eólica, mapa isométrico, campaña, móvil, audio, backend y score ponderado.
+El flujo local de seis rondas, decisiones digitales, scorecard, recuperación y
+reinicio se observó completo en navegador. Es un prototipo jugable de software y
+una base de regresión reutilizable, no el producto híbrido ni evidencia de
+sensores, mesa integrada, calibración, HIL, aceptación humana o aprobación
+académica. Su evidencia está en
+`evidencias/ECO-401/software-game-2026-12-03.md`; el plan de 60 horas de
+`docs/21_PLAN_SOFTWARE_ONLY_48_72H.md` es histórico, no una estimación del MVP
+híbrido.
 
-## Acciones y consecuencias del diseño híbrido histórico (no flujo actual)
+## Acciones y consecuencias del objetivo híbrido (provisional, aún no integrado)
+La tabla describe causalidad que debe implementarse y verificarse en banco/HIL;
+no es evidencia de que el hardware actual produzca esos efectos.
 | Acción | Beneficio | Costo/riesgo | Ingeniería implicada |
 |---|---|---|---|
 | Abrir compuerta de turbina | ↑ generación hidro | ↓ caudal bypass; límite ecológico | hidráulica/ambiental/control |
@@ -73,27 +85,29 @@ con `docs/05_CRITERIOS_ACEPTACION.md` y el plan `docs/21_PLAN_SOFTWARE_ONLY_48_7
 - La indisponibilidad natural verificable no se atribuye al equipo ni se penaliza como incumplimiento. Esta semántica ambiental es provisional y no sustituye la revisión de ECO-002.
 - Motivos y métricas son visibles; jamás penalizar por una entrada natural o sensor inválido sin explicar.
 
-## Referencia híbrida histórica: tablero, controles y consola
-Este diseño describe el alcance híbrido anterior y no forma parte del producto
-operativo software-only: el tablero representaba río, central de pasada, PV,
-batería/bus y cargas; los controles y LEDs iban fijados al montaje físico. En el
-prototipo actual, la interfaz DOM presenta la partida y no se requiere tablero,
-controles físicos ni LEDs.
+## Tablero, controles y consola del objetivo híbrido
+El tablero representa río, central de pasada, PV, batería/bus y cargas críticas/no
+críticas; cartas/fichas registran rondas y estados. Controles y LEDs se fijarán en
+un montaje protegido. Esta es la estructura objetivo, no una descripción de
+hardware ya probado: la identidad de la portadora y el cableado no se han cotejado,
+la LDR no está conectada y el firmware CDC solo tiene build genérico.
 
 ## Dirección artística
-Optimismo eco-futurista sin propaganda; cyan/azules para energía, verde para conservación, ámbar para atención y rojo para fallo. La interfaz digital debe diferenciar PV, río, hidro, batería/bus y cargas mediante forma, texto y color redundantes.
+Optimismo eco-futurista sin propaganda; cyan/azules para energía, verde para conservación, ámbar para atención y rojo para fallo. Tablero, símbolos, fichas, controles, LEDs y consola deben diferenciar PV, río, hidro, batería/bus y cargas mediante forma, texto y color redundantes.
 
-## Seguridad de un futuro prototipo híbrido
-Estas restricciones aplicarían si se retoma el alcance físico para satisfacer Liga 4;
-no son requisitos del MVP software-only. Usar USB de baja tensión, carcasa, cableado
-fijo y montaje protegido; excluir agua real, bombas, calor peligroso y baterías de
-potencia.
+## Seguridad del objetivo híbrido
+Usar USB de baja tensión, carcasa, cableado fijo y montaje protegido; excluir agua
+real, bombas, calor peligroso y baterías de potencia. Inspeccionar desenergizado,
+verificar niveles y límites antes de energizar y repetir inspección antes de
+exponerlo a participantes. Estos gates están pendientes; el montaje no se considera
+seguro por el mero hecho de enumerar USB.
 
 ## Accesibilidad y playtesting
-Interfaz en español, unidades visibles, jerarquía de texto clara, controles digitales
-identificables, contraste y símbolos redundantes además del color. El playtest con
-participantes no técnicos sigue pendiente; se evaluará si comprenden el propósito y
-la primera acción en menos de 90 segundos.
+Texto en español, unidades visibles, jerarquía clara y controles físicos/digitales
+identificables; estado y feedback redundantes al color. El recorrido de teclado
+Playwright del prototipo digital está registrado, pero el playtest con participantes
+no se ha realizado. ECO-202 medirá si comprenden el propósito y la primera acción en
+menos de 90 segundos; revisión asistiva y legibilidad a distancia siguen pendientes.
 
 ## Evitar
 - Trivias, preguntas de opción múltiple como mecánica principal.

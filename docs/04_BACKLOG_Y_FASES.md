@@ -2,7 +2,30 @@
 
 **Estados permitidos:** PENDIENTE · EN CURSO · BLOQUEADA · EN REVISIÓN · HECHA (con evidencia). No marcar HECHA sin prueba y verificación de aceptación.
 
-## Epic activa ECO-401–ECO-406 — software-only, 2026-12-03
+## Dirección activa — MVP híbrido Liga 4, ADR-015 (2026-12-08)
+
+El usuario seleccionó retomar el objetivo híbrido: juego de mesa y electrónica
+con variables físicas que afecten causalmente las rondas. Es la dirección de
+producto vigente, no evidencia de integración ni aprobación docente. G-ACA-01,
+G1, ECO-108, ECO-109, ECO-110 y ECO-107 siguen abiertos. La rebanada digital
+ECO-401–406 se conserva como prototipo y base de pruebas, no como producto final.
+
+**Orden de integración:** ECO-108/G1 identifica placa, conectores, esquema y
+seguridad; luego ECO-109 cierra firmware, transporte y calibración de banco;
+ECO-110 integra tablero, controles, LEDs, caja y cableado protegido; ECO-107
+ejecuta HIL/E2E de seis rondas. ECO-201/204 cubren legibilidad/feedback físico,
+ECO-202 el playtest humano, ECO-205 la sensibilidad/revisión científica final y
+G-ACA-01 requiere respuesta docente. El detalle vigente queda en
+[`docs/23_PLAN_MVP_HIBRIDO_LIGA4.md`](23_PLAN_MVP_HIBRIDO_LIGA4.md).
+
+La conexión USB genérica y el build CDC registrados en ECO109-25 no autentican
+la portadora, cableado o sensores. No avanzar a flash ni prueba energizada hasta
+pasar G1 y el esquema desenergizado.
+
+## Rebanada completada como gates software — ECO-401–ECO-406 (2026-12-03)
+
+Esta epic registra exclusivamente el corte software-only histórico; no es la
+dirección de producto vigente ni completa los requisitos híbridos.
 La instrucción del usuario establece el objetivo operativo digital y local descrito
 en `docs/21_PLAN_SOFTWARE_ONLY_48_72H.md` (60 h estimadas dentro de 48–72 h, no
 horas efectivamente trabajadas). La ejecución manual en navegador y los checks
@@ -29,7 +52,7 @@ mantenerse como diagnóstico opcional de software hasta cerrar el código asocia
 | ECO-002 | Revisar hipótesis, unidades y bibliografía de modelos | fórmulas con referencia, ejemplos y límites aprobables | BLOQUEADA para aceptación científica — la validación/revisión independiente se programa al cierre del MVP (ADR-013); entretanto el gate 03 sigue bloqueado y el expediente no es baseline |
 | ECO-003 | Prototipo en TS puro de tick y pruebas de conservación | harness mínimo TS+Vitest y vectores independientes (si precisa, iniciar ECO-101 antes) | EN CURSO — reloj y tick de generación puros separados; comprobados flujo y balance térmico, falta integración con reloj, bus/batería y conservación completa; revisión final pendiente |
 | ECO-004 | Definir medidas ambientales y score anti-trampa | métrica no trivial, balanceada, testeable | EN REVISIÓN — ECO004-11 impide victoria con demanda positiva/servicio cero (`NO_SERVICE`) y ECO004-12 confirma que igualdad exacta con ambos umbrales provisionales cuenta como cumplimiento; balance y aceptación ambiental se evalúan al cierre del MVP (ADR-013) |
-| ECO-005 | Corregir el alcance a sistema híbrido Liga 4 | ADR-010 y contrato trazables, sin atribuir permiso docente | HECHA históricamente — corrección documental 2026-10-23; requisito reabierto como desajuste por pivote de usuario 2026-12-03 |
+| ECO-005 | Corregir el alcance a sistema híbrido Liga 4 | ADR-010 y contrato trazables, sin atribuir permiso docente | HECHA históricamente — corrección documental 2026-10-23; el pivote software-only reabrió G-ACA-01 el 2026-12-03 y el usuario retomó el objetivo híbrido con ADR-015 el 2026-12-08. Aún requiere integración y aprobación docente |
 | ECO-006 | Cerrar requisitos para pitch de hasta 7 min | storyboard, principios, diagrama y reporte IA | EN REVISIÓN — PDF y guion generados; falta ensayo y revisión humana |
 
 ## F1 — Rebanada vertical jugable
@@ -39,11 +62,11 @@ mantenerse como diagnóstico opcional de software hasta cerrar el código asocia
 | ECO-102 | Modelos mínimos PV térmico + hidro de pasada en SI | tests de fórmulas, calor, caudal ecológico y límites | EN CURSO — candidatos provisionales y pruebas de vectores/límites; sin calibración ni validación científica independiente |
 | ECO-103 | Bus eléctrico, batería y control prioridades | balance por tick y SOC límites, pruebas | EN CURSO — despacho provisional integrado con rondas; modos auto, reserva, descarga e inactiva probados; revisar balance físico al cierre |
 | ECO-104 | Secuencia sembrada de seis rondas con eventos mínimos | reproducible y sin eventos imposibles de superar | EN CURSO — manifiesto canónico aplicado a seis condiciones ficticias con efectos provisionales en demanda, PV e hidro; solvencia y balance de gameplay pendientes |
-| ECO-105 | Consola local secundaria: variables, alertas y causalidad | loop legible sin mapa ni arte final | EN CURSO — copy causal integrado; en `nmvj`, seis clics reales mostraron explicaciones distintas y el error de consigna no avanzó ronda/historial. Capturas full-page a 390px, 1440px y 1920px revisadas sin clipping u overflow visible; 1920px se completó en el reintento autorizado. Revisión manual de teclado y revisión humana UX pendientes |
+| ECO-105 | Consola local secundaria: variables, alertas y causalidad | loop legible sin mapa ni arte final | EN CURSO — copy causal integrado; en `nmvj`, seis clics reales mostraron explicaciones distintas y el error de consigna no avanzó ronda/historial. Capturas full-page a 390px, 1440px y 1920px revisadas sin clipping u overflow visible; 1920px se completó en el reintento autorizado. El 2026-12-08, Playwright recorrió con eventos de teclado salto, confirmación, rechazo recuperable y reinicio; evidencia `evidencias/ECO-105/browser-qa/keyboard-qa-2026-12-08.md`. Revisión humana UX, asistiva y WCAG completas pendientes |
 | ECO-106 | Puntuación, derrota, victoria y resultados explicables | 5 escenarios prueba con resultados comprensibles | EN CURSO — scorecard canónica integrada en la sesión física provisional y se muestra en consola; revisar umbrales y balance al cierre |
 | ECO-107 | Prueba E2E/HIL y jugabilidad híbrida | seis rondas sin pérdida silenciosa de entradas | PENDIENTE |
-| ECO-108 | Inventario/BOM y spike de banco | componentes, costos, datasheets y sensor/control→USB registrados | EN CURSO — inventario físico reportado, incluida `Nano ESP32-C6 V1.0`/`V1711` y sonda DS18B20 de 2 m; inspección, documentación aplicable, pinout, USB y banco pendientes |
-| ECO-109 | Firmware, calibración y protocolo USB serial | mensajes versionados; rangos, error y timeout reproducibles | EN CURSO — encoder v1, sketch Arduino y parser LED con lease 3 s compilan para FQBN genérico. La consola integra Web Serial provisional a 115200 del sketch, entrada por adaptador/puente canónicos y salida LED cada 1 s con suministro siempre apagado. `npm test` 227/227, `test:host-references` 101/101, parser LED 17, typecheck/build PASS. Sin placa/puerto real, LDR instalado/calibrado, prueba de LEDs, timeout de silencio medido, ni cierre G1 |
+| ECO-108 | Inventario/BOM y spike de banco | componentes, costos, datasheets y sensor/control→USB registrados | EN CURSO — inventario físico reportado; USB Serial/JTAG Espressif genérico enumerado el 2026-12-08. Identidad `V1711`, inspección desenergizada, documentación aplicable, pinout, permiso serial y banco siguen pendientes |
+| ECO-109 | Firmware, calibración y protocolo USB serial | mensajes versionados; rangos, error y timeout reproducibles | EN CURSO — encoder v1 y parser LED con lease de 3 s; perfil Arduino CDC para USB nativo compila para ESP32-C6 genérico (295426 B flash, 15352 B RAM). Host C++ 11 checks, parser 38/38, salida 17, referencias 101/101, typecheck y Vitest 232/232 PASS. Sin flash, lectura serial, placa autenticada, LDR instalado/calibrado, LED físico, timeout de silencio medido ni cierre G1 |
 | ECO-110 | Tablero, controles, LEDs y carcasa | montaje protegido y causal, con cableado fijo y seguridad | PENDIENTE — prototipo A4 y hoja reproducible de observación de flujo preparados; reporte previo de 2 participantes sigue parcial; faltan repetición real, montaje, dimensiones y seguridad física |
 
 ECO105-1 añade observabilidad técnica del input simulado aceptado y seis trazas
@@ -101,7 +124,7 @@ humana UX.
 | ECO-201 | Señalización del tablero y feedback accesible | texto/icono/LED, no solo color | PENDIENTE — faltan validación de hardware/LED y confirmación humana |
 | ECO-202 | Tutorial no técnico y modo información avanzada | jugador nuevo aprende en ≤90 s en prueba | PENDIENTE — requiere playtest humano cronometrado; ECO202-1 y ECO202-2 no lo sustituyen |
 | ECO-203 | Afinar demanda, dificultad y clima | curvas jugables, documentado y comprobable | PENDIENTE |
-| ECO-204 | Accesibilidad y legibilidad de tablero/consola | pruebas a distancia y con teclado donde aplique | PENDIENTE — foco, grupo semántico, 7 contrastes y reflow 390/320 px verificados; faltan pruebas humanas, asistivas y a distancia |
+| ECO-204 | Accesibilidad y legibilidad de tablero/consola | pruebas a distancia y con teclado donde aplique | PENDIENTE — foco, grupo semántico, 7 contrastes y reflow 390/320 px verificados; Playwright ejecutó el recorrido de teclado digital el 2026-12-08. Faltan prueba humana, tecnologías asistivas, WCAG completa y legibilidad a distancia del tablero físico |
 | ECO-205 | Sensibilidad de parámetros y validación independiente | tablas/gráficas de error y límites | PENDIENTE — ejecutar en el gate final del MVP conforme a ADR-013 |
 
 ### ECO202-1 — preparación del primer playtest humano digital
@@ -138,6 +161,12 @@ ECO304-1 aporta el servidor loopback estricto compartido y su preflight; ECO304-
 reutiliza esa ruta en la evidencia offline y documenta la operación; ECO304-3
 mantiene privado el mapa de archivos verificados. ECO-304 permanece **PENDIENTE**
 hasta ejecutar el recorrido humano en el equipo objetivo.
+
+ECO109-25 registra el [preflight USB/CDC](../evidencias/ECO-109/ECO109-25-usb-preflight-2026-12-08.md):
+la enumeración genérica y la compilación no reemplazan ECO-108/G1 ni HW-BANK-01.
+El usuario del host no tiene permiso serial y el sketch activa GPIO sin inspección
+del cableado; no se grabó la placa. El siguiente corte es identificar portadora y
+conector, inspeccionar el esquema desenergizado y obtener acceso serial normal.
 
 ECO303-2 actualizó el contenido Web Serial del póster y regeneró el PDF A1
 horizontal y su PNG de inspección: `evidencias/ECO-303/poster-render.md`.
