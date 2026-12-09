@@ -4,6 +4,7 @@ import type { CityGameSnapshot } from "../application/city/createCityGame";
 import type { RoundClockPhase } from "../application/round-session/createRoundClock";
 import type { CityGameOutcome } from "../application/city/resolveCityGameOutcome";
 
+const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
 const number = (value: number): string => value.toLocaleString("es-CO", { maximumFractionDigits: 2 });
 
 export const CITY_ACTION_IDS = [
@@ -44,7 +45,7 @@ export function createCityPanelViewModel(input: Readonly<{
     { id: "population", label: "Habitantes", value: `${number(city.population)} de ${number(housingCapacity(city, rules))}`, detail: "Capacidad de las viviendas; sin gente no hay quien trabaje en comercio e industria." },
     { id: "coins", label: "Monedas", value: number(city.coins), detail: "Las generan el comercio y la industria; sirven para mejorar y reparar." },
     { id: "surplus", label: "Energía excedente", value: `${number(city.surplusKWh)} kWh`, detail: "Se acumula con la energía que sobra y se gasta al construir." },
-    { id: "buildings", label: "Edificios", value: `${city.buildings.residential} viviendas, ${city.buildings.commercial} comercios, ${city.buildings.industrial} industrias`, detail: "Cada edificio nuevo sube la demanda de forma permanente." },
+    { id: "buildings", label: "Edificios", value: `${plural(city.buildings.residential, "vivienda", "viviendas")}, ${plural(city.buildings.commercial, "comercio", "comercios")}, ${plural(city.buildings.industrial, "industria", "industrias")}`, detail: "Cada edificio nuevo sube la demanda de forma permanente." },
     { id: "demand", label: "Demanda añadida", value: `+${number(extra.criticalKW)} kW críticos, +${number(extra.nonCriticalKW)} kW no críticos`, detail: "Sobre la ciudad inicial." },
     { id: "streak", label: "Rondas fallidas seguidas", value: `${city.failureStreak} de ${rules.failureStreakToLose}`, detail: `Objetivo de cada ronda: cobertura crítica ≥ ${number(rules.objective.criticalCoverage * 100)} % y total ≥ ${number(rules.objective.totalCoverage * 100)} %. Dos seguidas sin cumplirlo pierden la partida.` },
     ...(last === null ? [] : [{

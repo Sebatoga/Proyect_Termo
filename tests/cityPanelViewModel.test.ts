@@ -38,7 +38,7 @@ describe("city panel", () => {
 
     expect(model.stats.map(({ id }) => id)).toEqual(["population", "coins", "surplus", "buildings", "demand", "streak"]);
     expect(model.stats.find(({ id }) => id === "population")?.value).toContain("20");
-    expect(model.stats.find(({ id }) => id === "buildings")?.value).toContain("2 viviendas");
+    expect(model.stats.find(({ id }) => id === "buildings")?.value).toBe("2 viviendas, 1 comercio, 1 industria");
   });
 
   it("lets the group build only between rounds and only with enough surplus energy", () => {

@@ -141,6 +141,6 @@ export function createGridSceneViewModel(input: Readonly<{
       battery: `${number(dispatch.soc * 100)} %`,
       city: `${litCount}/${connected}`,
     },
-    caption: `${SOURCE_LABEL[source]}: ${lightText}, turbina ${number(turbineM3s)} de ${number(round.hydro.riverM3s)} m³/s, batería ${batteryText}, ${litCount} de ${connected} edificios con suministro${level === "critical" ? "; carga crítica sin servicio" : ""}.${hydroDamaged ? " La turbina está averiada." : ""}${crisisText}${freshText}`,
+    caption: `${SOURCE_LABEL[source]}: ${lightText}, turbina ${number(turbineM3s)} de ${number(round.hydro.riverM3s)} m³/s, batería ${batteryText}, ${litCount} de ${connected} edificios con suministro${level === "critical" ? "; carga crítica sin servicio" : ""}.${hydroDamaged ? (source === "saved" ? " La turbina se averió en esa ronda." : " La turbina está averiada.") : ""}${crisisText}${freshText}`,
   };
 }

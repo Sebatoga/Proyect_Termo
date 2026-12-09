@@ -146,4 +146,12 @@ describe("skyline from the city (S7)", () => {
     expect(scene.river.label).toContain("averiada");
     expect(scene.caption).toContain("Crisis");
   });
+
+  it("speaks of a saved round's damage in the past, since a repair may have followed", () => {
+    const scene = createGridSceneViewModel({
+      record: record(), round, irradianceWm2: 1000, source: "saved", live: false, city: { ...startCity, hydroDamaged: true },
+    });
+
+    expect(scene.caption).toContain("se averió en esa ronda");
+  });
 });
