@@ -1,3 +1,4 @@
+import { applyCityRoundParams } from "./applyCityRoundParams";
 import { applyPhysicalRoundConditions } from "./applyPhysicalRoundConditions";
 import type { PhysicalHostBridgeSnapshot } from "./createPhysicalHostBridge";
 import { createPhysicalRoundSession } from "./createPhysicalRoundSession";
@@ -37,7 +38,7 @@ export function createRoundCounterfactual(options: Readonly<{
   }
 
   const overrides = roundSources.map((source) => source.kind === "device" ? source.conditions : null);
-  const candidate = createPhysicalRoundSession(applyPhysicalRoundConditions(scenario, overrides));
+  const candidate = createPhysicalRoundSession(applyCityRoundParams(applyPhysicalRoundConditions(scenario, overrides), snapshot.roundPlans));
   if (!candidate.ok) return null;
   for (const [index, record] of physical.history.entries()) {
     const decision = index === roundIndex ? alternativeDecision : record.decision;

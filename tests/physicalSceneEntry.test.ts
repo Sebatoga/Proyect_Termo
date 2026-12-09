@@ -3,6 +3,9 @@ import { mountEntry, setupEntryHarness, startRound } from "./physicalConsoleEntr
 
 vi.mock("phaser", () => ({ default: { AUTO: 0, Scale: { FIT: 0, CENTER_BOTH: 0 }, Game: class {}, Scene: class {} } }));
 
+vi.mock("../src/application/city/cityRules", async (importOriginal) =>
+  (await import("./lenientCityRules")).lenient(await importOriginal<typeof import("../src/application/city/cityRules")>()));
+
 setupEntryHarness();
 
 const BUILDING_IDS = ["critical-1", "critical-2", "noncritical-1", "noncritical-2", "noncritical-3", "noncritical-4"];

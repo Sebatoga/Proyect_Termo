@@ -4,6 +4,9 @@ import { mountEntry, nextRound, setupEntryHarness, startRound } from "./physical
 
 vi.mock("phaser", () => ({ default: { AUTO: 0, Scale: { FIT: 0, CENTER_BOTH: 0 }, Game: class {}, Scene: class {} } }));
 
+vi.mock("../src/application/city/cityRules", async (importOriginal) =>
+  (await import("./lenientCityRules")).lenient(await importOriginal<typeof import("../src/application/city/cityRules")>()));
+
 setupEntryHarness();
 
 type BoardValues = Readonly<{ light?: number; temperature?: number; battery?: string; priority?: string }>;

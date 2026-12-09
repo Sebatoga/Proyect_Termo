@@ -16,6 +16,8 @@ export type PhysicalRoundScenario = Readonly<{
   nonCriticalDemandKW: number;
   /** Share of the non-critical demand the players choose to serve (default 1); shed load still counts as unserved. */
   nonCriticalServiceFraction?: number;
+  hydroUptimeFraction?: number;
+  batteryCapacityBonusKWh?: number;
   dtS: number;
 }>;
 export type PhysicalDecision = Readonly<{ requestedM3s: number; batteryMode: BatteryDispatchInput["mode"] }>;
@@ -87,15 +89,17 @@ export function createPhysicalRoundSession(options: PhysicalSessionOptions): Phy
       if (!Number.isFinite(round.dtS) || round.dtS <= 0) return reject("session", "SIMULATED_DURATION_INVALID");
       const endSimulatedS = state.simulatedS + round.dtS;
       if (!Number.isFinite(endSimulatedS) || endSimulatedS <= state.simulatedS) return reject("session", "SIMULATED_TIME_OVERFLOW");
-      const generation = generationTick({
+      const rawGeneration = generationTick({
         hydro: { ...round.hydro, requestedM3s: decision.requestedM3s },
         pv: { ...round.pv, cellC: state.cellC, dtS: round.dtS },
       });
-      if (!generation.ok) return reject(generation.source, generation.reason);
+      if (!rawGeneration.ok) return reject(rawGeneration.source, rawGeneration.reason);
+      const hydroUptime = round.hydroUptimeFraction ?? 1;
+      const generation = { ...rawGeneration, hydro: { ...rawGeneration.hydro, powerKW: rawGeneration.hydro.powerKW * hydroUptime } };
       const dispatch = dispatchBattery({
         generationKW: generation.hydro.powerKW + generation.pv.powerKW,
         criticalDemandKW: round.criticalDemandKW, nonCriticalDemandKW: round.nonCriticalDemandKW * (round.nonCriticalServiceFraction ?? 1),
-        dtS: round.dtS, mode: decision.batteryMode, battery: { ...battery, energyKWh: state.batteryEnergyKWh },
+        dtS: round.dtS, mode: decision.batteryMode, battery: { ...battery, capacityKWh: battery.capacityKWh + (round.batteryCapacityBonusKWh ?? 0), energyKWh: state.batteryEnergyKWh },
       });
       if (!dispatch.ok) return reject("battery", dispatch.reason);
       const dtH = round.dtS / 3600;

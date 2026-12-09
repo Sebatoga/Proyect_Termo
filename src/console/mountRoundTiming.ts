@@ -9,6 +9,7 @@ import type { RoundTimingController } from "./createRoundTimingController";
 import { createRoundClockViewModel, createRoundProjectionViewModel } from "./createRoundTimingViewModel";
 import { mountGridSceneMotion, renderGridScene } from "./renderGridScene";
 import type { GridSceneTargets } from "./renderGridScene";
+import type { CityMount } from "./mountCityGame";
 import { renderRoundClock, renderRoundProjection } from "./renderRoundTiming";
 import type { RoundTimingTargets } from "./renderRoundTiming";
 
@@ -33,10 +34,11 @@ export function mountRoundTiming(options: Readonly<{
   bridge: () => PhysicalHostBridge;
   scenario: () => PhysicalSessionOptions;
   readManualDecision: () => PhysicalDecision | null;
+  city: Pick<CityMount, "startRound" | "afterRound" | "roll" | "damaged" | "thresholdM3s" | "windowMs">;
   onState: () => void;
   onStart: () => void;
 }>): RoundTiming {
-  const { targets, scene, bridge, scenario, readManualDecision, onState, onStart } = options;
+  const { targets, scene, bridge, scenario, readManualDecision, city, onState, onStart } = options;
   const clock = createRoundClock();
   let timer: number | null = null;
   const deciding = (snapshot: RoundClockSnapshot): boolean => snapshot.phase === "running" || snapshot.phase === "paused";
@@ -75,6 +77,12 @@ export function mountRoundTiming(options: Readonly<{
     return upcoming === undefined ? null
       : createGridSceneViewModel({ record: null, round: upcoming, irradianceWm2: upcoming.pv.irradianceWm2, source: "none", live: false });
   };
+  const requestedM3s = (): number | null => {
+    const game = bridge();
+    if (!game.snapshot().connected) return readManualDecision()?.requestedM3s ?? null;
+    const result = game.projectPending(performance.now());
+    return result.ok ? result.projection.record.decision.requestedM3s : null;
+  };
   const render = (): void => {
     const frame = decisionFrame();
     renderRoundClock(targets, createRoundClockViewModel(clock.snapshot()));
@@ -92,14 +100,19 @@ export function mountRoundTiming(options: Readonly<{
     }
   };
   const controller = createRoundTimingController({
-    clock, now: () => performance.now(), bridge, readManualDecision,
+    clock, now: () => performance.now(), bridge, readManualDecision, afterRound: city.afterRound,
+    hydroWatch: { requestedM3s, thresholdM3s: city.thresholdM3s, windowMs: city.windowMs, evaluate: city.roll, onDamaged: city.damaged },
     onChange(kind) {
       syncTimer();
       if (kind === "state") onState();
       render();
     },
   });
-  targets.start.addEventListener("click", () => { if (controller.start()) onStart(); });
+  targets.start.addEventListener("click", () => {
+    if (clock.snapshot().phase !== "ready") return;
+    city.startRound();
+    if (controller.start()) onStart();
+  });
   targets.next.addEventListener("click", () => { controller.next(); });
   mountGridSceneMotion(scene);
 

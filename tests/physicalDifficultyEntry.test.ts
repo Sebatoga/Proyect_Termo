@@ -4,6 +4,9 @@ import { mountEntry, setupEntryHarness, startRound } from "./physicalConsoleEntr
 
 vi.mock("phaser", () => ({ default: { AUTO: 0, Scale: { FIT: 0, CENTER_BOTH: 0 }, Game: class {}, Scene: class {} } }));
 
+vi.mock("../src/application/city/cityRules", async (importOriginal) =>
+  (await import("./lenientCityRules")).lenient(await importOriginal<typeof import("../src/application/city/cityRules")>()));
+
 setupEntryHarness();
 
 it("keeps difficulty editable after invalid input, then locks it until reset", async () => {

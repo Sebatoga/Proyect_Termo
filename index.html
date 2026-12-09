@@ -32,7 +32,7 @@
           <ol class="briefing-steps" aria-label="Cómo se juega cada ronda">
             <li><span class="briefing-icon" aria-hidden="true">1</span><span><strong>Lean</strong> la condición y la pregunta de la ronda.</span></li>
             <li><span class="briefing-icon" aria-hidden="true">2</span><span><strong>Decidan en la mesa</strong>: agua, batería y prioridad en el tablero.</span></li>
-            <li><span class="briefing-icon" aria-hidden="true">3</span><span><strong>Ajusten</strong> antes de que el reloj de 75 s llegue a cero: la decisión se guarda sola.</span></li>
+            <li><span class="briefing-icon" aria-hidden="true">3</span><span><strong>Ajusten</strong> antes de que el reloj de 120 s llegue a cero: la decisión se guarda sola.</span></li>
             <li><span class="briefing-icon" aria-hidden="true">4</span><span><strong>Observen</strong> el flujo de energía, los LEDs y la explicación.</span></li>
           </ol>
           <button type="button" id="open-game-manual" class="manual-button" aria-haspopup="dialog">Manual del juego</button>
@@ -171,6 +171,21 @@
           <p id="scene-caption" class="dash-detail"></p>
           <button type="button" id="scene-motion-toggle" class="scene-motion-toggle" aria-pressed="true">Movimiento: sí</button>
         </section>
+        <section id="city-panel" class="city-panel" aria-labelledby="city-panel-title">
+          <h3 id="city-panel-title">Tu ciudad</h3>
+          <p id="city-alert" class="city-alert" role="status" hidden></p>
+          <dl id="city-stats" class="live-values"></dl>
+          <ul class="city-actions" aria-label="Acciones de la ciudad entre rondas">
+            <li><button type="button" id="city-action-build-residential">Construir vivienda</button><span id="city-detail-build-residential" class="dash-detail"></span></li>
+            <li><button type="button" id="city-action-build-commercial">Construir zona comercial</button><span id="city-detail-build-commercial" class="dash-detail"></span></li>
+            <li><button type="button" id="city-action-build-industrial">Construir zona industrial</button><span id="city-detail-build-industrial" class="dash-detail"></span></li>
+            <li><button type="button" id="city-action-upgrade-pv">Mejorar la fotovoltaica</button><span id="city-detail-upgrade-pv" class="dash-detail"></span></li>
+            <li><button type="button" id="city-action-upgrade-hydro">Mejorar la hidroeléctrica</button><span id="city-detail-upgrade-hydro" class="dash-detail"></span></li>
+            <li><button type="button" id="city-action-upgrade-battery">Mejorar la batería</button><span id="city-detail-upgrade-battery" class="dash-detail"></span></li>
+            <li><button type="button" id="city-action-repair-hydro">Reparar la hidroeléctrica</button><span id="city-detail-repair-hydro" class="dash-detail"></span></li>
+          </ul>
+          <p id="city-message" class="dash-detail" role="status"></p>
+        </section>
         <section id="round-projection" class="dash-card" aria-labelledby="round-projection-title" data-level="none" hidden>
           <h3 id="round-projection-title">Proyección</h3>
           <p id="round-projection-label" class="dash-detail"></p>
@@ -215,7 +230,7 @@
         </form>
         <details>
           <summary>Información avanzada opcional: parámetros ficticios</summary>
-          <p>Todos los números son estimaciones provisionales de gameplay, no mediciones. Cada ronda dura 60 s simulados y el grupo tiene 75 s reales para decidir (tiempo de decisión, no del modelo). Condición base: aire 25 °C, río 4 m³/s, irradiancia supuesta 1000 W/m², demanda crítica 40 kW y no crítica 20 kW.</p>
+          <p>Todos los números son estimaciones provisionales de gameplay, no mediciones. Cada ronda dura 60 s simulados y el grupo tiene 120 s reales para decidir (tiempo de decisión, no del modelo). Condición base: aire 25 °C, río 4 m³/s, irradiancia supuesta 1000 W/m², demanda crítica 40 kW y no crítica 20 kW.</p>
           <p>Variantes respecto a la base: temperatura elevada, aire 40 °C; río bajo, 1,5 m³/s; pico de demanda, crítica 60 kW y no crítica 40 kW; luz reducida, irradiancia supuesta 300 W/m²; combinación fija, reúne las cuatro variantes. La combinación es predeterminada y reproducible, no un sorteo ni un balance validado.</p>
           <p>El aire modifica la evolución térmica de la célula, cuya temperatura se conserva entre rondas; la irradiancia afecta la generación solar. El río limita la derivación para preservar el bypass ecológico; la demanda determina el servicio y el uso de batería. Valores constantes hidro: mínimo ecológico 1 m³/s, turbina máxima 3 m³/s, salto bruto 3 m (río de baja caída, ajustado para el balance del juego), coeficiente de pérdida 0,1 s²/m⁵, eficiencia 0,8, densidad 1000 kg/m³ y gravedad 9,81 m/s².</p>
           <p>Panel: área 100 m², irradiancia supuesta (no procede de un sensor ni de un proxy), eficiencia de referencia 0,2, coeficiente térmico 0,004/K, absortividad 0,9, convección 10 W/(m²·K), capacidad térmica 1 000 000 J/K y célula inicialmente a 25 °C.</p>
@@ -429,7 +444,7 @@
             <li><strong>Preparar el escenario:</strong> el facilitador ilumina la fotorresistencia en las rondas soleadas, la tapa en las de luz reducida y calienta el sensor con la mano en las de calor.</li>
             <li><strong>Discutir</strong> en la mesa uno o dos minutos: cuánta agua pedir, qué hacer con la batería y qué cargas proteger.</li>
             <li><strong>Ajustar</strong> el potenciómetro y los botones del tablero.</li>
-            <li><strong>Iniciar la ronda</strong> con «Iniciar ronda»: corre el reloj de 75 s y la proyección muestra qué pasaría con sus ajustes actuales.</li>
+            <li><strong>Iniciar la ronda</strong> con «Iniciar ronda»: corre el reloj de 120 s y la proyección muestra qué pasaría con sus ajustes actuales.</li>
             <li><strong>Guardar:</strong> al llegar el reloj a cero se guarda sola la decisión que tengan (o antes, con el botón físico de confirmar). Si el tablero falla, el reloj se pausa sin penalizar.</li>
             <li><strong>Observar</strong> el flujo fuentes → batería y bus → cargas, los LEDs y la explicación de causa y efecto, y pulsar «Siguiente ronda».</li>
           </ol>

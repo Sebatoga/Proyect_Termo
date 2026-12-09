@@ -25,7 +25,7 @@ const setup = (manual: PhysicalDecision | null = decision) => {
 };
 
 describe("round timing controller", () => {
-  it("saves the manual decision once when the 75 seconds end and waits in review", () => {
+  it("saves the manual decision once when the 120 seconds end and waits in review", () => {
     const run = setup();
     run.timing.start();
     run.at(ROUND_DURATION_MS - 1);
@@ -134,6 +134,29 @@ describe("round timing controller", () => {
     run.game.reset();
     run.timing.reset();
     expect(run.clock.snapshot()).toMatchObject({ phase: "ready", round: 0 });
+  });
+
+  it("tells the game a round was saved and ends the sequence when the game says it is over", () => {
+    const game = bridge();
+    const clock = createRoundClock();
+    let over = false;
+    let saved = 0;
+    const timing = createRoundTimingController({
+      clock, now: () => 0, bridge: () => game, readManualDecision: () => decision, onChange: () => undefined,
+      afterRound: () => { saved += 1; return over; },
+    });
+    timing.start();
+    timing.closeNow(decision);
+    expect(saved).toBe(1);
+    expect(clock.snapshot().phase).toBe("review");
+
+    timing.next();
+    over = true;
+    timing.start();
+    timing.closeNow(decision);
+
+    expect(saved).toBe(2);
+    expect(clock.snapshot().phase).toBe("completed");
   });
 
   it("reports state changes separately from plain ticks", () => {

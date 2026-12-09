@@ -3,6 +3,9 @@ import { mountEntry, nextRound, setupEntryHarness, startRound } from "./physical
 
 vi.mock("phaser", () => ({ default: { AUTO: 0, Scale: { FIT: 0, CENTER_BOTH: 0 }, Game: class {}, Scene: class {} } }));
 
+vi.mock("../src/application/city/cityRules", async (importOriginal) =>
+  (await import("./lenientCityRules")).lenient(await importOriginal<typeof import("../src/application/city/cityRules")>()));
+
 setupEntryHarness();
 
 const hello = JSON.stringify({
@@ -22,7 +25,7 @@ const paste = (element: Entry, ...lines: string[]): void => {
   element("#process-device-lines").dispatchEvent(new Event("click"));
 };
 
-it("waits for the group to start and then saves the manual decision once when 75 seconds end", async () => {
+it("waits for the group to start and then saves the manual decision once when 120 seconds end", async () => {
   vi.useFakeTimers();
   const element = await mountEntry();
   await vi.advanceTimersByTimeAsync(200_000);
@@ -35,7 +38,7 @@ it("waits for the group to start and then saves the manual decision once when 75
   expect(element("#round-start").hidden).toBe(true);
   expect(element("#round-projection").hidden).toBe(false);
   expect(element("#round-projection-values").children.length).toBeGreaterThan(0);
-  await vi.advanceTimersByTimeAsync(74_000);
+  await vi.advanceTimersByTimeAsync(119_000);
   expect(element("#round-clock-time").textContent).toBe("0:01");
   expect(element("#physical-history").children).toHaveLength(0);
 
@@ -49,7 +52,7 @@ it("waits for the group to start and then saves the manual decision once when 75
 
   nextRound(element);
   expect(element("#round-clock").dataset.phase).toBe("ready");
-  expect(element("#round-clock-time").textContent).toBe("1:15");
+  expect(element("#round-clock-time").textContent).toBe("2:00");
   expect(element("#round-reveal").dataset.key).toBe("round-2");
 });
 
@@ -58,7 +61,7 @@ it("warns in words during the last 15 seconds", async () => {
   const element = await mountEntry();
   startRound(element);
 
-  await vi.advanceTimersByTimeAsync(59_000);
+  await vi.advanceTimersByTimeAsync(104_000);
   expect(element("#round-clock").dataset.warning).toBe("false");
   await vi.advanceTimersByTimeAsync(1_250);
   expect(element("#round-clock").dataset.warning).toBe("true");
@@ -97,9 +100,9 @@ it("saves the latest board reading at zero without the confirm button", async ()
   const element = await mountEntry();
   startRound(element);
   paste(element, hello, inputs(1));
-  for (let sequence = 2; sequence <= 15; sequence += 1) {
+  for (let sequence = 2; sequence <= 24; sequence += 1) {
     await vi.advanceTimersByTimeAsync(5_000);
-    paste(element, inputs(sequence, sequence === 15 ? "charge" : "idle"));
+    paste(element, inputs(sequence, sequence === 24 ? "charge" : "idle"));
   }
   expect(element("#physical-history").children).toHaveLength(0);
 

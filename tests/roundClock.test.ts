@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createRoundClock, ROUND_DURATION_MS, ROUND_WARNING_MS } from "../src/application/round-session/createRoundClock";
 
 describe("round clock", () => {
-  it("waits for the group to start and gives each round 75 seconds of decision time", () => {
+  it("waits for the group to start and gives each round 120 seconds of decision time", () => {
     const clock = createRoundClock();
 
     expect(clock.snapshot()).toMatchObject({ phase: "ready", round: 0, totalRounds: 6, remainingMs: ROUND_DURATION_MS, expired: false, warning: false });
@@ -26,9 +26,9 @@ describe("round clock", () => {
     clock.start(0);
 
     expect(clock.pause(10_000, "board-reading")).toBe(true);
-    expect(clock.tick(40_000)).toMatchObject({ phase: "paused", pauseReason: "board-reading", remainingMs: 65_000 });
+    expect(clock.tick(40_000)).toMatchObject({ phase: "paused", pauseReason: "board-reading", remainingMs: ROUND_DURATION_MS - 10_000 });
     expect(clock.resume(40_000)).toBe(true);
-    expect(clock.tick(50_000)).toMatchObject({ phase: "running", pauseReason: null, remainingMs: 55_000 });
+    expect(clock.tick(50_000)).toMatchObject({ phase: "running", pauseReason: null, remainingMs: ROUND_DURATION_MS - 20_000 });
   });
 
   it("can pause at zero and expires again as soon as it resumes", () => {
@@ -58,6 +58,18 @@ describe("round clock", () => {
     expect(clock.snapshot()).toMatchObject({ phase: "completed", round: 5 });
     expect(clock.next()).toBe(false);
     expect(clock.start(0)).toBe(false);
+  });
+
+  it("ends the sequence early when the game is lost and refuses to go on", () => {
+    const clock = createRoundClock();
+    clock.start(0);
+    clock.resolve();
+
+    expect(clock.finish()).toBe(true);
+    expect(clock.snapshot().phase).toBe("completed");
+    expect(clock.next()).toBe(false);
+    expect(clock.start(0)).toBe(false);
+    expect(createRoundClock().finish()).toBe(false);
   });
 
   it("ignores time that goes backwards and returns to the first round on reset", () => {

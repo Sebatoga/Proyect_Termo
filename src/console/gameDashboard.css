@@ -297,3 +297,12 @@
 @media (prefers-reduced-motion: reduce) {
   .grid-scene *, .grid-scene *::before { animation: none !important; transition: none !important; }
 }
+
+.city-panel { margin-block: var(--space-6); padding: var(--space-6); border: 2px solid var(--border); background: var(--technical); }
+.city-panel h3 { margin-top: 0; }
+.city-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-4); margin: var(--space-4) 0; padding: 0; list-style: none; }
+.city-actions li { display: grid; gap: var(--space-2); align-content: start; }
+.city-alert { padding: var(--space-3) var(--space-4); border: 3px solid var(--warning); font-weight: 700; }
+.city-alert[data-level="damage"], .city-alert[data-level="defeat"] { border-color: var(--error); border-style: double; }
+.city-alert[data-level="victory"] { border-color: var(--success); }
+.city-alert[hidden] { display: none; }

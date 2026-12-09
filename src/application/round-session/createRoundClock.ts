@@ -1,4 +1,4 @@
-export const ROUND_DURATION_MS = 75_000;
+export const ROUND_DURATION_MS = 120_000;
 export const ROUND_WARNING_MS = 15_000;
 
 export type RoundClockPhase = "ready" | "running" | "paused" | "review" | "completed";
@@ -24,6 +24,7 @@ export type RoundClock = Readonly<{
   resume: (nowMs: number) => boolean;
   resolve: () => boolean;
   next: () => boolean;
+  finish: () => boolean;
   reset: () => void;
 }>;
 
@@ -90,6 +91,12 @@ export function createRoundClock(options: Readonly<{ rounds?: number; durationMs
       round += 1;
       phase = "ready";
       remainingMs = durationMs;
+      return true;
+    },
+    finish() {
+      if (phase === "ready" || phase === "completed") return false;
+      phase = "completed";
+      pauseReason = null;
       return true;
     },
     reset() {

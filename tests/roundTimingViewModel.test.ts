@@ -12,7 +12,7 @@ const running = (elapsedMs: number) => {
 
 describe("round clock view model", () => {
   it.each([
-    { remainingMs: ROUND_DURATION_MS, text: "1:15", remainingFraction: 1 },
+    { remainingMs: ROUND_DURATION_MS, text: "2:00", remainingFraction: 1 },
     { remainingMs: 14_001, text: "0:15", remainingFraction: 14_001 / ROUND_DURATION_MS },
     { remainingMs: 0, text: "0:00", remainingFraction: 0 },
   ])("shows $remainingMs ms as $text", ({ remainingMs, text, remainingFraction }) => {

@@ -14,7 +14,10 @@ import type { DeviceChannel } from "./renderPhysicalSimulation";
 export type { DeviceChannel } from "./renderPhysicalSimulation";
 import type { GameDashboardTargets } from "./renderGameDashboard";
 import type { PhysicalDecision } from "../application/round-session/createPhysicalRoundSession";
+import { defaultCityRules } from "../application/city/cityRules";
+import { mountCityGame } from "./mountCityGame";
 import { mountRoundTiming } from "./mountRoundTiming";
+import { collectCityPanelTargets } from "./renderCityPanel";
 import { collectGridSceneTargets } from "./renderGridScene";
 import type { RoundTimingTargets } from "./renderRoundTiming";
 
@@ -96,6 +99,8 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
   const timingTargets = timingElements as RoundTimingTargets;
   const sceneTargets = collectGridSceneTargets(root);
   if (sceneTargets === null) throw new Error("Missing game dashboard targets.");
+  const cityTargets = collectCityPanelTargets(root);
+  if (cityTargets === null) throw new Error("Missing game dashboard targets.");
   const created = createPhysicalHostBridge({ session: physicalScenario, policy: physicalHostPolicy });
   if (!created.ok) throw new Error(`Physical game policy failed (${created.reason}).`);
   let bridge: PhysicalHostBridge = created.bridge;
@@ -146,22 +151,29 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
       { state, lastHost, scenario: difficulty.scenario(), channels, phase: timing.phase(), sourceMessage },
     );
     timing.render();
+    city.render();
   };
   const difficulty = mountPhysicalDifficulty(difficultySelect, (scenario) => {
     const next = createPhysicalHostBridge({ session: scenario, policy: physicalHostPolicy });
     if (!next.ok) throw new Error(`Physical game policy failed (${next.reason}).`);
     bridge = next.bridge;
+    city.reset();
     render(bridge.snapshot());
+  });
+  const city = mountCityGame({
+    targets: cityTargets, rules: defaultCityRules, scenario: () => difficulty.scenario(), bridge: () => bridge,
+    phase: () => timing.phase(), seed: () => Date.now() >>> 0, onChange: () => render(bridge.snapshot()),
   });
   const timing = mountRoundTiming({
     targets: timingTargets, scene: sceneTargets, bridge: () => bridge, scenario: () => difficulty.scenario(), readManualDecision,
-    onState: () => render(bridge.snapshot()), onStart: () => difficulty.lock(),
+    city, onState: () => render(bridge.snapshot()), onStart: () => difficulty.lock(),
   });
   const restart = (): void => {
     clearFormError();
     const response = bridge.reset();
     if (response.ok) {
       difficulty.unlock();
+      city.reset();
       timing.controller.reset();
     }
     channels.clear();
@@ -189,7 +201,7 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
     clearField(battery, batteryError, "physical-battery-help");
     const response = timing.controller.closeNow({ requestedM3s, batteryMode: mode });
     if (response === null) {
-      showFormError("Inicien la ronda con «Iniciar ronda»: el reloj de 75 s guarda la decisión al llegar a cero.");
+      showFormError("Inicien la ronda con «Iniciar ronda»: el reloj de 120 s guarda la decisión al llegar a cero.");
       return;
     }
     if (response.ok) difficulty.lock();

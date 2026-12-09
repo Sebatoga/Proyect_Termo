@@ -4,6 +4,14 @@ import type { RoundClock } from "../application/round-session/createRoundClock";
 
 export type RoundTimingChange = "tick" | "state";
 
+export type HydroWatch = Readonly<{
+  requestedM3s: () => number | null;
+  thresholdM3s: number;
+  windowMs: number;
+  evaluate: (input: Readonly<{ requestedM3s: number; sustainedMs: number; survivedRisk: number; escalation: number }>) => Readonly<{ rolled: boolean; damaged: boolean; risk: number }>;
+  onDamaged: (uptimeFraction: number) => void;
+}>;
+
 export type RoundTimingController = Readonly<{
   start: () => boolean;
   next: () => boolean;
@@ -22,12 +30,46 @@ export function createRoundTimingController(deps: Readonly<{
   bridge: () => PhysicalHostBridge;
   readManualDecision: () => PhysicalDecision | null;
   onChange: (kind: RoundTimingChange) => void;
+  hydroWatch?: HydroWatch;
+  afterRound?: () => boolean;
 }>): RoundTimingController {
-  const { clock, now, bridge, readManualDecision, onChange } = deps;
+  const { clock, now, bridge, readManualDecision, onChange, hydroWatch, afterRound } = deps;
+  const roundSaved = (): void => {
+    clock.resolve();
+    if (afterRound?.() === true) clock.finish();
+  };
+  let riskyMs = 0;
+  let survivedRisk = 0;
+  let escalation = 0;
+  let damaged = false;
+  let lastRemainingMs = clock.snapshot().remainingMs;
+  const resetWatch = (): void => {
+    riskyMs = 0;
+    survivedRisk = 0;
+    escalation = 0;
+    damaged = false;
+    lastRemainingMs = clock.snapshot().remainingMs;
+  };
+  const watchHydro = (spentMs: number): void => {
+    if (hydroWatch === undefined || damaged) return;
+    const load = hydroWatch.requestedM3s();
+    riskyMs = load !== null && load > hydroWatch.thresholdM3s ? riskyMs + spentMs : 0;
+    if (load === null || riskyMs < hydroWatch.windowMs) return;
+    const roll = hydroWatch.evaluate({ requestedM3s: load, sustainedMs: riskyMs, survivedRisk, escalation });
+    riskyMs = 0;
+    if (roll.rolled && roll.damaged) {
+      damaged = true;
+      const { durationMs, remainingMs } = clock.snapshot();
+      hydroWatch.onDamaged((durationMs - remainingMs) / durationMs);
+    } else if (roll.rolled) {
+      survivedRisk = roll.risk;
+      escalation += 1;
+    }
+  };
 
   const settle = (response: PhysicalHostBridgeResponse): boolean => {
     if (!response.ok || response.reason !== "ROUND_RESOLVED") return false;
-    clock.resolve();
+    roundSaved();
     onChange("state");
     return true;
   };
@@ -35,19 +77,22 @@ export function createRoundTimingController(deps: Readonly<{
   const closeAtZero = (nowMs: number): void => {
     const game = bridge();
     if (game.snapshot().connected) {
-      if (game.closeRound(nowMs).ok) clock.resolve();
+      if (game.closeRound(nowMs).ok) roundSaved();
       else clock.pause(nowMs, "board-reading");
       return;
     }
     const decision = readManualDecision();
-    if (decision !== null && game.confirmManual(decision).ok) clock.resolve();
+    if (decision !== null && game.confirmManual(decision).ok) roundSaved();
     else clock.pause(nowMs, "manual-decision");
   };
 
   return {
     start() {
       const started = clock.start(now());
-      if (started) onChange("state");
+      if (started) {
+        resetWatch();
+        onChange("state");
+      }
       return started;
     },
     next() {
@@ -66,6 +111,8 @@ export function createRoundTimingController(deps: Readonly<{
     update() {
       const nowMs = now();
       const before = clock.tick(nowMs);
+      const spentMs = Math.max(0, lastRemainingMs - before.remainingMs);
+      lastRemainingMs = before.remainingMs;
       const game = bridge();
       const connected = game.snapshot().connected;
       if (before.phase === "running" && connected && !game.projectPending(nowMs).ok) {
@@ -77,12 +124,14 @@ export function createRoundTimingController(deps: Readonly<{
         if (readingUsable) clock.resume(nowMs);
       }
       const current = clock.snapshot();
+      if (current.phase === "running") watchHydro(spentMs);
       if (current.phase === "running" && current.expired) closeAtZero(nowMs);
       const after = clock.snapshot();
       onChange(after.phase === before.phase && after.round === before.round ? "tick" : "state");
     },
     reset() {
       clock.reset();
+      resetWatch();
       onChange("state");
     },
   };

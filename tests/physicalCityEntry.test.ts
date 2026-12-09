@@ -1,0 +1,99 @@
+import { expect, it, vi } from "vitest";
+import { crisisRounds, rollUnit } from "../src/application/city/cityRisk";
+import { defaultCityRules } from "../src/application/city/cityRules";
+import { mountEntry, nextRound, setupEntryHarness, startRound } from "./physicalConsoleEntryHarness";
+
+vi.mock("phaser", () => ({ default: { AUTO: 0, Scale: { FIT: 0, CENTER_BOTH: 0 }, Game: class {}, Scene: class {} } }));
+
+setupEntryHarness();
+
+type Entry = Awaited<ReturnType<typeof mountEntry>>;
+const stat = (element: Entry, id: string): string | null | undefined =>
+  element("#city-stats").children.find((child) => child.dataset.field === id)?.children[0]?.textContent;
+const decide = (element: Entry, hydro: number, battery: string): void => {
+  element("#physical-hydro").valueAsNumber = hydro;
+  element("#physical-battery").value = battery;
+  element("#physical-hydro").dispatchEvent(new Event("input"));
+};
+const closeRound = (element: Entry): void => {
+  startRound(element);
+  element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
+};
+const seedWhere = (accepts: (seed: number) => boolean): number => {
+  for (let seed = 1_000; seed < 100_000; seed += 1) if (accepts(seed)) return seed;
+  throw new Error("no seed");
+};
+
+it("starts with the initial city and nothing to build or buy", async () => {
+  const element = await mountEntry();
+
+  expect(stat(element, "population")).toBe("20 de 20");
+  expect(stat(element, "coins")).toBe("0");
+  expect(element("#city-alert").hidden).toBe(true);
+  expect(element("#city-action-build-residential").disabled).toBe(true);
+  expect(element("#city-action-upgrade-pv").disabled).toBe(true);
+  expect(element("#city-action-repair-hydro").disabled).toBe(true);
+});
+
+it("pays coins for a round that meets the objective and lets the group upgrade a station between rounds", async () => {
+  const element = await mountEntry();
+  decide(element, 3, "auto");
+  startRound(element);
+  expect(element("#city-action-upgrade-pv").disabled).toBe(true);
+  element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
+
+  expect(stat(element, "coins")).toBe("8");
+  expect(element("#city-action-upgrade-pv").disabled).toBe(false);
+  element("#city-action-upgrade-pv").dispatchEvent(new Event("click"));
+
+  expect(stat(element, "coins")).toBe("3");
+  expect(element("#city-message").textContent).toBe("Mejoraron la fotovoltaica.");
+  expect(element("#city-action-upgrade-pv").disabled).toBe(true);
+});
+
+it("ends the game after two rounds in a row without meeting the energy objective", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(seedWhere((seed) => !crisisRounds(seed, defaultCityRules).includes(1)));
+  const element = await mountEntry();
+  decide(element, 0, "idle");
+  closeRound(element);
+  expect(stat(element, "population")).toBe("15 de 20");
+  expect(element("#city-alert").dataset.level).toBe("warning");
+  nextRound(element);
+  closeRound(element);
+
+  expect(element("#round-clock").dataset.phase).toBe("completed");
+  expect(element("#city-alert").dataset.level).toBe("defeat");
+  expect(element("#round-start").hidden).toBe(true);
+  expect(element("#round-next").hidden).toBe(true);
+});
+
+it("warns about the city crisis when its round is revealed", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(seedWhere((seed) => crisisRounds(seed, defaultCityRules).includes(1)));
+  const element = await mountEntry();
+  decide(element, 3, "auto");
+  expect(element("#city-alert").hidden).toBe(true);
+  closeRound(element);
+  nextRound(element);
+
+  expect(element("#city-alert").dataset.level).toBe("crisis");
+});
+
+it("breaks the hydro plant after sustained maximum load and keeps it down until it is paid for", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(seedWhere((seed) => rollUnit(seed, 0, 0) < 0.8));
+  const element = await mountEntry();
+  decide(element, 3, "auto");
+  startRound(element);
+  await vi.advanceTimersByTimeAsync(5_500);
+  expect(element("#city-alert").hidden).toBe(true);
+
+  await vi.advanceTimersByTimeAsync(1_500);
+  expect(element("#city-alert").dataset.level).toBe("damage");
+  expect(element("#city-alert").textContent).toContain("6 monedas");
+
+  element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
+  expect(element("#city-alert").dataset.level).toBe("damage");
+  expect(element("#city-action-repair-hydro").disabled).toBe(true);
+});

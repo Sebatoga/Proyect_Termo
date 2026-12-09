@@ -1,5 +1,7 @@
 import type { HostAdapterSnapshot } from "../../infrastructure/host-adapter/hostAdapter.mjs";
 import { createPhysicalRoundSession } from "./createPhysicalRoundSession";
+import { applyCityRoundParams } from "./applyCityRoundParams";
+import type { CityRoundParams } from "./applyCityRoundParams";
 import { applyPhysicalRoundConditions } from "./applyPhysicalRoundConditions";
 import type { PhysicalRoundConditions } from "./applyPhysicalRoundConditions";
 export type { PhysicalRoundConditions } from "./applyPhysicalRoundConditions";
@@ -24,6 +26,7 @@ export type PhysicalHostBridgeSnapshot = Readonly<{
   acceptedSequence: number | null;
   pendingInput: boolean;
   roundSources: readonly PhysicalRoundSource[];
+  roundPlans: readonly (CityRoundParams | null)[];
   physical: PhysicalSessionSnapshot;
 }>;
 
@@ -51,6 +54,8 @@ export type PhysicalHostBridge = Readonly<{
   confirm: (nowMs: number) => PhysicalHostBridgeResponse;
   /** Timed close: saves the latest fresh board reading without waiting for the confirm button. */
   closeRound: (nowMs: number) => PhysicalHostBridgeResponse;
+  /** City gameplay: parameters of the round in progress; saved with the round when it closes. */
+  planRound: (params: CityRoundParams | null) => void;
   /** What the round would save with this decision; never changes the game. */
   projectManual: (decision: PhysicalDecision) => PhysicalRoundProjection | null;
   /** Same projection from the latest board reading; refuses missing or stale readings. */
@@ -120,6 +125,8 @@ export function createPhysicalHostBridge(
   let decisions: readonly PhysicalDecision[] = [];
   let overrides: readonly (PhysicalRoundConditions | null)[] = [];
   let roundSources: readonly PhysicalRoundSource[] = [];
+  let plans: readonly (CityRoundParams | null)[] = [];
+  let currentPlan: CityRoundParams | null = null;
 
   const snapshot = (): PhysicalHostBridgeSnapshot => ({
     provisional: true,
@@ -127,6 +134,7 @@ export function createPhysicalHostBridge(
     acceptedSequence,
     pendingInput: pending !== null,
     roundSources,
+    roundPlans: plans,
     physical: session.snapshot(),
   });
   const reject = (reason: PhysicalHostBridgeReason): PhysicalHostBridgeResponse => ({ ok: false, reason, state: snapshot() });
@@ -140,7 +148,9 @@ export function createPhysicalHostBridge(
   // Replays every committed decision with its overrides so a failed candidate never mutates the session.
   const replay = (decision: PhysicalDecision, override: PhysicalRoundConditions | null): PhysicalSession | null => {
     const roundIndex = session.snapshot().roundIndex;
-    const candidate = createPhysicalRoundSession(applyPhysicalRoundConditions(sessionOptions, [...overrides, override]));
+    const candidate = createPhysicalRoundSession(
+      applyCityRoundParams(applyPhysicalRoundConditions(sessionOptions, [...overrides, override]), [...plans, currentPlan]),
+    );
     if (!candidate.ok) return null;
     for (const committed of decisions) {
       if (!candidate.session.confirm(committed).ok) return null;
@@ -158,6 +168,8 @@ export function createPhysicalHostBridge(
     session = candidate;
     decisions = [...decisions, decision];
     overrides = [...overrides, override];
+    plans = [...plans, currentPlan];
+    currentPlan = null;
     roundSources = [...roundSources, source];
     return { ok: true, reason: "ROUND_RESOLVED", state: snapshot() };
   };
@@ -244,6 +256,7 @@ export function createPhysicalHostBridge(
     },
     confirm: (nowMs) => resolvePending(nowMs, true),
     closeRound: (nowMs) => resolvePending(nowMs, false),
+    planRound(params) { currentPlan = params; },
     projectManual: (decision) => project(decision, null, "manual"),
     projectPending(nowMs) {
       if (session.snapshot().roundIndex >= sessionOptions.rounds.length) return { ok: false, reason: "SESSION_COMPLETED" };
@@ -274,6 +287,8 @@ export function createPhysicalHostBridge(
       decisions = [];
       overrides = [];
       roundSources = [];
+      plans = [];
+      currentPlan = null;
       return { ok: true, reason: "SESSION_RESET", state: snapshot() };
     },
   } };
