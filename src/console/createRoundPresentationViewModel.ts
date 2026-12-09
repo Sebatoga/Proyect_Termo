@@ -2,6 +2,7 @@ import type { PhysicalHostBridgeSnapshot } from "../application/round-session/cr
 import type { PhysicalRoundRecord, PhysicalSessionOptions } from "../application/round-session/createPhysicalRoundSession";
 import { createRoundCounterfactual } from "../application/round-session/createRoundCounterfactual";
 import type { ScorecardMission, ScorecardReasonCode, ScorecardResult } from "../application/scorecard/scorecard.mjs";
+import type { CityGameOutcome } from "../application/city/resolveCityGameOutcome";
 import type { GameDashboardViewModel } from "./createGameDashboardViewModel";
 import { getProvisionalRoundCopyAt } from "./provisionalRoundCopy";
 
@@ -50,8 +51,10 @@ export function createRoundRevealViewModel(input: Readonly<{
   state: PhysicalHostBridgeSnapshot;
   dashboard: GameDashboardViewModel;
   events: readonly Readonly<{ explanation: string; label: string }>[];
+  /** The city rule ended the game before the sixth round. */
+  ended?: boolean;
 }>): RoundRevealViewModel {
-  const { state, dashboard, events } = input;
+  const { state, dashboard, events, ended = false } = input;
   const roundIndex = state.physical.roundIndex;
   const copy = getProvisionalRoundCopyAt(roundIndex);
   const live = dashboard.live.status;
@@ -62,6 +65,13 @@ export function createRoundRevealViewModel(input: Readonly<{
       : dashboard.input.mode === "device" && live === "valid"
         ? { kind: "board-provisional", label: "Datos del tablero en vivo: provisionales, sin validación científica." }
         : { kind: "simulated", label: "Escenario simulado: condiciones ficticias del juego y decisiones en la consola." };
+  if (ended) {
+    return {
+      key: "ended", completed: true, roundLabel: `Partida terminada en la ronda ${state.physical.history.length}`, title: "La ciudad se vació",
+      question: "", condition: "", nextCondition: "", data,
+      nextAction: "Dos rondas seguidas sin cumplir el objetivo energético: revisen la evaluación y pulsen «Reiniciar partida» para intentarlo de nuevo.",
+    };
+  }
   if (copy === null) {
     return {
       key: "completed", completed: true, roundLabel: `Seis rondas jugadas`, title: "Partida terminada", question: "", condition: "", nextCondition: "",
@@ -97,11 +107,30 @@ export function createMissionEvaluationViewModel(input: Readonly<{
   mission: ScorecardMission;
   history: readonly PhysicalRoundRecord[];
   counterfactual?: Readonly<{ snapshot: PhysicalHostBridgeSnapshot; scenario: PhysicalSessionOptions }> | null;
+  /** City game result; an exodus ends the game in defeat before the scorecard can evaluate six rounds. */
+  cityOutcome?: CityGameOutcome | undefined;
 }>): MissionEvaluationViewModel {
-  const { scorecard, mission, history, counterfactual } = input;
+  const { scorecard, mission, history, counterfactual, cityOutcome } = input;
   const { criticalCoverage, totalCoverage } = mission.thresholds;
   const sequence = `${history.length} de ${mission.expectedRounds} rondas resueltas. Umbrales provisionales de la misión: cobertura crítica ≥ ${percent(criticalCoverage)}, total ≥ ${percent(totalCoverage)} y sin incumplimiento ambiental atribuible.`;
   const failed = (code: ScorecardReasonCode) => scorecard.reasons.some((reason) => reason.code === code);
+  if (cityOutcome?.cause === "exodus") {
+    const shortRounds = criticalUnservedRounds(history);
+    return {
+      status: "defeat",
+      headline: `Derrota anticipada en la ronda ${cityOutcome.roundsResolved}: dos rondas seguidas sin cumplir el objetivo energético vaciaron la ciudad (resultado provisional, modelos no validados).`,
+      sequence,
+      criteria: [
+        { id: "critical", label: "Cobertura crítica", detail: "No evaluada: la partida terminó antes de la sexta ronda", met: null },
+        { id: "total", label: "Cobertura total", detail: "No evaluada: la partida terminó antes de la sexta ronda", met: null },
+        { id: "environment", label: "Caudal ecológico y ambiente", detail: "No evaluado", met: null },
+      ],
+      reasons: ["Dos rondas seguidas sin cumplir el objetivo energético de la ciudad: la población se fue."],
+      explanation: shortRounds.length > 0
+        ? [`Quedó carga crítica sin servicio en ${shortRounds.length === 1 ? "la ronda" : "las rondas"} ${shortRounds.join(", ")}.`]
+        : ["La carga crítica se atendió, pero la cobertura total no alcanzó el objetivo de la ronda."],
+    };
+  }
   if (scorecard.outcome === "incomplete") {
     const finished = history.length >= mission.expectedRounds;
     return {

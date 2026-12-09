@@ -2,16 +2,30 @@ import { describe, expect, it } from "vitest";
 import { createCity } from "../src/application/city/cityModel";
 import type { CityState } from "../src/application/city/cityModel";
 import { defaultCityRules } from "../src/application/city/cityRules";
-import type { CityGameSnapshot } from "../src/application/city/createCityGame";
+import type { CityGameSnapshot, CityRoundClose } from "../src/application/city/createCityGame";
+import type { CityGameOutcome } from "../src/application/city/resolveCityGameOutcome";
 import type { RoundClockPhase } from "../src/application/round-session/createRoundClock";
 import { createCityPanelViewModel } from "../src/console/createCityPanelViewModel";
 
 const rules = defaultCityRules;
-const panel = (patch: Partial<CityState> = {}, options: Partial<{ phase: RoundClockPhase; status: CityGameSnapshot["status"]; crisisRounds: readonly number[]; roundIndex: number }> = {}) =>
+type PanelOptions = Partial<{
+  phase: RoundClockPhase; status: CityGameSnapshot["status"]; crisisRounds: readonly number[]; roundIndex: number;
+  outcome: CityGameOutcome; seed: number; closes: readonly CityRoundClose[];
+}>;
+const panel = (patch: Partial<CityState> = {}, options: PanelOptions = {}) =>
   createCityPanelViewModel({
-    game: { city: { ...createCity(rules), ...patch }, status: options.status ?? "running", crisisRounds: options.crisisRounds ?? [], plan: null, lastClose: null },
+    game: {
+      city: { ...createCity(rules), ...patch }, status: options.status ?? "running", crisisRounds: options.crisisRounds ?? [], plan: null,
+      lastClose: options.closes?.at(-1) ?? null, closes: options.closes ?? [],
+    },
     rules, phase: options.phase ?? "ready", roundIndex: options.roundIndex ?? 0,
+    ...(options.outcome === undefined ? {} : { outcome: options.outcome }),
+    ...(options.seed === undefined ? {} : { seed: options.seed }),
   });
+const close: CityRoundClose = {
+  roundIndex: 0, objectiveMet: true, income: 8, surplusKWh: 0.12, buildings: { residential: 2, commercial: 1, industrial: 1 },
+  crisis: false, hydroDamaged: false, populationBefore: 20, populationAfter: 24,
+};
 const action = (model: ReturnType<typeof panel>, id: string) => {
   const found = model.actions.find((item) => item.id === id);
   if (found === undefined) throw new Error(`no action ${id}`);
@@ -24,7 +38,7 @@ describe("city panel", () => {
 
     expect(model.stats.map(({ id }) => id)).toEqual(["population", "coins", "surplus", "buildings", "demand", "streak"]);
     expect(model.stats.find(({ id }) => id === "population")?.value).toContain("20");
-    expect(model.stats.find(({ id }) => id === "buildings")?.value).toContain("2 viviendas");
+    expect(model.stats.find(({ id }) => id === "buildings")?.value).toBe("2 viviendas, 1 comercio, 1 industria");
   });
 
   it("lets the group build only between rounds and only with enough surplus energy", () => {
@@ -56,16 +70,40 @@ describe("city panel", () => {
 
   it("announces the crisis of the coming round and the people leaving", () => {
     expect(panel({}, { crisisRounds: [2, 4], roundIndex: 2 }).alert).toMatchObject({ level: "crisis" });
+    expect(panel({}, { crisisRounds: [2, 4], roundIndex: 2, phase: "review" }).alert?.text).toContain("próxima ronda");
+    expect(panel({}, { crisisRounds: [2, 4], roundIndex: 2, phase: "running" }).alert?.text).toContain("esta ronda");
     expect(panel({}, { crisisRounds: [2, 4], roundIndex: 1 }).alert).toBeNull();
     expect(panel({ failureStreak: 1 }).alert).toMatchObject({ level: "warning" });
   });
 
   it("closes the panel with the final result", () => {
     const lost = panel({ failureStreak: 2 }, { status: "defeat", phase: "completed" });
-    const won = panel({}, { status: "victory", phase: "completed" });
+    const won = panel({}, { status: "survived", phase: "completed", outcome: { status: "victory", cause: "scorecard", roundsResolved: 6 } });
 
     expect(lost.alert).toMatchObject({ level: "defeat" });
+    expect(lost.alert?.text).toContain("dos rondas seguidas");
     expect(won.alert).toMatchObject({ level: "victory" });
     expect(lost.actions.every(({ enabled }) => !enabled)).toBe(true);
+    expect(won.actions.every(({ enabled }) => !enabled)).toBe(true);
+  });
+
+  it("never claims victory for a surviving city that missed the mission scorecard (S8)", () => {
+    const missed = panel({}, { status: "survived", phase: "completed", outcome: { status: "defeat", cause: "scorecard", roundsResolved: 6 } });
+    const unverifiable = panel({}, { status: "survived", phase: "completed", outcome: { status: "incomplete", cause: "scorecard", roundsResolved: 6 } });
+
+    expect(missed.alert).toMatchObject({ level: "defeat" });
+    expect(missed.alert?.text).toContain("evaluación de la misión");
+    expect(unverifiable.alert).toMatchObject({ level: "incomplete" });
+  });
+
+  it("summarises the last saved round and shows the seed that replays the game (S6, S9)", () => {
+    const model = panel({ population: 24, coins: 8 }, { phase: "review", closes: [close], seed: 4242 });
+
+    expect(model.stats.find(({ id }) => id === "last")).toMatchObject({ label: "Ronda 1", value: "✓ Objetivo cumplido" });
+    expect(model.stats.find(({ id }) => id === "last")?.detail).toContain("20 → 24");
+    expect(model.stats.find(({ id }) => id === "seed")?.value).toBe("4242");
+    const failed = panel({ population: 18, failureStreak: 1 }, { phase: "review", closes: [{ ...close, objectiveMet: false, income: 0, populationAfter: 18 }] });
+    expect(failed.stats.find(({ id }) => id === "last")?.value).toBe("✗ Objetivo no cumplido");
+    expect(failed.stats.find(({ id }) => id === "last")?.detail).toContain("20 → 18");
   });
 });

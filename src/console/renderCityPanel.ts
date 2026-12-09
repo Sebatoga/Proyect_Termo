@@ -10,7 +10,7 @@ export type CityPanelTargets = Readonly<{
   actions: Readonly<Record<CityActionId, Readonly<{ button: HTMLButtonElement; detail: HTMLElement }>>>;
 }>;
 
-const ALERT_MARKS = { crisis: "⚡", damage: "⚠", warning: "▲", defeat: "■", victory: "★" } as const;
+const ALERT_MARKS = { crisis: "⚡", damage: "⚠", warning: "▲", defeat: "■", victory: "★", incomplete: "◇" } as const;
 
 export function collectCityPanelTargets(root: HTMLElement): CityPanelTargets | null {
   const find = <T extends HTMLElement>(id: string): T | null => root.querySelector<T>(`#${id}`);

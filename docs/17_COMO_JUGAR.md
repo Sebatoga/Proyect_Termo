@@ -152,9 +152,47 @@ recargar la página se pierde la partida.
 ### Escena de la red eléctrica
 
 Una miniatura muestra el sol y los paneles, el río dividido entre turbina y cauce, la batería
-(▲ carga, ▼ descarga) y seis edificios (● con suministro, ○ sin suministro). Se anima con los
-ajustes mientras corre el reloj y queda como «última ronda guardada» al cerrar. Las cifras
-siguen escritas debajo y el botón «Movimiento» la deja quieta.
+(▲ carga, ▼ descarga) y la ciudad real de la partida: hospital, agua potable y cada vivienda,
+comercio e industria construidos (● con suministro, ○ sin suministro, + recién construido, que
+se conecta en la ronda siguiente). Las luces siguen la parte atendida de la demanda efectiva de
+la ronda (con edificios, crisis y avería). La turbina averiada y las rondas de crisis se
+marcan. Se anima con los ajustes mientras corre el reloj y queda como «última ronda guardada»
+al cerrar. Las cifras siguen escritas debajo y el botón «Movimiento» la deja quieta.
+
+### Ciudad en vivo (ECO-112, reglas provisionales)
+
+Todos los valores siguientes son **parámetros de juego provisionales** (no mediciones ni
+resultados validados) y están en `src/application/city/cityRules.ts`.
+
+- **Objetivo energético de cada ronda:** cobertura crítica ≥ 80 % y total ≥ 70 % de la
+  demanda efectiva de esa ronda; lo recortado por la prioridad cuenta como no atendido.
+- **Ronda fallida:** la población baja un 25 % y la ronda no paga monedas. **Dos rondas
+  fallidas seguidas** terminan la partida en derrota en ese momento.
+- **Ronda cumplida:** comercio (3) e industria (5) pagan monedas en proporción a los
+  trabajadores (6 y 8 empleos); la población crece 4 hasta la capacidad de las viviendas
+  (10 por vivienda).
+- **Construir** (solo entre rondas) cuesta energía excedente: la energía de la ronda que no
+  se atendió ni se guardó en la batería. Vivienda 0,3 kWh (+3 kW críticos), comercio 0,5 kWh
+  (+5 kW no críticos), industria 0,8 kWh (+8 kW no críticos); la demanda añadida es permanente.
+- **Mejoras** (monedas, nivel máximo 3): fotovoltaica +25 % de área (5), hidroeléctrica +5
+  puntos de eficiencia (6), batería +0,5 kWh (4).
+- **Crisis:** dos de las rondas 2–6, elegidas con la semilla, multiplican la demanda ×1,35.
+- **Avería hidro:** tras 6 s seguidos con la consigna por encima de 0,75 m³/s se sortea el
+  daño con la semilla; probabilidad 0 hasta 50 % de la carga nominal (1,5 m³/s), ~5 % al
+  100 % y 80 % al 200 % (máximo del potenciómetro), interpolada. Si la carga sube después
+  se vuelve a sortear solo el riesgo adicional. La turbina averiada deja de generar el resto
+  de la ronda y en las siguientes hasta pagar 6 monedas.
+- **Semilla:** el panel «Tu ciudad» la muestra; `?semilla=N` en la dirección repite crisis y
+  sorteos para las mismas decisiones.
+- **Resultado final único:** derrota anticipada por éxodo; si la ciudad aguanta las seis
+  rondas decide la scorecard de la misión (victoria, derrota o no verificable).
+
+**Balance provisional (2026-12-09):** demanda base por ronda (crítica / no crítica, kW)
+22/10, 22/10, 28/12, 40/25, 30/15 y 40/20; batería inicial 0,8 kWh en Normal y 0,4 kWh en
+Difícil. En una simulación con semilla y jugadores simulados (evidencia ECO-112), un grupo
+pasivo nunca gana, uno que mantiene la turbina al máximo casi siempre pierde por averías y
+un grupo cuidadoso gana la mayoría de partidas; crecer la ciudad es posible y en Difícil es
+más arriesgado. No sustituye el playtesting con personas.
 
 **Advertencia:** esta lista expresa funciones requeridas, no una lista de compra.
 El hardware no ha sido seleccionado. El MVP excluye agua real, bombas, fuentes
@@ -332,6 +370,8 @@ la tarjeta. El equipo debe poder ver qué faltó y qué decisión podría revisa
 
 Una futura misión podrá declarar un colapso sostenido, pero su ventana y umbral
 deben estar impresos y probados. Un instante aislado no causa derrota automática.
+La ciudad en vivo (ECO-112) declara uno provisional: dos rondas seguidas sin cumplir
+el objetivo energético de la ronda terminan la partida en derrota anticipada.
 
 ### Partida incompleta
 

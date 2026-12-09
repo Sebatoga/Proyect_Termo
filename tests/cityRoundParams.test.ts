@@ -9,14 +9,14 @@ const decision: PhysicalDecision = { requestedM3s: 3, batteryMode: "auto" };
 const base = physicalScenario.rounds[0];
 if (base === undefined) throw new Error("no round");
 const baseParams: CityRoundParams = {
-  criticalDemandKW: base.criticalDemandKW, nonCriticalDemandKW: base.nonCriticalDemandKW, pvAreaM2: base.pv.areaM2,
+  criticalDemandKW: base.criticalDemandKW, nonCriticalDemandKW: base.nonCriticalDemandKW, pvAreaM2: base.pv.areaM2, pvCapacityJK: base.pv.capacityJK,
   hydroEfficiency: base.hydro.efficiency, hydroUptimeFraction: 1, batteryCapacityBonusKWh: 0,
 };
 
-const firstRound = (params: CityRoundParams | null): PhysicalRoundRecord => {
+const firstRound = (params: CityRoundParams | null, chosen: PhysicalDecision = decision): PhysicalRoundRecord => {
   const created = createPhysicalRoundSession(applyCityRoundParams(physicalScenario, [params]));
   if (!created.ok) throw new Error(created.reason);
-  const confirmed = created.session.confirm(decision);
+  const confirmed = created.session.confirm(chosen);
   const record = confirmed.state.history[0];
   if (!confirmed.ok || record === undefined) throw new Error("round failed");
   return record;
@@ -52,8 +52,10 @@ describe("city round parameters", () => {
   });
 
   it("adds battery capacity without creating energy", () => {
-    const baseline = firstRound(null);
-    const upgraded = firstRound({ ...baseParams, batteryCapacityBonusKWh: 1 });
+    // Idle battery: a bigger capacity alone must not change the stored energy.
+    const idle: PhysicalDecision = { requestedM3s: 3, batteryMode: "idle" };
+    const baseline = firstRound(null, idle);
+    const upgraded = firstRound({ ...baseParams, batteryCapacityBonusKWh: 1 }, idle);
 
     expect(upgraded.dispatch.energyKWh).toBeCloseTo(baseline.dispatch.energyKWh, 9);
     expect(upgraded.dispatch.soc).toBeCloseTo(baseline.dispatch.energyKWh / 2, 9);

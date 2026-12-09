@@ -4,27 +4,27 @@ import { PROVISIONAL_EVENT_KEYS } from "../application/round-session/provisional
 
 const conditions = {
   "base-demand": {
-    label: "Condición base", airC: 25, riverM3s: 4, criticalDemandKW: 40, nonCriticalDemandKW: 20, irradianceWm2: 1000,
+    label: "Condición base", airC: 25, riverM3s: 4, criticalDemandKW: 22, nonCriticalDemandKW: 10, irradianceWm2: 1000,
     explanation: "Con 4 m³/s de río y 1 m³/s ecológico, la turbina puede usar la consigna sin superar ese límite.",
   },
   "high-temperature": {
-    label: "Temperatura elevada", airC: 40, riverM3s: 4, criticalDemandKW: 40, nonCriticalDemandKW: 20, irradianceWm2: 1000,
+    label: "Temperatura elevada", airC: 40, riverM3s: 4, criticalDemandKW: 22, nonCriticalDemandKW: 10, irradianceWm2: 1000,
     explanation: "El aire a 40 °C modifica el balance térmico de la célula; su temperatura calculada se conserva para la ronda siguiente.",
   },
   "low-river": {
-    label: "Río bajo", airC: 25, riverM3s: 1.5, criticalDemandKW: 40, nonCriticalDemandKW: 20, irradianceWm2: 1000,
+    label: "Río bajo", airC: 25, riverM3s: 1.5, criticalDemandKW: 28, nonCriticalDemandKW: 12, irradianceWm2: 1000,
     explanation: "Con 1,5 m³/s, reservar 1 m³/s ecológico deja un máximo de 0,5 m³/s para turbina.",
   },
   "demand-peak": {
-    label: "Pico de demanda", airC: 25, riverM3s: 4, criticalDemandKW: 60, nonCriticalDemandKW: 40, irradianceWm2: 1000,
-    explanation: "La demanda sube a 60 kW crítica y 40 kW no crítica; el despacho prioriza la crítica.",
+    label: "Pico de demanda", airC: 25, riverM3s: 4, criticalDemandKW: 40, nonCriticalDemandKW: 25, irradianceWm2: 1000,
+    explanation: "La demanda sube a 40 kW crítica y 25 kW no crítica; el despacho prioriza la crítica.",
   },
   "reduced-light": {
-    label: "Luz reducida", airC: 25, riverM3s: 4, criticalDemandKW: 40, nonCriticalDemandKW: 20, irradianceWm2: 300,
+    label: "Luz reducida", airC: 25, riverM3s: 4, criticalDemandKW: 30, nonCriticalDemandKW: 15, irradianceWm2: 300,
     explanation: "La irradiancia supuesta baja a 300 W/m² y entra directamente al cálculo de potencia solar.",
   },
   "seeded-combination": {
-    label: "Combinación fija", airC: 40, riverM3s: 1.5, criticalDemandKW: 60, nonCriticalDemandKW: 40, irradianceWm2: 300,
+    label: "Combinación fija", airC: 40, riverM3s: 1.5, criticalDemandKW: 40, nonCriticalDemandKW: 20, irradianceWm2: 300,
     explanation: "Coinciden aire a 40 °C, río bajo, demanda alta y 300 W/m²; el caudal ecológico limita hidro y la luz reduce el aporte solar.",
   },
 } as const;
@@ -53,7 +53,7 @@ export const physicalScenario: PhysicalSessionOptions = {
     pv: { areaM2: 100, irradianceWm2: event.irradianceWm2, efficiencyRef: 0.2, betaPerK: 0.004, absorptivity: 0.9, convectionWm2K: 10, capacityJK: 1000000, airC: event.airC },
   })),
   initialCellC: 25,
-  battery: { energyKWh: 0.3, capacityKWh: 1, maxChargeKW: 30, maxDischargeKW: 30, chargeEfficiency: 0.9, dischargeEfficiency: 0.8 },
+  battery: { energyKWh: 0.8, capacityKWh: 1, maxChargeKW: 30, maxDischargeKW: 30, chargeEfficiency: 0.9, dischargeEfficiency: 0.8 },
 };
 
 export type PhysicalDifficulty = "normal" | "difficult";
@@ -61,6 +61,6 @@ export type PhysicalDifficulty = "normal" | "difficult";
 export function getPhysicalScenario(difficulty: PhysicalDifficulty): PhysicalSessionOptions {
   switch (difficulty) {
     case "normal": return physicalScenario;
-    case "difficult": return { ...physicalScenario, battery: { ...physicalScenario.battery, capacityKWh: 0.5, energyKWh: 0.15 } };
+    case "difficult": return { ...physicalScenario, battery: { ...physicalScenario.battery, capacityKWh: 0.5, energyKWh: 0.4 } };
   }
 }

@@ -46,7 +46,8 @@ export function crisisRounds(seed: number, rules: CityRules): readonly number[] 
   const pool = Array.from({ length: lastRound - firstRound + 1 }, (_, index) => firstRound + index);
   const picked: number[] = [];
   for (let pick = 0; pick < rounds; pick += 1) {
-    const index = Math.floor(rollUnit(seed, 0, 10 + pick) * pool.length);
+    // Round index -1 is reserved for game setup, so no hydro roll (rounds 0..n) can reuse these draws.
+    const index = Math.floor(rollUnit(seed, -1, pick) * pool.length);
     picked.push(...pool.splice(index, 1));
   }
   return picked.sort((left, right) => left - right);
@@ -54,7 +55,7 @@ export function crisisRounds(seed: number, rules: CityRules): readonly number[] 
 
 export function roundObjectiveMet(
   served: Readonly<{ criticalServedKW: number; criticalDemandKW: number; totalServedKW: number; totalDemandKW: number }>,
-  rules: CityRules,
+  rules: Pick<CityRules, "objective">,
 ): boolean {
   const covers = (servedKW: number, demandKW: number, threshold: number): boolean =>
     demandKW <= 0 || servedKW / demandKW >= threshold - TOLERANCE;

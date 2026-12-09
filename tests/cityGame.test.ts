@@ -37,7 +37,7 @@ describe("round plan from the city", () => {
     expect(plan).toMatchObject({ roundIndex: 0, crisis: false });
     expect(plan.params).toEqual({
       criticalDemandKW: baseRound(0).criticalDemandKW, nonCriticalDemandKW: baseRound(0).nonCriticalDemandKW,
-      pvAreaM2: baseRound(0).pv.areaM2, hydroEfficiency: baseRound(0).hydro.efficiency, hydroUptimeFraction: 1, batteryCapacityBonusKWh: 0,
+      pvAreaM2: baseRound(0).pv.areaM2, pvCapacityJK: baseRound(0).pv.capacityJK, hydroEfficiency: baseRound(0).hydro.efficiency, hydroUptimeFraction: 1, batteryCapacityBonusKWh: 0,
     });
   });
 
@@ -85,7 +85,8 @@ describe("round plan from the city", () => {
 
 describe("hydro damage", () => {
   it("cuts hydro for the rest of the round, keeps it out next round and only a paid repair restores it", () => {
-    const { cityGame, game } = setup(3, { coins: 0 });
+    // Nobody left to work in shops and factories: no coins, so the repair stays unaffordable.
+    const { cityGame, game } = setup(3, { coins: 0, population: 0 });
     cityGame.planRound();
     cityGame.damageHydro(0);
     expect(cityGame.snapshot().plan?.params.hydroUptimeFraction).toBe(0);
@@ -93,7 +94,6 @@ describe("hydro damage", () => {
     cityGame.closeRound();
 
     expect(cityGame.snapshot().city.hydroDamaged).toBe(true);
-    expect(cityGame.planRound().params.hydroUptimeFraction).toBe(0);
     expect(cityGame.repair()).toEqual({ ok: false, reason: "INSUFFICIENT_COINS" });
     expect(cityGame.planRound().params.hydroUptimeFraction).toBe(0);
   });
@@ -108,9 +108,9 @@ describe("hydro damage", () => {
 });
 
 describe("closing a round", () => {
-  it("pays coins, grows people and banks the surplus when the objective is met", () => {
+  it("pays coins, grows people and banks the unstored surplus when the objective is met", () => {
     const { play, cityGame } = setup(3);
-    const closed = play(strong);
+    const closed = play({ requestedM3s: 3, batteryMode: "discharge" });
 
     expect(closed.lastClose).toMatchObject({ objectiveMet: true, income: 8 });
     expect(closed.lastClose?.surplusKWh).toBeGreaterThan(0);
@@ -130,7 +130,7 @@ describe("closing a round", () => {
     expect(second.status).toBe("defeat");
   });
 
-  it("wins after the sixth round when the city survived", () => {
+  it("marks the city as survived after the sixth round without two failures in a row", () => {
     const easy = { ...physicalScenario, rounds: physicalScenario.rounds.map((round) => ({ ...round, criticalDemandKW: 10, nonCriticalDemandKW: 5 })) };
     const created = createPhysicalHostBridge({ session: easy, policy });
     if (!created.ok) throw new Error(created.reason);
@@ -143,6 +143,6 @@ describe("closing a round", () => {
       if (round < 5) expect(status).toBe("running");
     }
 
-    expect(status).toBe("victory");
+    expect(status).toBe("survived");
   });
 });

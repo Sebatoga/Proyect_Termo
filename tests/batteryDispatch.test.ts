@@ -125,3 +125,27 @@ describe("provisional battery and bus", () => {
     expect(dispatchBattery({ ...base, ...change })).toEqual({ ok: false, reason: "OVERFLOW" });
   });
 });
+
+describe("battery energy stays inside its physical range after rounding", () => {
+  it("never leaves a tiny negative energy after a full discharge, so the next round can still resolve", () => {
+    // Values from a replayed city game (ECO-112) where 0.4365959999999999 kWh drained to -5.55e-17.
+    const drained = dispatchBattery({
+      ...base, generationKW: 0, criticalDemandKW: 60, nonCriticalDemandKW: 40, dtS: 60, mode: "auto",
+      battery: { energyKWh: 0.4365959999999999, capacityKWh: 2, maxChargeKW: 30, maxDischargeKW: 30, chargeEfficiency: 0.9, dischargeEfficiency: 0.8 },
+    });
+    if (!drained.ok) throw new Error(drained.reason);
+
+    expect(drained.energyKWh).toBeGreaterThanOrEqual(0);
+    expect(dispatchBattery({ ...base, battery: { ...base.battery, capacityKWh: 2, energyKWh: drained.energyKWh } }).ok).toBe(true);
+  });
+
+  it("never exceeds capacity after a full charge", () => {
+    const filled = dispatchBattery({
+      ...base, generationKW: 500, criticalDemandKW: 0, nonCriticalDemandKW: 0, dtS: 60, mode: "auto",
+      battery: { energyKWh: 1.4999999999999, capacityKWh: 1.5, maxChargeKW: 30, maxDischargeKW: 30, chargeEfficiency: 0.9, dischargeEfficiency: 0.8 },
+    });
+    if (!filled.ok) throw new Error(filled.reason);
+
+    expect(filled.energyKWh).toBeLessThanOrEqual(1.5);
+  });
+});

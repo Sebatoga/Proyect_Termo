@@ -31,7 +31,8 @@ it("keeps difficulty editable after invalid input, then locks it until reset", a
   expect(difficulty.disabled).toBe(true);
   hydro.valueAsNumber = 3;
   form.dispatchEvent(new Event("submit", { cancelable: true }));
-  expect(history.children[0]?.textContent).toContain("0,29 kWh");
+  // Difficult battery: 0,5 kWh of capacity, full after the first round (Normal would show 1 kWh).
+  expect(history.children[0]?.textContent).toContain("(0,5 kWh)");
 
   difficulty.value = "normal";
   difficulty.dispatchEvent(new Event("change"));
@@ -49,7 +50,7 @@ it("keeps difficulty editable after invalid input, then locks it until reset", a
   hydro.valueAsNumber = 3;
   form.dispatchEvent(new Event("submit", { cancelable: true }));
   expect(difficulty.disabled).toBe(true);
-  expect(history.children[0]?.textContent).toContain("0,44 kWh");
+  expect(history.children[0]?.textContent).toContain("(1 kWh)");
 });
 
 it("locks difficulty at serial-session start and preserves the lock across disconnect", async () => {

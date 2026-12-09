@@ -28,7 +28,7 @@
         <h2 id="physical-title">Centro de control de la ciudad</h2>
         <section id="game-briefing" class="game-briefing" aria-labelledby="game-briefing-title">
           <h3 id="game-briefing-title">Misión</h3>
-          <p>Mantengan la ciudad con energía durante seis rondas sin secar el río. Ganan si al final atienden suficiente carga crítica y total y respetan el caudal ecológico; los umbrales provisionales aparecen en la evaluación.</p>
+          <p>Hagan crecer la ciudad mientras la mantienen con energía durante seis rondas de 2 minutos, sin secar el río. Cada ronda tiene un objetivo energético: si fallan dos seguidas, la población se va y pierden. Si la ciudad aguanta las seis, la evaluación de la misión decide la victoria. Todos los valores son provisionales.</p>
           <ol class="briefing-steps" aria-label="Cómo se juega cada ronda">
             <li><span class="briefing-icon" aria-hidden="true">1</span><span><strong>Lean</strong> la condición y la pregunta de la ronda.</span></li>
             <li><span class="briefing-icon" aria-hidden="true">2</span><span><strong>Decidan en la mesa</strong>: agua, batería y prioridad en el tablero.</span></li>
@@ -102,6 +102,7 @@
             <text id="scene-chip-river" class="scene-chip" x="155" y="260">–</text>
             <rect class="scene-house" x="290" y="232" width="54" height="34"/>
             <g class="scene-wheel"><circle class="scene-turbine-wheel" cx="317" cy="249" r="11"/><path class="scene-spokes" d="M317 238 V260 M306 249 H328"/></g>
+            <text class="scene-broken" x="317" y="226">✕ AVERIADA</text>
             <g id="scene-battery" class="scene-battery" data-state="idle">
               <rect class="scene-battery-cap" x="422" y="142" width="16" height="8"/>
               <rect class="scene-battery-body" x="400" y="150" width="60" height="76"/>
@@ -112,57 +113,11 @@
               <text id="scene-chip-battery" class="scene-chip" x="430" y="134">–</text>
             </g>
             <text class="scene-tag" x="610" y="112">CIUDAD</text>
+            <text class="scene-crisis" x="610" y="94">⚡ CRISIS</text>
             <text id="scene-chip-city" class="scene-chip" x="610" y="132">–</text>
-            <g id="scene-building-critical-1" class="scene-building" data-kind="critical" data-lit="false">
-              <title id="scene-title-critical-1"></title>
-              <rect class="scene-building-body" x="520" y="154" width="26" height="96"/>
-              <rect class="scene-windows" x="525" y="162" width="16" height="40"/>
-              <path class="scene-deco" d="M530 216 h6 v6 h6 v6 h-6 v6 h-6 v-6 h-6 v-6 h6z"/>
-              <text class="scene-nopower" x="533" y="132">✕</text>
-              <text id="scene-mark-critical-1" class="scene-mark" x="533" y="268">○</text>
-            </g>
-            <g id="scene-building-critical-2" class="scene-building" data-kind="critical" data-lit="false">
-              <title id="scene-title-critical-2"></title>
-              <rect class="scene-building-body" x="552" y="180" width="26" height="70"/>
-              <rect class="scene-windows" x="557" y="188" width="16" height="27"/>
-              <rect class="scene-deco" x="555" y="164" width="20" height="12"/><rect class="scene-deco" x="563" y="176" width="4" height="4"/>
-              <text class="scene-nopower" x="565" y="158">✕</text>
-              <text id="scene-mark-critical-2" class="scene-mark" x="565" y="268">○</text>
-            </g>
-            <g id="scene-building-noncritical-1" class="scene-building" data-kind="noncritical" data-lit="false">
-              <title id="scene-title-noncritical-1"></title>
-              <rect class="scene-building-body" x="584" y="194" width="26" height="56"/>
-              <rect class="scene-windows" x="589" y="202" width="16" height="20"/>
-              <path class="scene-deco" d="M597 194 V176 h12 v7 h-12"/>
-              <text class="scene-nopower" x="597" y="172">✕</text>
-              <text id="scene-mark-noncritical-1" class="scene-mark" x="597" y="268">○</text>
-            </g>
-            <g id="scene-building-noncritical-2" class="scene-building" data-kind="noncritical" data-lit="false">
-              <title id="scene-title-noncritical-2"></title>
-              <rect class="scene-building-body" x="616" y="206" width="26" height="44"/>
-              <rect class="scene-windows" x="621" y="214" width="16" height="14"/>
-              <rect class="scene-deco" x="615" y="224" width="28" height="6"/>
-              <text class="scene-nopower" x="629" y="184">✕</text>
-              <text id="scene-mark-noncritical-2" class="scene-mark" x="629" y="268">○</text>
-            </g>
-            <g id="scene-building-noncritical-3" class="scene-building" data-kind="noncritical" data-lit="false">
-              <title id="scene-title-noncritical-3"></title>
-              <rect class="scene-building-body" x="648" y="190" width="26" height="60"/>
-              <rect class="scene-windows" x="653" y="198" width="16" height="22"/>
-              <rect class="scene-deco" x="665" y="172" width="6" height="18"/>
-              <text class="scene-nopower" x="661" y="168">✕</text>
-              <text id="scene-mark-noncritical-3" class="scene-mark" x="661" y="268">○</text>
-            </g>
-            <g id="scene-building-noncritical-4" class="scene-building" data-kind="noncritical" data-lit="false">
-              <title id="scene-title-noncritical-4"></title>
-              <rect class="scene-building-body" x="680" y="202" width="26" height="48"/>
-              <rect class="scene-windows" x="685" y="210" width="16" height="16"/>
-              <circle class="scene-deco" cx="693" cy="196" r="6"/>
-              <text class="scene-nopower" x="693" y="180">✕</text>
-              <text id="scene-mark-noncritical-4" class="scene-mark" x="693" y="268">○</text>
-            </g>
+            <g id="scene-city" class="scene-city"></g>
           </svg>
-          <p class="dash-detail scene-howto">Cómo leerla: el sol y el río generan; la energía viaja por los cables hacia la batería y la ciudad; ● edificio con energía, ○ sin energía (✕).</p>
+          <p class="dash-detail scene-howto">Cómo leerla: el sol y el río generan; la energía viaja por los cables hacia la batería y la ciudad; ● edificio con energía, ○ sin energía (✕), + recién construido; con casas, comercios e industrias de su ciudad. La turbina tachada está averiada.</p>
           <ul class="scene-legend" aria-label="Datos de la escena">
             <li id="scene-pv-label"></li>
             <li id="scene-river-label"></li>
@@ -230,11 +185,11 @@
         </form>
         <details>
           <summary>Información avanzada opcional: parámetros ficticios</summary>
-          <p>Todos los números son estimaciones provisionales de gameplay, no mediciones. Cada ronda dura 60 s simulados y el grupo tiene 120 s reales para decidir (tiempo de decisión, no del modelo). Condición base: aire 25 °C, río 4 m³/s, irradiancia supuesta 1000 W/m², demanda crítica 40 kW y no crítica 20 kW.</p>
-          <p>Variantes respecto a la base: temperatura elevada, aire 40 °C; río bajo, 1,5 m³/s; pico de demanda, crítica 60 kW y no crítica 40 kW; luz reducida, irradiancia supuesta 300 W/m²; combinación fija, reúne las cuatro variantes. La combinación es predeterminada y reproducible, no un sorteo ni un balance validado.</p>
+          <p>Todos los números son estimaciones provisionales de gameplay, no mediciones. Cada ronda dura 60 s simulados y el grupo tiene 120 s reales para decidir (tiempo de decisión, no del modelo). Condición base: aire 25 °C, río 4 m³/s, irradiancia supuesta 1000 W/m². Demanda base de la ciudad inicial por ronda (crítica / no crítica): ronda 1: 22 / 10 kW; ronda 2: 22 / 10 kW; ronda 3: 28 / 12 kW; ronda 4: 40 / 25 kW; ronda 5: 30 / 15 kW; ronda 6: 40 / 20 kW. Los edificios nuevos y las crisis se suman a esta base.</p>
+          <p>Variantes respecto a la base: temperatura elevada, aire 40 °C; río bajo, 1,5 m³/s; pico de demanda, la mayor demanda de la partida; luz reducida, irradiancia supuesta 300 W/m²; combinación fija, reúne las cuatro variantes. La combinación es predeterminada y reproducible, no un sorteo ni un balance validado.</p>
           <p>El aire modifica la evolución térmica de la célula, cuya temperatura se conserva entre rondas; la irradiancia afecta la generación solar. El río limita la derivación para preservar el bypass ecológico; la demanda determina el servicio y el uso de batería. Valores constantes hidro: mínimo ecológico 1 m³/s, turbina máxima 3 m³/s, salto bruto 3 m (río de baja caída, ajustado para el balance del juego), coeficiente de pérdida 0,1 s²/m⁵, eficiencia 0,8, densidad 1000 kg/m³ y gravedad 9,81 m/s².</p>
-          <p>Panel: área 100 m², irradiancia supuesta (no procede de un sensor ni de un proxy), eficiencia de referencia 0,2, coeficiente térmico 0,004/K, absortividad 0,9, convección 10 W/(m²·K), capacidad térmica 1 000 000 J/K y célula inicialmente a 25 °C.</p>
-          <p>Batería: en Normal, capacidad 1 kWh y energía inicial 0,3 kWh; en Difícil, capacidad 0,5 kWh y energía inicial 0,15 kWh. En ambos modos, límites de carga y descarga 30 kW, eficiencias 0,9 y 0,8. Umbrales de ejemplo: cobertura crítica 80 % y total 70 %. No se modelan pérdidas de red ni inversor.</p>
+          <p>Panel: área 100 m², irradiancia supuesta (no procede de un sensor ni de un proxy), eficiencia de referencia 0,2, coeficiente térmico 0,004/K, absortividad 0,9, convección 10 W/(m²·K), capacidad térmica 1 000 000 J/K (crece con el área al mejorar la fotovoltaica) y célula inicialmente a 25 °C.</p>
+          <p>Batería: en Normal, capacidad 1 kWh y energía inicial 0,8 kWh; en Difícil, capacidad 0,5 kWh y energía inicial 0,4 kWh. En ambos modos, límites de carga y descarga 30 kW, eficiencias 0,9 y 0,8. Umbrales de ejemplo: cobertura crítica 80 % y total 70 %. No se modelan pérdidas de red ni inversor.</p>
         </details>
         <details>
           <summary>Política ficticia de interpretación de entradas del dispositivo</summary>
@@ -408,7 +363,17 @@
         </div>
         <div class="game-manual-body">
           <h3>1. Objetivo</h3>
-          <p>EcoGrid es cooperativo: todo el grupo gana o pierde junto. Durante seis rondas deben abastecer una ciudad con energía hidroeléctrica, solar y una batería, sin tomar del río más agua de la permitida. Al final, la evaluación revisa tres criterios: cobertura de la carga crítica (hospitales y servicios esenciales), cobertura total y cumplimiento ambiental. Terminar las seis rondas no basta: hay que cumplir los tres.</p>
+          <p>EcoGrid es cooperativo: todo el grupo gana o pierde junto. Durante seis rondas de 2 minutos deben abastecer y hacer crecer una ciudad con energía hidroeléctrica, solar y una batería, sin tomar del río más agua de la permitida. Cada ronda tiene un objetivo energético (cobertura crítica ≥ 80 % y total ≥ 70 % de la demanda de esa ronda): si no se cumple, parte de la población se va, y dos rondas fallidas seguidas terminan la partida en derrota. Si la ciudad aguanta las seis rondas, la evaluación revisa tres criterios de toda la partida: cobertura de la carga crítica (hospitales, agua y viviendas), cobertura total y cumplimiento ambiental. Aguantar las seis rondas no basta: hay que cumplir los tres.</p>
+          <h3>La ciudad</h3>
+          <ul>
+            <li><strong>Construir</strong> (solo entre rondas) cuesta <strong>energía excedente</strong>: la que sobró sin atenderse ni guardarse en la batería. Vivienda 0,3 kWh, comercio 0,5 kWh, industria 0,8 kWh. Cada edificio sube la demanda para siempre: vivienda +3 kW críticos, comercio +5 kW e industria +8 kW no críticos.</li>
+            <li><strong>Población:</strong> cada vivienda da lugar a 10 habitantes; la población crece 4 por ronda cumplida hasta llenar las viviendas y baja un 25 % en cada ronda fallida.</li>
+            <li><strong>Monedas:</strong> en cada ronda cumplida, cada comercio da 3 y cada industria 5, en proporción a los trabajadores disponibles (6 empleos por comercio, 8 por industria). Una ronda fallida no paga.</li>
+            <li><strong>Mejoras</strong> (entre rondas, hasta nivel 3): fotovoltaica +25 % de área (5 monedas), hidroeléctrica +5 puntos de eficiencia (6), batería +0,5 kWh (4).</li>
+            <li><strong>Crisis:</strong> dos de las rondas 2 a 6, fijadas por la semilla de la partida, suben toda la demanda ×1,35. La consola avisa al revelar esa ronda.</li>
+            <li><strong>Avería de la hidroeléctrica:</strong> si piden mucha agua de forma sostenida, la turbina se puede romper. Con el potenciómetro al máximo (200 % de la carga nominal de 1,5 m³/s) durante 6 segundos la probabilidad es 80 %; a la mitad (100 %) ronda el 5 %; por debajo de 0,75 m³/s no hay riesgo. Si se rompe, deja de generar el resto de la ronda y las siguientes hasta pagar la reparación (6 monedas).</li>
+            <li><strong>Semilla:</strong> el panel «Tu ciudad» muestra la semilla que fija crisis y averías. Abriendo la consola con <code>?semilla=</code> y ese número, las mismas decisiones repiten la misma partida.</li>
+          </ul>
           <h3>2. Preparación</h3>
           <ol>
             <li>Conecten el tablero por USB, abran esta consola en Chrome o Edge y pulsen «Conectar por USB».</li>
@@ -444,12 +409,13 @@
             <li><strong>Preparar el escenario:</strong> el facilitador ilumina la fotorresistencia en las rondas soleadas, la tapa en las de luz reducida y calienta el sensor con la mano en las de calor.</li>
             <li><strong>Discutir</strong> en la mesa uno o dos minutos: cuánta agua pedir, qué hacer con la batería y qué cargas proteger.</li>
             <li><strong>Ajustar</strong> el potenciómetro y los botones del tablero.</li>
-            <li><strong>Iniciar la ronda</strong> con «Iniciar ronda»: corre el reloj de 120 s y la proyección muestra qué pasaría con sus ajustes actuales.</li>
+            <li><strong>Iniciar la ronda</strong> con «Iniciar ronda»: corre el reloj de 120 s y la proyección muestra qué pasaría con sus ajustes actuales, si se cumpliría el objetivo de la ronda y cuánto excedente quedaría para construir.</li>
             <li><strong>Guardar:</strong> al llegar el reloj a cero se guarda sola la decisión que tengan (o antes, con el botón físico de confirmar). Si el tablero falla, el reloj se pausa sin penalizar.</li>
-            <li><strong>Observar</strong> el flujo fuentes → batería y bus → cargas, los LEDs y la explicación de causa y efecto, y pulsar «Siguiente ronda».</li>
+            <li><strong>Observar</strong> el flujo fuentes → batería y bus → cargas, los LEDs y la explicación de causa y efecto.</li>
+            <li><strong>Construir, mejorar o reparar</strong> en «Tu ciudad» si tienen excedente o monedas, y pulsar «Siguiente ronda».</li>
           </ol>
           <h3>6. Las seis rondas y la escena</h3>
-          <p>Una escena muestra el sol y los paneles, el río dividido entre turbina y cauce, la batería (▲ carga, ▼ descarga) y seis edificios (● con suministro, ○ sin suministro). Se anima con sus ajustes mientras corre el reloj; el botón «Movimiento» la deja quieta.</p>
+          <p>Una escena muestra el sol y los paneles, el río dividido entre turbina y cauce, la batería (▲ carga, ▼ descarga) y la ciudad: hospital, agua potable y cada vivienda, comercio e industria que tengan (● con suministro, ○ sin suministro, + recién construido, que se conecta en la ronda siguiente). Marca la turbina averiada y las rondas de crisis. Se anima con sus ajustes mientras corre el reloj; el botón «Movimiento» la deja quieta.</p>
           <div class="table-scroll"><table>
             <thead><tr><th scope="col">Ronda</th><th scope="col">Condición</th><th scope="col">Qué la complica</th></tr></thead>
             <tbody>
@@ -462,10 +428,12 @@
             </tbody>
           </table></div>
           <h3>7. Cómo se gana</h3>
-          <p>Al terminar la sexta ronda, la evaluación compara la cobertura crítica y la total con los umbrales provisionales de la misión y comprueba que no haya incumplimientos ambientales. Muestra cada criterio con ✓ o ✗, las razones y en qué rondas faltó energía crítica. Si faltan datos válidos, el resultado queda «no verificable»: no cuenta como victoria ni como derrota.</p>
+          <p>Dos rondas seguidas sin cumplir el objetivo energético terminan la partida en derrota en ese momento. Si la ciudad aguanta las seis rondas, la evaluación compara la cobertura crítica y la total de toda la partida con los umbrales provisionales de la misión y comprueba que no haya incumplimientos ambientales. Muestra cada criterio con ✓ o ✗, las razones y en qué rondas faltó energía crítica. Si faltan datos válidos, el resultado queda «no verificable»: no cuenta como victoria ni como derrota.</p>
           <h3>8. Consejos de estrategia</h3>
           <ul>
-            <li>Pedir agua suele convenir; en los ríos bajos el juego limita la turbina automáticamente.</li>
+            <li>Pedir agua da energía, pero mantener el potenciómetro muy alto arriesga la turbina; en los ríos bajos el juego limita la turbina automáticamente.</li>
+            <li>Construir sube la demanda para siempre: antes de crecer, piensen si podrán cumplir las rondas difíciles.</li>
+            <li>La energía que entra en la batería no cuenta como excedente: «descarga» o «inactiva» en una ronda holgada deja más energía para construir.</li>
             <li>Carguen la batería en las rondas tranquilas y úsenla en las difíciles; dejarla inactiva casi siempre lleva a perder.</li>
             <li>«Solo críticas» protege lo esencial pero baja la cobertura total; una prioridad intermedia suele equilibrar ambas.</li>
             <li>Lean la explicación de cada ronda: dice qué limitó la energía y por qué.</li>
@@ -482,7 +450,7 @@
             <li><strong>La ronda no avanza:</strong> revisen el LED de entradas y el cableado, sobre todo el sensor de temperatura.</li>
             <li><strong>Se desconectó el USB:</strong> reconecten y pulsen «Conectar por USB»; la partida se conserva.</li>
             <li><strong>Sin pantalla:</strong> jueguen con las cartas impresas y decidan en el tablero.</li>
-            <li><strong>Quieren repetir:</strong> pulsen «Reiniciar partida».</li>
+            <li><strong>Quieren repetir:</strong> pulsen «Reiniciar partida». Para repetir la misma partida, abran la consola con <code>?semilla=</code> y la semilla mostrada.</li>
           </ul>
         </div>
       </dialog>

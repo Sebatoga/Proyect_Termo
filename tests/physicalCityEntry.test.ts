@@ -95,5 +95,9 @@ it("breaks the hydro plant after sustained maximum load and keeps it down until 
 
   element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
   expect(element("#city-alert").dataset.level).toBe("damage");
-  expect(element("#city-action-repair-hydro").disabled).toBe(true);
+  expect(element("#city-action-repair-hydro").disabled).toBe(false);
+  element("#city-action-repair-hydro").dispatchEvent(new Event("click"));
+  expect(element("#city-message").textContent).toBe("Repararon la hidroeléctrica.");
+  const alert = element("#city-alert");
+  expect(alert.hidden || alert.dataset.level !== "damage").toBe(true);
 });

@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { PhysicalDecision } from "../src/application/round-session/createPhysicalRoundSession";
 import { createGridSceneViewModel } from "../src/console/createGridSceneViewModel";
+import type { SceneCity } from "../src/console/createGridSceneViewModel";
 import { physicalScenario } from "../src/console/physicalScenario";
 import { bridge, hostSnapshot } from "./physicalHostBridgeFixtures";
 
+const startCity: SceneCity = { buildings: { residential: 2, commercial: 1, industrial: 1 }, hydroDamaged: false, crisis: false };
 const projectionScene = (decision: PhysicalDecision, played = 0) => {
   const game = bridge();
   for (let round = 0; round < played; round += 1) game.confirmManual({ requestedM3s: 3, batteryMode: "auto" });
   const projection = game.projectManual(decision);
   const round = physicalScenario.rounds[game.snapshot().physical.roundIndex];
   if (projection === null || round === undefined) throw new Error("no projection");
-  return createGridSceneViewModel({ record: projection.record, round, irradianceWm2: round.pv.irradianceWm2, source: "projection", live: true });
+  return createGridSceneViewModel({ record: projection.record, round, irradianceWm2: round.pv.irradianceWm2, source: "projection", live: true, city: startCity });
 };
 
 describe("grid scene view model", () => {
@@ -31,7 +33,7 @@ describe("grid scene view model", () => {
 
     expect(scene.level).toBe("critical");
     expect(scene.flows.hydro).toBe(false);
-    expect(scene.buildings.filter(({ kind, lit }) => kind === "critical" && lit).length).toBeLessThan(2);
+    expect(scene.buildings.filter(({ kind, lit }) => kind === "critical" && lit).length).toBeLessThan(4);
     expect(scene.buildings.some(({ lit, mark }) => !lit && mark === "○")).toBe(true);
     expect(scene.caption).toContain("sin servicio");
   });
@@ -41,7 +43,7 @@ describe("grid scene view model", () => {
     const record = game.projectManual({ requestedM3s: 3, batteryMode: "auto" })?.record ?? null;
     const round = physicalScenario.rounds[0];
     if (round === undefined) throw new Error("no round");
-    const dim = createGridSceneViewModel({ record, round, irradianceWm2: 300, source: "projection", live: true });
+    const dim = createGridSceneViewModel({ record, round, irradianceWm2: 300, source: "projection", live: true, city: startCity });
 
     expect(dim.light).toBeCloseTo(0.3, 9);
     expect(dim.pvLabel).toContain("300");
@@ -72,16 +74,16 @@ describe("grid scene view model", () => {
     const result = game.projectPending(100);
     const round = physicalScenario.rounds[0];
     if (!result.ok || round === undefined) throw new Error("no projection");
-    const scene = createGridSceneViewModel({ record: result.projection.record, round, irradianceWm2: 1000, source: "projection", live: true });
+    const scene = createGridSceneViewModel({ record: result.projection.record, round, irradianceWm2: 1000, source: "projection", live: true, city: startCity });
 
-    expect(scene.buildings.filter(({ kind, lit }) => kind === "critical" && lit)).toHaveLength(2);
+    expect(scene.buildings.filter(({ kind, lit }) => kind === "critical" && lit)).toHaveLength(4);
     expect(scene.buildings.filter(({ kind, lit }) => kind === "noncritical" && lit)).toHaveLength(0);
   });
 
   it("shows only the known conditions, never invented values, when there is no record", () => {
     const round = physicalScenario.rounds[0];
     if (round === undefined) throw new Error("no round");
-    const scene = createGridSceneViewModel({ record: null, round, irradianceWm2: 1000, source: "none", live: false });
+    const scene = createGridSceneViewModel({ record: null, round, irradianceWm2: 1000, source: "none", live: false, city: startCity });
 
     expect(scene).toMatchObject({ source: "none", live: false, level: "none", light: 1 });
     expect(scene.battery).toMatchObject({ soc: null, state: "idle" });
@@ -90,5 +92,66 @@ describe("grid scene view model", () => {
     expect(scene.flows).toMatchObject({ pv: false, hydro: false, battery: "idle", city: false, intensity: 0 });
     expect(scene.chips).toMatchObject({ pv: "–", city: "–" });
     expect(scene.caption).toContain("Sin datos");
+  });
+});
+
+describe("skyline from the city (S7)", () => {
+  const record = () => {
+    const game = bridge();
+    const projection = game.projectManual({ requestedM3s: 3, batteryMode: "auto" });
+    if (projection === null) throw new Error("no projection");
+    return projection.record;
+  };
+  const round = physicalScenario.rounds[0];
+  if (round === undefined) throw new Error("no round");
+
+  it("draws the essential services plus every home, shop and factory the city has", () => {
+    const city: SceneCity = { buildings: { residential: 4, commercial: 2, industrial: 3 }, hydroDamaged: false, crisis: false };
+    const scene = createGridSceneViewModel({ record: null, round, irradianceWm2: 1000, source: "none", live: false, city });
+
+    expect(scene.buildings.map(({ type }) => type)).toEqual([
+      "service", "service", "residential", "residential", "residential", "residential", "commercial", "commercial", "industrial", "industrial", "industrial",
+    ]);
+    expect(scene.buildings.filter(({ kind }) => kind === "critical")).toHaveLength(6);
+    expect(new Set(scene.buildings.map(({ id }) => id)).size).toBe(scene.buildings.length);
+  });
+
+  it("lights buildings with the share of the effective demand that is served", () => {
+    const bigger = { ...round, criticalDemandKW: round.criticalDemandKW * 4, nonCriticalDemandKW: round.nonCriticalDemandKW * 4 };
+    const scene = createGridSceneViewModel({ record: record(), round: bigger, irradianceWm2: 1000, source: "projection", live: true, city: startCity });
+
+    expect(scene.buildings.some(({ lit }) => !lit)).toBe(true);
+    expect(scene.chips.city).not.toBe("6/6");
+  });
+
+  it("shows buildings built after a saved round as new and outside the supply count", () => {
+    const city: SceneCity = { ...startCity, fresh: { residential: 1, commercial: 0, industrial: 1 } };
+    const scene = createGridSceneViewModel({ record: record(), round, irradianceWm2: 1000, source: "saved", live: false, city });
+    const fresh = scene.buildings.filter((building) => building.fresh);
+
+    expect(fresh.map(({ id, lit, mark }) => ({ id, lit, mark }))).toEqual([
+      { id: "residential-3", lit: false, mark: "+" }, { id: "industrial-2", lit: false, mark: "+" },
+    ]);
+    expect(scene.chips.city).toBe("6/6");
+    expect(scene.caption).toContain("2 edificios nuevos se conectan en la próxima ronda");
+  });
+
+  it("marks a damaged turbine and a crisis round", () => {
+    const scene = createGridSceneViewModel({
+      record: null, round, irradianceWm2: 1000, source: "none", live: false, city: { ...startCity, hydroDamaged: true, crisis: true },
+    });
+
+    expect(scene).toMatchObject({ hydroDamaged: true, crisis: true });
+    expect(scene.chips.river).toBe("averiada");
+    expect(scene.river.label).toContain("averiada");
+    expect(scene.caption).toContain("Crisis");
+  });
+
+  it("speaks of a saved round's damage in the past, since a repair may have followed", () => {
+    const scene = createGridSceneViewModel({
+      record: record(), round, irradianceWm2: 1000, source: "saved", live: false, city: { ...startCity, hydroDamaged: true },
+    });
+
+    expect(scene.caption).toContain("se averió en esa ronda");
   });
 });
