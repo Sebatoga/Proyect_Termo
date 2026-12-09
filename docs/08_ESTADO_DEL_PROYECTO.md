@@ -37,10 +37,13 @@
 - Evidencia: [ECO112-1](../evidencias/ECO-112/ECO112-1-ciudad-en-vivo-2026-12-09.md).
   typecheck, Vitest 430/430, build, contraste y browser smoke PASS; recorrido real en
   navegador; smoke offline NO EJECUTADO (ruta `/tmp/opencode/` ausente).
-- **Bloqueo de balance:** con los parámetros provisionales todas las estrategias simuladas
-  pierden por éxodo y la ronda 6 no puede cumplir el objetivo. Falta la decisión de diseño
-  del usuario y playtesting. Pendientes también: revisión UX humana, prueba con tablero
-  (HW-HIL) y revisión científica. Nada de esto es validación científica ni de hardware.
+- **Balance provisional ajustado (ECO112-2):** demanda base por ronda y batería inicial
+  rebalanceadas sin tocar valores impresos en el póster; en simulación con semilla, el grupo
+  pasivo nunca gana, la turbina al máximo casi siempre pierde y el juego cuidadoso gana la
+  mayoría; crecer es posible y más arriesgado en Difícil. Evidencia:
+  [ECO112-2](../evidencias/ECO-112/ECO112-2-rebalanceo-2026-12-09.md). Se corrigió además
+  la inestabilidad térmica al mejorar la FV. Pendientes: playtest con personas, revisión UX,
+  prueba con tablero (HW-HIL) y revisión científica. Nada de esto es validación científica.
 
 ## ECO111-3 — escena animada de la red eléctrica, 2026-12-09
 
