@@ -4,6 +4,8 @@ export type CityRoundParams = Readonly<{
   criticalDemandKW: number;
   nonCriticalDemandKW: number;
   pvAreaM2: number;
+  /** Panel heat capacity; scales with the area (same thermal mass per m²), which also keeps the explicit thermal step stable. */
+  pvCapacityJK: number;
   hydroEfficiency: number;
   hydroUptimeFraction: number;
   batteryCapacityBonusKWh: number;
@@ -22,7 +24,7 @@ export function applyCityRoundParams(
         ...round,
         criticalDemandKW: city.criticalDemandKW,
         nonCriticalDemandKW: city.nonCriticalDemandKW,
-        pv: { ...round.pv, areaM2: city.pvAreaM2 },
+        pv: { ...round.pv, areaM2: city.pvAreaM2, capacityJK: city.pvCapacityJK },
         hydro: { ...round.hydro, efficiency: city.hydroEfficiency },
         hydroUptimeFraction: city.hydroUptimeFraction,
         batteryCapacityBonusKWh: city.batteryCapacityBonusKWh,

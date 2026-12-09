@@ -75,6 +75,7 @@ export function createCityGame(options: Readonly<{
         criticalDemandKW: (round.criticalDemandKW + demand.criticalKW - startingDemand.criticalKW) * factor,
         nonCriticalDemandKW: (round.nonCriticalDemandKW + demand.nonCriticalKW - startingDemand.nonCriticalKW) * factor,
         pvAreaM2: round.pv.areaM2 * effects.pvAreaMultiplier,
+        pvCapacityJK: round.pv.capacityJK * effects.pvAreaMultiplier,
         hydroEfficiency: Math.min(1, round.hydro.efficiency + effects.hydroEfficiencyBonus),
         hydroUptimeFraction: city.hydroDamaged ? 0 : 1,
         batteryCapacityBonusKWh: effects.batteryCapacityBonusKWh,

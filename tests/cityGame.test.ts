@@ -37,7 +37,7 @@ describe("round plan from the city", () => {
     expect(plan).toMatchObject({ roundIndex: 0, crisis: false });
     expect(plan.params).toEqual({
       criticalDemandKW: baseRound(0).criticalDemandKW, nonCriticalDemandKW: baseRound(0).nonCriticalDemandKW,
-      pvAreaM2: baseRound(0).pv.areaM2, hydroEfficiency: baseRound(0).hydro.efficiency, hydroUptimeFraction: 1, batteryCapacityBonusKWh: 0,
+      pvAreaM2: baseRound(0).pv.areaM2, pvCapacityJK: baseRound(0).pv.capacityJK, hydroEfficiency: baseRound(0).hydro.efficiency, hydroUptimeFraction: 1, batteryCapacityBonusKWh: 0,
     });
   });
 

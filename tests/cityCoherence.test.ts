@@ -163,3 +163,18 @@ describe("every seeded game can always resolve its next round (S8, S9)", () => {
     }
   });
 });
+
+describe("photovoltaic upgrades keep the panel model stable (S3, S8)", () => {
+  it("scales the panel heat capacity with its area, so a fully upgraded array still resolves every round", () => {
+    const game = createBridge();
+    const cityGame = createCityGame({ rules, seed: 29, scenario: physicalScenario, bridge: () => game, city: { ...createCity(rules), coins: 99 } });
+    for (let level = 0; level < 3; level += 1) expect(cityGame.upgrade("pv")).toMatchObject({ ok: true });
+    for (let round = 0; round < 6 && cityGame.snapshot().status === "running"; round += 1) {
+      const { params } = cityGame.planRound();
+      const base = physicalScenario.rounds[round]?.pv;
+      expect(params.pvCapacityJK / params.pvAreaM2).toBeCloseTo((base?.capacityJK ?? 0) / (base?.areaM2 ?? 1), 6);
+      expect(game.confirmManual({ requestedM3s: 3, batteryMode: "auto" }), `round ${round + 1}`).toMatchObject({ ok: true });
+      cityGame.closeRound();
+    }
+  });
+});

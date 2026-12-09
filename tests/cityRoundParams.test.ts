@@ -9,7 +9,7 @@ const decision: PhysicalDecision = { requestedM3s: 3, batteryMode: "auto" };
 const base = physicalScenario.rounds[0];
 if (base === undefined) throw new Error("no round");
 const baseParams: CityRoundParams = {
-  criticalDemandKW: base.criticalDemandKW, nonCriticalDemandKW: base.nonCriticalDemandKW, pvAreaM2: base.pv.areaM2,
+  criticalDemandKW: base.criticalDemandKW, nonCriticalDemandKW: base.nonCriticalDemandKW, pvAreaM2: base.pv.areaM2, pvCapacityJK: base.pv.capacityJK,
   hydroEfficiency: base.hydro.efficiency, hydroUptimeFraction: 1, batteryCapacityBonusKWh: 0,
 };
 
