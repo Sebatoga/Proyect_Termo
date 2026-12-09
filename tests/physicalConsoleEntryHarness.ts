@@ -67,7 +67,7 @@ export async function mountEntry(): Promise<(selector: string) => ElementStub> {
   };
   const root = element("#physical-simulation");
   root.querySelector = (selector: string) => element(selector);
-  vi.stubGlobal("document", { querySelector: element, createElement: () => new ElementStub(elements), addEventListener: () => undefined, removeEventListener: () => undefined });
+  vi.stubGlobal("document", { querySelector: element, createElement: () => new ElementStub(elements), createElementNS: () => new ElementStub(elements), addEventListener: () => undefined, removeEventListener: () => undefined });
   await import("../src/main");
   return element;
 }

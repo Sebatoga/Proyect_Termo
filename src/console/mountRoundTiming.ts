@@ -1,6 +1,7 @@
 import type { PhysicalHostBridge, PhysicalRoundProjection } from "../application/round-session/createPhysicalHostBridge";
 import type { PhysicalDecision, PhysicalRoundScenario, PhysicalSessionOptions } from "../application/round-session/createPhysicalRoundSession";
 import { createRoundClock } from "../application/round-session/createRoundClock";
+import { effectiveRoundAt } from "../application/round-session/effectiveRound";
 import type { RoundClockPauseReason, RoundClockPhase, RoundClockSnapshot } from "../application/round-session/createRoundClock";
 import { createGridSceneViewModel } from "./createGridSceneViewModel";
 import type { GridSceneViewModel } from "./createGridSceneViewModel";
@@ -34,7 +35,7 @@ export function mountRoundTiming(options: Readonly<{
   bridge: () => PhysicalHostBridge;
   scenario: () => PhysicalSessionOptions;
   readManualDecision: () => PhysicalDecision | null;
-  city: Pick<CityMount, "startRound" | "afterRound" | "roll" | "damaged" | "thresholdM3s" | "windowMs">;
+  city: Pick<CityMount, "startRound" | "afterRound" | "roll" | "damaged" | "thresholdM3s" | "windowMs" | "objective" | "sceneCity" | "ending">;
   onState: () => void;
   onStart: () => void;
 }>): RoundTiming {
@@ -47,7 +48,7 @@ export function mountRoundTiming(options: Readonly<{
     if (!deciding(clock.snapshot())) return null;
     const game = bridge();
     const state = game.snapshot();
-    const round = scenario().rounds[state.physical.roundIndex];
+    const round = effectiveRoundAt(scenario(), state, state.physical.roundIndex);
     if (round === undefined) return null;
     if (state.connected) {
       const result = game.projectPending(performance.now());
@@ -62,20 +63,24 @@ export function mountRoundTiming(options: Readonly<{
       return createGridSceneViewModel({
         record: projection?.record ?? null, round, irradianceWm2: projection?.conditions?.irradianceWm2 ?? round.pv.irradianceWm2,
         source: projection === null ? "none" : "projection", live: clock.snapshot().phase === "running",
+        city: city.sceneCity(bridge().snapshot().physical.roundIndex, false),
       });
     }
     const state = bridge().snapshot();
     const savedIndex = state.physical.history.length - 1;
     const saved = state.physical.history[savedIndex];
-    const savedRound = scenario().rounds[savedIndex];
+    const savedRound = effectiveRoundAt(scenario(), state, savedIndex);
     if (saved !== undefined && savedRound !== undefined) {
       const origin = state.roundSources[savedIndex];
       const irradianceWm2 = origin?.kind === "device" ? origin.conditions.irradianceWm2 : savedRound.pv.irradianceWm2;
-      return createGridSceneViewModel({ record: saved, round: savedRound, irradianceWm2, source: "saved", live: false });
+      return createGridSceneViewModel({ record: saved, round: savedRound, irradianceWm2, source: "saved", live: false, city: city.sceneCity(savedIndex, true) });
     }
-    const upcoming = scenario().rounds[state.physical.roundIndex];
+    const upcoming = effectiveRoundAt(scenario(), state, state.physical.roundIndex);
     return upcoming === undefined ? null
-      : createGridSceneViewModel({ record: null, round: upcoming, irradianceWm2: upcoming.pv.irradianceWm2, source: "none", live: false });
+      : createGridSceneViewModel({
+        record: null, round: upcoming, irradianceWm2: upcoming.pv.irradianceWm2, source: "none", live: false,
+        city: city.sceneCity(state.physical.roundIndex, false),
+      });
   };
   const requestedM3s = (): number | null => {
     const game = bridge();
@@ -85,9 +90,9 @@ export function mountRoundTiming(options: Readonly<{
   };
   const render = (): void => {
     const frame = decisionFrame();
-    renderRoundClock(targets, createRoundClockViewModel(clock.snapshot()));
+    renderRoundClock(targets, createRoundClockViewModel(clock.snapshot(), city.ending()));
     renderRoundProjection(targets, frame === null ? null
-      : createRoundProjectionViewModel({ projection: frame.projection, round: frame.round, reason: frame.reason }));
+      : createRoundProjectionViewModel({ projection: frame.projection, round: frame.round, reason: frame.reason, city: { objective: city.objective } }));
     const model = sceneModel(frame);
     if (model !== null) renderGridScene(scene, model);
   };

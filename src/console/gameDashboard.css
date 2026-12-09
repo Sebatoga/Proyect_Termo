@@ -273,6 +273,12 @@
 .scene-building[data-lit="true"] .scene-windows { fill: var(--warning); opacity: 1; }
 .scene-building[data-lit="true"] .scene-building-body { filter: drop-shadow(0 0 5px var(--warning)); }
 .scene-mark { fill: var(--text); font-size: 18px; text-anchor: middle; }
+.scene-building[data-type="residential"] .scene-building-body { stroke: var(--warning); stroke-width: 2; }
+.scene-building[data-fresh="true"] .scene-building-body { stroke-dasharray: 4 3; opacity: 0.7; filter: none; }
+.scene-building[data-fresh="true"] .scene-nopower { display: none; }
+.scene-broken, .scene-crisis { fill: var(--error); font-size: 14px; font-weight: 700; text-anchor: middle; display: none; }
+.grid-scene[data-damaged="true"] .scene-broken, .grid-scene[data-crisis="true"] .scene-crisis { display: block; }
+.grid-scene[data-damaged="true"] .scene-wheel { animation: none !important; opacity: 0.4; }
 
 @keyframes wire-flow { to { stroke-dashoffset: -32; } }
 @keyframes wire-flow-back { to { stroke-dashoffset: 32; } }

@@ -1,6 +1,8 @@
 import { createCityGame } from "../application/city/createCityGame";
-import type { CityGame } from "../application/city/createCityGame";
+import type { CityGame, CityGameSnapshot } from "../application/city/createCityGame";
 import { rollHydroDamage } from "../application/city/cityRisk";
+import { resolveCityGameOutcome } from "../application/city/resolveCityGameOutcome";
+import type { CityGameOutcome } from "../application/city/resolveCityGameOutcome";
 import type { HydroDamageRoll } from "../application/city/cityRisk";
 import type { BuildingKind, CityRules, UpgradeKind } from "../application/city/cityRules";
 import type { PhysicalHostBridge } from "../application/round-session/createPhysicalHostBridge";
@@ -9,6 +11,7 @@ import type { RoundClockPhase } from "../application/round-session/createRoundCl
 import { createCityPanelViewModel } from "./createCityPanelViewModel";
 import type { CityActionId } from "./createCityPanelViewModel";
 import { renderCityPanel } from "./renderCityPanel";
+import type { SceneCity } from "./createGridSceneViewModel";
 import type { CityPanelTargets } from "./renderCityPanel";
 
 export type CityMount = Readonly<{
@@ -18,6 +21,14 @@ export type CityMount = Readonly<{
   damaged: (uptimeFraction: number) => void;
   thresholdM3s: number;
   windowMs: number;
+  objective: CityRules["objective"];
+  /** City drawn in the scene: the saved round's buildings (plus newer ones) or the current city. */
+  sceneCity: (roundIndex: number, saved: boolean) => SceneCity;
+  /** exodus when two failed rounds in a row ended the game early. */
+  ending: () => "exodus" | null;
+  seed: () => number;
+  snapshot: () => CityGameSnapshot;
+  outcome: () => CityGameOutcome;
   render: () => void;
   reset: () => void;
 }>;
@@ -27,6 +38,8 @@ const REASONS = {
   INSUFFICIENT_COINS: "Faltan monedas.",
   MAX_LEVEL: "Ya está en el nivel máximo.",
   NOT_DAMAGED: "La hidroeléctrica no está dañada.",
+  ROUND_IN_PROGRESS: "Solo se construye, mejora o repara entre rondas.",
+  GAME_OVER: "La partida terminó; reinicien para jugar otra.",
 } as const;
 const DONE = {
   "build-residential": "Construyeron una vivienda.", "build-commercial": "Construyeron una zona comercial.", "build-industrial": "Construyeron una zona industrial.",
@@ -47,10 +60,23 @@ export function mountCityGame(options: Readonly<{
   const create = (): CityGame => createCityGame({ rules, seed: currentSeed, scenario: scenario(), bridge });
   let game = create();
 
+  const outcome = (): CityGameOutcome => {
+    const { physical } = bridge().snapshot();
+    return resolveCityGameOutcome({
+      cityStatus: game.snapshot().status, scorecardOutcome: physical.scorecard.outcome,
+      roundsResolved: physical.history.length, expectedRounds: scenario().rounds.length,
+    });
+  };
   const render = (): void => {
-    renderCityPanel(targets, createCityPanelViewModel({ game: game.snapshot(), rules, phase: phase(), roundIndex: bridge().snapshot().physical.roundIndex }));
+    renderCityPanel(targets, createCityPanelViewModel({
+      game: game.snapshot(), rules, phase: phase(), roundIndex: bridge().snapshot().physical.roundIndex, outcome: outcome(), seed: currentSeed,
+    }));
   };
   const act = (id: CityActionId): void => {
+    if (phase() !== "ready" && phase() !== "review") {
+      targets.message.textContent = REASONS.ROUND_IN_PROGRESS;
+      return;
+    }
     const [kind, name] = id.split("-") as ["build" | "upgrade" | "repair", string];
     const result = kind === "build" ? game.build(name as BuildingKind)
       : kind === "upgrade" ? game.upgrade(name as UpgradeKind)
@@ -72,6 +98,24 @@ export function mountCityGame(options: Readonly<{
     },
     thresholdM3s: rules.damage.nominalM3s * 0.5,
     windowMs: rules.damage.sustainedMs,
+    objective: rules.objective,
+    sceneCity(roundIndex, saved) {
+      const snapshot = game.snapshot();
+      const close = saved ? snapshot.closes[roundIndex] : undefined;
+      if (close === undefined) {
+        return { buildings: snapshot.city.buildings, hydroDamaged: snapshot.city.hydroDamaged, crisis: snapshot.crisisRounds.includes(roundIndex) };
+      }
+      const fresh = {
+        residential: Math.max(0, snapshot.city.buildings.residential - close.buildings.residential),
+        commercial: Math.max(0, snapshot.city.buildings.commercial - close.buildings.commercial),
+        industrial: Math.max(0, snapshot.city.buildings.industrial - close.buildings.industrial),
+      };
+      return { buildings: close.buildings, hydroDamaged: close.hydroDamaged, crisis: close.crisis, fresh };
+    },
+    ending: () => (game.snapshot().status === "defeat" ? "exodus" : null),
+    seed: () => currentSeed,
+    snapshot: () => game.snapshot(),
+    outcome,
     render,
     reset() {
       currentSeed = seed();

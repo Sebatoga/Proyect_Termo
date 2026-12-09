@@ -2,6 +2,7 @@ import { cityDemand, createCity, housingCapacity } from "../application/city/cit
 import type { BuildingKind, CityRules, UpgradeKind } from "../application/city/cityRules";
 import type { CityGameSnapshot } from "../application/city/createCityGame";
 import type { RoundClockPhase } from "../application/round-session/createRoundClock";
+import type { CityGameOutcome } from "../application/city/resolveCityGameOutcome";
 
 const number = (value: number): string => value.toLocaleString("es-CO", { maximumFractionDigits: 2 });
 
@@ -9,9 +10,9 @@ export const CITY_ACTION_IDS = [
   "build-residential", "build-commercial", "build-industrial", "upgrade-pv", "upgrade-hydro", "upgrade-battery", "repair-hydro",
 ] as const;
 export type CityActionId = `build-${BuildingKind}` | `upgrade-${UpgradeKind}` | "repair-hydro";
-export type CityStat = Readonly<{ id: "population" | "coins" | "surplus" | "buildings" | "demand" | "streak"; label: string; value: string; detail: string }>;
+export type CityStat = Readonly<{ id: "population" | "coins" | "surplus" | "buildings" | "demand" | "streak" | "last" | "seed"; label: string; value: string; detail: string }>;
 export type CityAction = Readonly<{ id: CityActionId; label: string; detail: string; enabled: boolean; reason: string }>;
-export type CityAlert = Readonly<{ level: "crisis" | "damage" | "warning" | "defeat" | "victory"; text: string }>;
+export type CityAlert = Readonly<{ level: "crisis" | "damage" | "warning" | "defeat" | "victory" | "incomplete"; text: string }>;
 export type CityPanelViewModel = Readonly<{ stats: readonly CityStat[]; actions: readonly CityAction[]; alert: CityAlert | null }>;
 
 const BUILDING_LABELS: Readonly<Record<BuildingKind, string>> = { residential: "vivienda", commercial: "zona comercial", industrial: "zona industrial" };
@@ -25,10 +26,15 @@ export function createCityPanelViewModel(input: Readonly<{
   rules: CityRules;
   phase: RoundClockPhase;
   roundIndex: number;
+  /** Single final result (city exodus or mission scorecard); absent while only the city is known. */
+  outcome?: CityGameOutcome;
+  seed?: number;
 }>): CityPanelViewModel {
-  const { game, rules, phase, roundIndex } = input;
+  const { game, rules, phase, roundIndex, seed } = input;
   const { city, status } = game;
+  const outcome = input.outcome ?? { status: status === "defeat" ? "defeat" : "running", cause: status === "defeat" ? "exodus" : null, roundsResolved: game.closes.length };
   const between = (phase === "ready" || phase === "review") && status === "running";
+  const last = game.lastClose;
   const demand = cityDemand(city, rules);
   const initial = cityDemand(createCity(rules), rules);
   const extra = { criticalKW: demand.criticalKW - initial.criticalKW, nonCriticalKW: demand.nonCriticalKW - initial.nonCriticalKW };
@@ -40,7 +46,16 @@ export function createCityPanelViewModel(input: Readonly<{
     { id: "surplus", label: "Energía excedente", value: `${number(city.surplusKWh)} kWh`, detail: "Se acumula con la energía que sobra y se gasta al construir." },
     { id: "buildings", label: "Edificios", value: `${city.buildings.residential} viviendas, ${city.buildings.commercial} comercios, ${city.buildings.industrial} industrias`, detail: "Cada edificio nuevo sube la demanda de forma permanente." },
     { id: "demand", label: "Demanda añadida", value: `+${number(extra.criticalKW)} kW críticos, +${number(extra.nonCriticalKW)} kW no críticos`, detail: "Sobre la ciudad inicial." },
-    { id: "streak", label: "Rondas fallidas seguidas", value: `${city.failureStreak} de ${rules.failureStreakToLose}`, detail: "Dos seguidas sin cumplir el objetivo energético pierden la partida." },
+    { id: "streak", label: "Rondas fallidas seguidas", value: `${city.failureStreak} de ${rules.failureStreakToLose}`, detail: `Objetivo de cada ronda: cobertura crítica ≥ ${number(rules.objective.criticalCoverage * 100)} % y total ≥ ${number(rules.objective.totalCoverage * 100)} %. Dos seguidas sin cumplirlo pierden la partida.` },
+    ...(last === null ? [] : [{
+      id: "last" as const, label: `Ronda ${last.roundIndex + 1}`,
+      value: last.objectiveMet ? "✓ Objetivo cumplido" : "✗ Objetivo no cumplido",
+      detail: `${last.objectiveMet ? `+${number(last.income)} monedas` : "sin monedas"}; +${number(last.surplusKWh)} kWh de excedente; habitantes ${number(last.populationBefore)} → ${number(last.populationAfter)}.`,
+    }]),
+    ...(seed === undefined ? [] : [{
+      id: "seed" as const, label: "Semilla de la partida", value: String(seed),
+      detail: "Fija las crisis y los sorteos de avería; con la misma semilla y las mismas decisiones se repite la partida.",
+    }]),
   ];
 
   const builds = (Object.keys(BUILDING_LABELS) as BuildingKind[]).map((kind): CityAction => {
@@ -72,17 +87,21 @@ export function createCityPanelViewModel(input: Readonly<{
     detail: city.hydroDamaged ? `Fuera de servicio; la reparación cuesta ${number(rules.repairCost)} monedas.` : "La hidroeléctrica funciona.",
   };
 
-  const alert: CityAlert | null = status === "defeat"
-    ? { level: "defeat", text: "Derrota: dos rondas seguidas sin cumplir el objetivo energético; la ciudad se vació." }
-    : status === "victory"
-      ? { level: "victory", text: "Victoria: la ciudad resistió las seis rondas." }
-      : city.hydroDamaged
-        ? { level: "damage", text: `La hidroeléctrica está dañada y no genera hasta pagar ${number(rules.repairCost)} monedas de reparación, aunque cambie la ronda.` }
-        : game.crisisRounds.includes(roundIndex)
-          ? { level: "crisis", text: `Crisis en la ciudad esta ronda: la demanda sube ×${number(rules.crisis.demandMultiplier)}.` }
-          : city.failureStreak > 0
-            ? { level: "warning", text: "La ronda anterior no cumplió el objetivo energético y la gente se está yendo; otra seguida y se pierde la partida." }
-            : null;
+  const alert: CityAlert | null = outcome.status === "defeat"
+    ? outcome.cause === "exodus"
+      ? { level: "defeat", text: "Derrota: dos rondas seguidas sin cumplir el objetivo energético; la población se fue y la ciudad se vació." }
+      : { level: "defeat", text: "La ciudad aguantó las seis rondas, pero la evaluación de la misión no se cumplió: revisen sus criterios." }
+    : outcome.status === "victory"
+      ? { level: "victory", text: "Victoria: la ciudad aguantó las seis rondas y la misión se cumplió (resultado provisional)." }
+      : outcome.status === "incomplete"
+        ? { level: "incomplete", text: "Partida terminada sin resultado verificable: faltan datos válidos para evaluarla." }
+        : city.hydroDamaged
+          ? { level: "damage", text: `La hidroeléctrica está dañada y no genera hasta pagar ${number(rules.repairCost)} monedas de reparación, aunque cambie la ronda.` }
+          : game.crisisRounds.includes(roundIndex)
+            ? { level: "crisis", text: `Crisis en la ciudad ${phase === "review" ? "en la próxima ronda" : "esta ronda"}: la demanda sube ×${number(rules.crisis.demandMultiplier)}.` }
+            : city.failureStreak > 0
+              ? { level: "warning", text: "La ronda anterior no cumplió el objetivo energético y parte de la población se fue; otra seguida y se pierde la partida." }
+              : null;
 
   return { stats, actions: [...builds, ...upgrades, repair], alert };
 }

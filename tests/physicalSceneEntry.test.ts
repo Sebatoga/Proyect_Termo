@@ -8,7 +8,12 @@ vi.mock("../src/application/city/cityRules", async (importOriginal) =>
 
 setupEntryHarness();
 
-const BUILDING_IDS = ["critical-1", "critical-2", "noncritical-1", "noncritical-2", "noncritical-3", "noncritical-4"];
+type Entry = Awaited<ReturnType<typeof mountEntry>>;
+/** Drawn skyline: one SVG group per building (title, body, windows, deco, ✕, mark). */
+const skyline = (element: Entry) => element("#scene-city").children.map((group) => ({
+  id: group.getAttribute("id"), type: group.getAttribute("data-type"), kind: group.getAttribute("data-kind"),
+  lit: group.getAttribute("data-lit"), mark: group.children[5]?.textContent,
+}));
 
 it("shows only the known conditions before the round starts", async () => {
   const element = await mountEntry();
@@ -16,7 +21,8 @@ it("shows only the known conditions before the round starts", async () => {
   expect(element("#grid-scene").dataset.source).toBe("none");
   expect(element("#grid-scene").dataset.live).toBe("false");
   expect(element("#scene-caption").textContent).toContain("Sin datos");
-  expect(BUILDING_IDS.map((id) => element(`#scene-mark-${id}`).textContent)).toEqual(Array(6).fill("○"));
+  expect(skyline(element).map(({ mark }) => mark)).toEqual(Array(6).fill("○"));
+  expect(skyline(element).map(({ type }) => type)).toEqual(["service", "service", "residential", "residential", "commercial", "industrial"]);
   expect(element("#scene-light").styleProperties.get("--light")).toBe("1");
 });
 
@@ -56,7 +62,7 @@ it("keeps the last saved round on screen, labelled as saved, once the round clos
   expect(element("#grid-scene").dataset.source).toBe("saved");
   expect(element("#grid-scene").dataset.live).toBe("false");
   expect(element("#scene-caption").textContent).toContain("Última ronda guardada");
-  expect(element("#scene-building-critical-1").dataset.kind).toBe("critical");
+  expect(skyline(element)[0]).toMatchObject({ id: "scene-building-service-1", kind: "critical" });
 });
 
 it("turns the motion off and on without touching the game", async () => {

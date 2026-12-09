@@ -93,7 +93,6 @@ describe("hydro damage", () => {
     cityGame.closeRound();
 
     expect(cityGame.snapshot().city.hydroDamaged).toBe(true);
-    expect(cityGame.planRound().params.hydroUptimeFraction).toBe(0);
     expect(cityGame.repair()).toEqual({ ok: false, reason: "INSUFFICIENT_COINS" });
     expect(cityGame.planRound().params.hydroUptimeFraction).toBe(0);
   });
@@ -108,9 +107,9 @@ describe("hydro damage", () => {
 });
 
 describe("closing a round", () => {
-  it("pays coins, grows people and banks the surplus when the objective is met", () => {
+  it("pays coins, grows people and banks the unstored surplus when the objective is met", () => {
     const { play, cityGame } = setup(3);
-    const closed = play(strong);
+    const closed = play({ requestedM3s: 3, batteryMode: "discharge" });
 
     expect(closed.lastClose).toMatchObject({ objectiveMet: true, income: 8 });
     expect(closed.lastClose?.surplusKWh).toBeGreaterThan(0);
@@ -130,7 +129,7 @@ describe("closing a round", () => {
     expect(second.status).toBe("defeat");
   });
 
-  it("wins after the sixth round when the city survived", () => {
+  it("marks the city as survived after the sixth round without two failures in a row", () => {
     const easy = { ...physicalScenario, rounds: physicalScenario.rounds.map((round) => ({ ...round, criticalDemandKW: 10, nonCriticalDemandKW: 5 })) };
     const created = createPhysicalHostBridge({ session: easy, policy });
     if (!created.ok) throw new Error(created.reason);
@@ -143,6 +142,6 @@ describe("closing a round", () => {
       if (round < 5) expect(status).toBe("running");
     }
 
-    expect(status).toBe("victory");
+    expect(status).toBe("survived");
   });
 });

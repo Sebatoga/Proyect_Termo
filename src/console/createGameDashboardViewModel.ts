@@ -1,3 +1,4 @@
+import { effectiveRoundAt } from "../application/round-session/effectiveRound";
 import type { PhysicalHostBridgeSnapshot } from "../application/round-session/createPhysicalHostBridge";
 import type { PhysicalSessionOptions } from "../application/round-session/createPhysicalRoundSession";
 import { interpretHostValues } from "../application/round-session/physicalHostPolicy";
@@ -86,7 +87,7 @@ function describeLive(host: HostAdapterSnapshot | null, policy: PhysicalHostPoli
 function describeFlows(state: PhysicalHostBridgeSnapshot, scenario: PhysicalSessionOptions): GameDashboardViewModel["flows"] {
   const index = state.physical.history.length - 1;
   const round = state.physical.history[index];
-  const scenarioRound = scenario.rounds[index];
+  const scenarioRound = effectiveRoundAt(scenario, state, index);
   if (round === undefined || scenarioRound === undefined) {
     return { level: "none", label: "Todavía no hay rondas confirmadas.", key: "none", stages: [], cards: [] };
   }

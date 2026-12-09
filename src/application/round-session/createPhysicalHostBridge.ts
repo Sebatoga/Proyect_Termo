@@ -27,6 +27,8 @@ export type PhysicalHostBridgeSnapshot = Readonly<{
   pendingInput: boolean;
   roundSources: readonly PhysicalRoundSource[];
   roundPlans: readonly (CityRoundParams | null)[];
+  /** City parameters of the round in progress (not yet saved). */
+  pendingPlan: CityRoundParams | null;
   physical: PhysicalSessionSnapshot;
 }>;
 
@@ -135,6 +137,7 @@ export function createPhysicalHostBridge(
     pendingInput: pending !== null,
     roundSources,
     roundPlans: plans,
+    pendingPlan: currentPlan,
     physical: session.snapshot(),
   });
   const reject = (reason: PhysicalHostBridgeReason): PhysicalHostBridgeResponse => ({ ok: false, reason, state: snapshot() });

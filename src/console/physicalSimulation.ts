@@ -16,6 +16,7 @@ import type { GameDashboardTargets } from "./renderGameDashboard";
 import type { PhysicalDecision } from "../application/round-session/createPhysicalRoundSession";
 import { defaultCityRules } from "../application/city/cityRules";
 import { mountCityGame } from "./mountCityGame";
+import { chooseSeed } from "./gameSeed";
 import { mountRoundTiming } from "./mountRoundTiming";
 import { collectCityPanelTargets } from "./renderCityPanel";
 import { collectGridSceneTargets } from "./renderGridScene";
@@ -148,7 +149,7 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
     state.roundSources.forEach((origin, index) => { if (origin.kind === "device" && !channels.has(index)) channels.set(index, lastChannel); });
     renderPhysicalSimulation(
       { progress, source, instruction, confirm, hydro, battery, empty, history, dashboard: dashboardTargets, reveal: revealTargets, evaluation: evaluationTargets },
-      { state, lastHost, scenario: difficulty.scenario(), channels, phase: timing.phase(), sourceMessage },
+      { state, lastHost, scenario: difficulty.scenario(), channels, phase: timing.phase(), sourceMessage, cityOutcome: city.outcome() },
     );
     timing.render();
     city.render();
@@ -162,7 +163,7 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
   });
   const city = mountCityGame({
     targets: cityTargets, rules: defaultCityRules, scenario: () => difficulty.scenario(), bridge: () => bridge,
-    phase: () => timing.phase(), seed: () => Date.now() >>> 0, onChange: () => render(bridge.snapshot()),
+    phase: () => timing.phase(), seed: () => chooseSeed(typeof location === "undefined" ? "" : location.search, Date.now()), onChange: () => render(bridge.snapshot()),
   });
   const timing = mountRoundTiming({
     targets: timingTargets, scene: sceneTargets, bridge: () => bridge, scenario: () => difficulty.scenario(), readManualDecision,
