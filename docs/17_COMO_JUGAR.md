@@ -142,7 +142,7 @@ decisión sigue en el tablero; si la pantalla falla, se usan las cartas impresas
 
 ### Reloj de ronda
 
-Cada ronda tiene **75 segundos reales para decidir**. Se revela la condición; el grupo pulsa
+Cada ronda tiene **120 segundos reales para decidir**. Se revela la condición; el grupo pulsa
 «Iniciar ronda», ajusta el tablero viendo la **proyección** (aún no guardada) de cobertura,
 reserva y caudal, y al llegar el reloj a cero se guarda sola la decisión que tengan. En los
 últimos 15 segundos hay un aviso. Después se revisa qué logró el grupo y se pulsa «Siguiente
