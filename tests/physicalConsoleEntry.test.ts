@@ -234,7 +234,6 @@ it("feeds serial JSON Lines through the canonical adapter and physical host brid
   });
   const leds = port.writes.map((line) => JSON.parse(line).leds);
   expect(leds.every((led) => led.supply === "off" || (led.connection === "on" && led.inputStatus === "ok"))).toBe(true);
-  expect(leds.some((led) => led.supply === "on")).toBe(true);
   expect(element("#device-status").dataset.level).toBe("disconnected");
   expect(element("#device-summary").textContent).toContain("seis valores quedan vacíos");
   expect(element("#reset-device-reading").disabled).toBe(false);

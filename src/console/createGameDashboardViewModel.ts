@@ -77,7 +77,7 @@ function describeLive(host: HostAdapterSnapshot | null, policy: PhysicalHostPoli
       { id: "temperature", label: "Temperatura del aire", value: `${number(reading.airC)} °C`, detail: "Afecta la temperatura y el rendimiento de la célula solar." },
       { id: "hydro", label: "Consigna hidro", value: `${number(reading.requestedM3s)} m³/s`, detail: `${percent(hydroSetpoint)} % del máximo de ${number(policy.maximumRequestedFlowM3s)} m³/s.` },
       { id: "battery", label: "Modo de batería", value: BATTERY_LABELS[reading.batteryMode], detail: "Cambia con el botón de batería del tablero." },
-      { id: "priority", label: "Prioridad de cargas", value: PRIORITY_LABELS[reading.loadPriority], detail: `Demanda no crítica × ${number(reading.nonCriticalFraction)}.` },
+      { id: "priority", label: "Prioridad de cargas", value: PRIORITY_LABELS[reading.loadPriority], detail: `Se atiende hasta el ${percent(reading.nonCriticalFraction)} % de la demanda no crítica; lo recortado cuenta como no atendido.` },
     ],
   };
 }
@@ -92,7 +92,8 @@ function describeFlows(state: PhysicalHostBridgeSnapshot, scenario: PhysicalSess
   const source = state.roundSources[index];
   const conditions = source?.kind === "device" ? source.conditions : null;
   const irradianceWm2 = conditions?.irradianceWm2 ?? scenarioRound.pv.irradianceWm2;
-  const nonCriticalDemandKW = conditions?.nonCriticalDemandKW ?? scenarioRound.nonCriticalDemandKW;
+  const nonCriticalDemandKW = scenarioRound.nonCriticalDemandKW;
+  const serviceFraction = conditions?.nonCriticalServiceFraction ?? 1;
   const { hydro, pv } = round.generation;
   const dispatch = round.dispatch;
   const { riverM3s, ecologicalMinimumM3s } = scenarioRound.hydro;
@@ -139,7 +140,10 @@ function describeFlows(state: PhysicalHostBridgeSnapshot, scenario: PhysicalSess
           { label: "Crítica", fill: ratio(dispatch.criticalServedKW, scenarioRound.criticalDemandKW), text: `${number(dispatch.criticalServedKW)} de ${number(scenarioRound.criticalDemandKW)} kW` },
           { label: "No crítica", fill: ratio(dispatch.nonCriticalServedKW, nonCriticalDemandKW), text: `${number(dispatch.nonCriticalServedKW)} de ${number(nonCriticalDemandKW)} kW` },
         ],
-        details: [`Generación renovable ${number(hydro.powerKW + pv.powerKW)} kW.`],
+        details: [
+          `Generación renovable ${number(hydro.powerKW + pv.powerKW)} kW.`,
+          ...(serviceFraction < 1 ? [`Prioridad: se recortó al ${percent(serviceFraction)} % la carga no crítica; lo recortado cuenta como no atendido.`] : []),
+        ],
       },
     ],
   };

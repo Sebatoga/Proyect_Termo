@@ -18,7 +18,7 @@ it("runs the console example through six decisions and starts a fresh session", 
   const restarted = createPhysicalRoundSession(physicalScenario);
   if (!restarted.ok) throw new Error(restarted.reason);
   expect(restarted.session.snapshot().roundIndex).toBe(0);
-  expect(restarted.session.snapshot().batteryEnergyKWh).toBe(2);
+  expect(restarted.session.snapshot().batteryEnergyKWh).toBe(physicalScenario.battery.energyKWh);
 });
 
 it("applies the six event conditions to the models and reproduces the same run", () => {

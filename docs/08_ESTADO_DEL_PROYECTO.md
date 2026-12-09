@@ -24,6 +24,15 @@
   ambas caras de placa y cableado con la alimentación desconectada. No compartir
   contraseñas. Después se podrá completar identificación y G1; eso precede al flash.
 
+## ECO202-3 — balance provisional, 2026-12-09
+
+- La prioridad ya no quita demanda del cálculo: lo recortado cuenta como no atendido.
+- Parámetros de juego: salto hidro 3 m, batería 1 kWh con 0,3 kWh iniciales.
+- Simulación: estrategias ingenuas pierden; máximo hidro + batería automática con
+  prioridad confort o equilibrada gana por poco (≈ 71–73 % total). Falta probarlo con
+  el tablero y con jugadores. Evidencia:
+  [ECO202-3](../evidencias/ECO-202/ECO202-3-balance-provisional-2026-12-09.md).
+
 ## ECO109-28 — partida de seis rondas con el tablero real, 2026-12-09
 
 - Con el responsable de hardware: divisor LDR verificado en **10 kΩ**, firmware

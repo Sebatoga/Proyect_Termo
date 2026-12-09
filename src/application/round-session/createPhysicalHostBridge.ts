@@ -62,7 +62,7 @@ export type PhysicalHostBridgeCreation =
 export type PhysicalRoundConditions = Readonly<{
   airC: number;
   irradianceWm2: number;
-  nonCriticalDemandKW: number;
+  nonCriticalServiceFraction: number;
 }>;
 
 type PendingInput = Readonly<{
@@ -99,7 +99,7 @@ function applyOverrides(
       return {
         ...round,
         pv: { ...round.pv, airC: override.airC, irradianceWm2: override.irradianceWm2 },
-        nonCriticalDemandKW: override.nonCriticalDemandKW,
+        nonCriticalServiceFraction: override.nonCriticalServiceFraction,
       };
     }),
   };
@@ -165,8 +165,6 @@ export function createPhysicalHostBridge(
   };
 
   const mapInput = (host: HostAdapterSnapshot): Readonly<{ decision: PhysicalDecision; override: PhysicalRoundConditions }> | null => {
-    const round = sessionOptions.rounds[session.snapshot().roundIndex];
-    if (!round) return null;
     const reading = interpretHostValues(policy, host.values);
     if (!reading) return null;
     return {
@@ -174,7 +172,7 @@ export function createPhysicalHostBridge(
       override: {
         airC: reading.airC,
         irradianceWm2: reading.irradianceWm2,
-        nonCriticalDemandKW: round.nonCriticalDemandKW * reading.nonCriticalFraction,
+        nonCriticalServiceFraction: reading.nonCriticalFraction,
       },
     };
   };

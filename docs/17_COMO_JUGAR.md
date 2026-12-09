@@ -121,7 +121,7 @@ modelos, cantidades finales, tolerancias y conexiones quedan sujetos a G1.
 | Sensor de temperatura | temperatura del aire de la ronda (afecta el rendimiento solar) |
 | Potenciómetro | caudal pedido a la turbina; el caudal ecológico del río siempre se respeta |
 | Botón de batería | rota inactiva → carga → descarga |
-| Botón de prioridad | rota solo críticas → equilibrada → confort (cuánta demanda no crítica se atiende) |
+| Botón de prioridad | rota solo críticas → equilibrada → confort (cuánta demanda no crítica se atiende; lo recortado cuenta como no atendido, así que recortar protege la batería pero baja la cobertura total) |
 | Botón de confirmar | resuelve la ronda con las lecturas de ese momento |
 | LED de conexión | encendido mientras la consola está conectada |
 | LED de entradas | alguna lectura es inválida: la ronda no se puede confirmar |

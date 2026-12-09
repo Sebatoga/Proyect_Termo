@@ -46,9 +46,9 @@ describe("game dashboard view model", () => {
   });
 
   it.each([
-    { requestedM3s: 0.15, level: "attention" },
+    { requestedM3s: 1, level: "attention" },
     { requestedM3s: 0, level: "critical" },
-    { requestedM3s: 1, level: "normal" },
+    { requestedM3s: 3, level: "normal" },
   ] as const)("classifies a round with $requestedM3s m³/s as $level", ({ requestedM3s, level }) => {
     const bridge = newBridge();
     bridge.confirmManual({ requestedM3s, batteryMode: "idle" });
@@ -101,7 +101,7 @@ describe("game dashboard view model", () => {
     { name: "before any round", decisions: [], expected: { supply: false, reserveAlert: false } },
     { name: "critical load served", decisions: [{ requestedM3s: 1, batteryMode: "idle" }], expected: { supply: true, reserveAlert: false } },
     { name: "critical load unserved", decisions: [{ requestedM3s: 0, batteryMode: "idle" }], expected: { supply: false, reserveAlert: true } },
-    { name: "battery below its starting reserve", decisions: [{ requestedM3s: 0.15, batteryMode: "discharge" }], expected: { supply: true, reserveAlert: true } },
+    { name: "battery below its starting reserve", decisions: [{ requestedM3s: 1, batteryMode: "discharge" }], expected: { supply: true, reserveAlert: true } },
   ] as const)("derives board LEDs $name", ({ decisions, expected }) => {
     const bridge = newBridge();
     for (const decision of decisions) bridge.confirmManual(decision);

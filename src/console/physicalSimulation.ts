@@ -116,14 +116,14 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
       const device = roundSource?.kind === "device" ? roundSource : null;
       const channel = channels.get(index) ?? "pasted-lines";
       item.dataset.source = device ? channel : "manual";
-      const nonCriticalDemandKW = device ? device.conditions.nonCriticalDemandKW : physicalScenario.rounds[index].nonCriticalDemandKW;
+      const nonCriticalDemandKW = physicalScenario.rounds[index].nonCriticalDemandKW;
       const mode = { idle: "inactiva", auto: "automático", charge: "carga", reserve: "reserva", discharge: "descarga" }[round.decision.batteryMode];
       const origin = device
         ? `Origen: ${CHANNEL_LABELS[channel]}, secuencia ${device.sequence}, calibración declarada «${device.calibrationVersion}».`
         : "Origen: decisión manual en la consola (respaldo).";
       item.textContent = `Ronda ${index + 1}, ${roundEvent.label}: consigna ${number(round.decision.requestedM3s)} m³/s (derivación ${number(round.generation.hydro.turbineM3s)} m³/s, bypass ${number(round.generation.hydro.bypassM3s)} m³/s), batería ${mode}. ${origin} Resultados provisionales: generación hidro ${number(round.generation.hydro.powerKW)} kW y solar ${number(round.generation.pv.powerKW)} kW; servicio crítico ${number(round.dispatch.criticalServedKW)} de ${number(physicalScenario.rounds[index].criticalDemandKW)} kW y no crítico ${number(round.dispatch.nonCriticalServedKW)} de ${number(nonCriticalDemandKW)} kW; SOC ${number(round.dispatch.soc * 100)} % (${number(round.dispatch.energyKWh)} kWh); célula ${number(round.generation.pv.nextCellC)} °C.`;
       const conditions = device
-        ? `El dispositivo fijó las condiciones con la política provisional: aire ${number(device.conditions.airC)} °C, irradiancia de escenario ${number(device.conditions.irradianceWm2)} W/m² elegida por banda del proxy de luz (no es una medición) y demanda no crítica ${number(device.conditions.nonCriticalDemandKW)} kW según la prioridad.`
+        ? `El dispositivo fijó las condiciones con la política provisional: aire ${number(device.conditions.airC)} °C, irradiancia de escenario ${number(device.conditions.irradianceWm2)} W/m² elegida por banda del proxy de luz (no es una medición) y atención de hasta el ${number(device.conditions.nonCriticalServiceFraction * 100)} % de la demanda no crítica según la prioridad (lo recortado cuenta como no atendido).`
         : roundEvent.explanation;
       const batteryEffect = round.dispatch.chargeKW > 0
         ? `La batería absorbió ${number(round.dispatch.chargeKW)} kW del excedente.`

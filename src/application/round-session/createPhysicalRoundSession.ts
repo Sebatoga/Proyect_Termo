@@ -14,6 +14,8 @@ export type PhysicalRoundScenario = Readonly<{
   pv: Omit<PvInput, "cellC" | "dtS">;
   criticalDemandKW: number;
   nonCriticalDemandKW: number;
+  /** Share of the non-critical demand the players choose to serve (default 1); shed load still counts as unserved. */
+  nonCriticalServiceFraction?: number;
   dtS: number;
 }>;
 export type PhysicalDecision = Readonly<{ requestedM3s: number; batteryMode: BatteryDispatchInput["mode"] }>;
@@ -92,7 +94,7 @@ export function createPhysicalRoundSession(options: PhysicalSessionOptions): Phy
       if (!generation.ok) return reject(generation.source, generation.reason);
       const dispatch = dispatchBattery({
         generationKW: generation.hydro.powerKW + generation.pv.powerKW,
-        criticalDemandKW: round.criticalDemandKW, nonCriticalDemandKW: round.nonCriticalDemandKW,
+        criticalDemandKW: round.criticalDemandKW, nonCriticalDemandKW: round.nonCriticalDemandKW * (round.nonCriticalServiceFraction ?? 1),
         dtS: round.dtS, mode: decision.batteryMode, battery: { ...battery, energyKWh: state.batteryEnergyKWh },
       });
       if (!dispatch.ok) return reject("battery", dispatch.reason);

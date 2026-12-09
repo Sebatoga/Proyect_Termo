@@ -72,8 +72,9 @@ describe("physical host bridge", () => {
     expect(round?.generation.hydro.turbineM3s).toBeCloseTo(1.2, 12);
     expect(round?.generation.pv.powerKW).toBeCloseTo(expectedPvKW, 12);
     expect(round?.generation.pv.nextCellC).toBeCloseTo(expectedNextCellC, 10);
-    expect(round?.dispatch.energyKWh).toBe(2);
-    expect(round?.dispatch.nonCriticalServedKW).toBe(10);
+    expect(round?.dispatch.energyKWh).toBe(physicalScenario.battery.energyKWh);
+    const availableKW = (round?.generation.hydro.powerKW ?? 0) + (round?.generation.pv.powerKW ?? 0);
+    expect(round?.dispatch.nonCriticalServedKW).toBeCloseTo(Math.max(0, Math.min(10, availableKW - 40)), 10);
   });
 
   it.each([
@@ -86,8 +87,10 @@ describe("physical host bridge", () => {
     const result = game.confirm(120);
     if (!result.ok) throw new Error(result.reason);
 
-    expect(result.state.physical.history[0]?.scorecardRound.demand.total)
-      .toBeCloseTo((40 + 20 * expectedFraction) / 60, 12);
+    const [round] = result.state.physical.history;
+    expect(round?.scorecardRound.demand.total).toBeCloseTo((40 + 20) / 60, 12);
+    expect(round?.dispatch.nonCriticalServedKW).toBeLessThanOrEqual(20 * expectedFraction + 1e-9);
+    expect(result.state.roundSources[0]).toMatchObject({ conditions: { nonCriticalServiceFraction: expectedFraction } });
   });
 
   it("rejects a replayed host sequence without changing the physical state", () => {
@@ -204,7 +207,7 @@ describe("physical host bridge", () => {
     expect(game.snapshot().roundSources).toEqual([
       {
         kind: "device", sequence: 1, calibrationVersion: "sim-host-policy-v1",
-        conditions: { airC: 24.5, irradianceWm2: 300, nonCriticalDemandKW: 10 },
+        conditions: { airC: 24.5, irradianceWm2: 300, nonCriticalServiceFraction: 0.5 },
       },
       { kind: "manual" },
     ]);

@@ -49,9 +49,9 @@ export const physicalScenario: PhysicalSessionOptions = {
   mission: { schemaVersion: "scorecard-mission/v1", id: "ejemplo", expectedRounds: 6, thresholds: { criticalCoverage: 0.8, totalCoverage: 0.7 } },
   rounds: physicalEvents.map((event, index) => ({
     id: `ronda-${index + 1}`, dtS: 60, criticalDemandKW: event.criticalDemandKW, nonCriticalDemandKW: event.nonCriticalDemandKW,
-    hydro: { riverM3s: event.riverM3s, ecologicalMinimumM3s: 1, turbineMaximumM3s: 3, grossHeadM: 20, lossS2PerM5: 0.1, efficiency: 0.8, densityKgM3: 1000, gravityMs2: 9.81 },
+    hydro: { riverM3s: event.riverM3s, ecologicalMinimumM3s: 1, turbineMaximumM3s: 3, grossHeadM: 3, lossS2PerM5: 0.1, efficiency: 0.8, densityKgM3: 1000, gravityMs2: 9.81 },
     pv: { areaM2: 100, irradianceWm2: event.irradianceWm2, efficiencyRef: 0.2, betaPerK: 0.004, absorptivity: 0.9, convectionWm2K: 10, capacityJK: 1000000, airC: event.airC },
   })),
   initialCellC: 25,
-  battery: { energyKWh: 2, capacityKWh: 10, maxChargeKW: 30, maxDischargeKW: 30, chargeEfficiency: 0.9, dischargeEfficiency: 0.8 },
+  battery: { energyKWh: 0.3, capacityKWh: 1, maxChargeKW: 30, maxDischargeKW: 30, chargeEfficiency: 0.9, dischargeEfficiency: 0.8 },
 };
