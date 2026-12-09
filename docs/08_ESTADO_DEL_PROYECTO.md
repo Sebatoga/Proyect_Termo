@@ -24,6 +24,17 @@
   ambas caras de placa y cableado con la alimentación desconectada. No compartir
   contraseñas. Después se podrá completar identificación y G1; eso precede al flash.
 
+## ECO-002 — revisión científica asistida por IA, 2026-12-09
+
+- Realizada por Claude Code a pedido del usuario: unidades SI, 1.ª ley en bus y batería
+  (4000 casos aleatorios y auditoría de partida completa), continuidad y caudal ecológico,
+  y paso de Euler frente a solución exacta (error 0,52 K). Evidencia:
+  [revisión](../evidencias/ECO-002/revision-cientifica-ia-2026-12-09.md).
+- Hallazgos a explicar: batería a 30 C y 72 % de eficiencia (escalado de juego), h = 10
+  W/(m²·K) da 101 °C estacionario frente a ≈ 45 °C NOCT, y la escala de 60 s por ronda
+  hace que el calor reduzca la FV solo ≈ 5 %. No es revisión humana independiente ni
+  validación experimental; la revisión docente queda a cargo del equipo.
+
 ## ECO-112 — ciudad en vivo, 2026-12-09 (EN CURSO)
 
 - Implementado y verificado en software (rama `feat/eco-112-live-city`): seis rondas de

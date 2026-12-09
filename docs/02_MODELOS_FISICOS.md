@@ -34,6 +34,8 @@ Temperatura dinámica de módulo (modelo concentrado / lumped):
 - Modelo estacionario hidráulico por tick, sin golpe de ariete, variación de nivel, sedimentación ni curva detallada de turbina. Describir por qué aplican esas hipótesis.
 - No modelar una presa/embalse visual como si se conservara masa en un volumen no calculado. En MVP **central de pasada**, no embalse con volumen controlable.
 
+**Nota de juego:** la partida usa salto bruto 3 m (río de baja caída, ajuste de balance); este vector conserva 20 m como referencia de cálculo. Revisión asistida por IA del 2026-12-09: `evidencias/ECO-002/revision-cientifica-ia-2026-12-09.md`.
+
 **Vector referencia:** Qriver=4 m³/s; Qeco=1; Qsol=2; Hgross=20 m; K_loss=0.1 s²/m⁵; η=0.8; ρ=1000 kg/m³; g=9.81 → Hnet=19.6 m, P=307.6416 kW, bypass=2 m³/s.
 
 ## D. Eólica — fuera del MVP
