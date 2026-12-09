@@ -19,6 +19,48 @@ function contrast(foreground, background) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+const TOKEN_PAIRS = [
+  ["--text", "--page", 4.5],
+  ["--text", "--player", 4.5],
+  ["--text", "--technical", 4.5],
+  ["--disabled-text", "--disabled-surface", 4.5],
+  ["--control-text", "--control-surface", 4.5],
+  ["--control-text", "--control-hover", 4.5],
+  ["--control-text", "--control-active", 4.5],
+  ["--primary-text", "--primary-surface", 4.5],
+  ["--primary-text", "--primary-hover", 4.5],
+  ["--primary-text", "--primary-active", 4.5],
+  ["--danger-text", "--danger-surface", 4.5],
+  ["--danger-text", "--danger-hover", 4.5],
+  ["--danger-text", "--danger-active", 4.5],
+  ["--text", "--notice", 4.5],
+  ["--text", "--blocking", 4.5],
+  ["--accent", "--player", 4.5],
+  ["--accent", "--technical", 4.5],
+  ["--success", "--technical", 4.5],
+  ["--warning", "--technical", 4.5],
+  ["--error", "--technical", 4.5],
+  ["--error", "--player", 4.5],
+  ["--text", "--input", 4.5],
+  ["--border", "--player", 3],
+  ["--border", "--technical", 3],
+  ["--focus", "--player", 3],
+  ["--focus", "--page", 3],
+  ["--selection-text", "--selection", 4.5],
+  ["--scrollbar", "--page", 3],
+];
+
+test("game theme palette keeps the same readable token pairs", () => {
+  const css = readFileSync(new URL("../src/console/gameTheme.css", import.meta.url), "utf8");
+  const block = css.match(/\.game-theme\s*\{([^}]*)\}/);
+  assert.ok(block, "game theme block must exist");
+  const palette = Object.fromEntries([...block[1].matchAll(/(--[\w-]+):\s*(#[\da-fA-F]{6})\s*;/g)].map((entry) => [entry[1], entry[2]]));
+  for (const [foreground, background, minimum] of [...TOKEN_PAIRS, ["--muted", "--technical", 4.5], ["--muted", "--player", 4.5]]) {
+    assert.ok(palette[foreground] && palette[background], `missing ${foreground} or ${background}`);
+    assert.ok(contrast(palette[foreground], palette[background]) >= minimum, `${foreground} on ${background}`);
+  }
+});
+
 test("system palettes supply readable disabled controls and visible edges and focus", () => {
   const theme = readFileSync(new URL("../src/theme.css", import.meta.url), "utf8");
   const css = ["../src/styles.css", "../src/console/diagnostics.css", "../src/console/physicalSimulation.css"]
@@ -63,36 +105,7 @@ test("system palettes supply readable disabled controls and visible edges and fo
       const background = token(backgroundSelector, backgroundProperty);
       assert.ok(contrast(palette[foreground], palette[background]) >= minimum, `${foregroundSelector} on ${backgroundSelector}`);
     }
-    for (const [foreground, background, minimum] of [
-      ["--text", "--page", 4.5],
-      ["--text", "--player", 4.5],
-      ["--text", "--technical", 4.5],
-      ["--disabled-text", "--disabled-surface", 4.5],
-      ["--control-text", "--control-surface", 4.5],
-      ["--control-text", "--control-hover", 4.5],
-      ["--control-text", "--control-active", 4.5],
-      ["--primary-text", "--primary-surface", 4.5],
-      ["--primary-text", "--primary-hover", 4.5],
-      ["--primary-text", "--primary-active", 4.5],
-      ["--danger-text", "--danger-surface", 4.5],
-      ["--danger-text", "--danger-hover", 4.5],
-      ["--danger-text", "--danger-active", 4.5],
-      ["--text", "--notice", 4.5],
-      ["--text", "--blocking", 4.5],
-      ["--accent", "--player", 4.5],
-      ["--accent", "--technical", 4.5],
-      ["--success", "--technical", 4.5],
-      ["--warning", "--technical", 4.5],
-      ["--error", "--technical", 4.5],
-      ["--error", "--player", 4.5],
-      ["--text", "--input", 4.5],
-      ["--border", "--player", 3],
-      ["--border", "--technical", 3],
-      ["--focus", "--player", 3],
-      ["--focus", "--page", 3],
-      ["--selection-text", "--selection", 4.5],
-      ["--scrollbar", "--page", 3],
-    ]) {
+    for (const [foreground, background, minimum] of TOKEN_PAIRS) {
       assert.ok(palette[foreground] && palette[background], `missing ${foreground} or ${background}`);
       assert.ok(contrast(palette[foreground], palette[background]) >= minimum, `${foreground} on ${background}`);
     }

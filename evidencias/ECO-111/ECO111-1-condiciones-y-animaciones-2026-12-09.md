@@ -39,6 +39,22 @@ Archivos: `src/console/createRoundPresentationViewModel.ts`,
   `prefers-reduced-motion: reduce` todas las animaciones nuevas quedan en `none` y la
   barra muestra su valor final directamente. Vitest 266/266, typecheck y smoke PASS.
 
+## Estética de videojuego y manual (pedido por el usuario, 2026-12-09)
+
+- Tema oscuro «noche + neón» (`src/console/gameTheme.css`) con la paleta propuesta en
+  `docs/13_DIRECCION_ARTE_UI.md`, aplicado solo a la cabecera y al centro de control;
+  los diagnósticos no cambian. Rejilla de fondo, paneles con brillo, chips de ronda
+  luminosos, barras con degradado y titulares en mayúsculas (sin animación extra).
+- Panel «Misión» con objetivo y cuatro pasos, y ventana modal nativa «Manual del
+  juego» (`<dialog>`, Esc cierra, el foco vuelve al botón) con objetivo, preparación,
+  controles, LEDs, ciclo de ronda, seis rondas, cómo se gana, estrategia, datos y
+  problemas frecuentes.
+- Contraste: nuevo test que aplica al tema de juego los mismos pares AA que a las
+  paletas del sistema (pasa 2/2). Sin desbordamiento a 1440, 390 y 320 px tras
+  corregir el botón «Reiniciar partida» a 390 px. Vitest 267/267 y smoke PASS.
+- Capturas: `game-d-top.png`, `game-d-dashboard.png`, `game-d-manual.png`,
+  `game-m-manual.png` (tomadas antes del ajuste final del botón a 390 px).
+
 ## Verificación
 
 | Comando / prueba | Resultado |

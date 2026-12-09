@@ -18,13 +18,24 @@
       aria-labelledby="console-title"
       tabindex="-1"
     >
-      <header class="console-header">
+      <header class="console-header game-theme">
         <h1 id="console-title">EcoGrid: Ciudad al Límite</h1>
         <p>Partida cooperativa híbrida de seis rondas: el tablero envía luz, temperatura y decisiones; esta consola muestra sus consecuencias. Prototipo con modelos provisionales.</p>
       </header>
 
-      <section id="physical-simulation" class="physical-simulation" aria-labelledby="physical-title">
-        <h2 id="physical-title">Decisiones de la ronda</h2>
+      <section id="physical-simulation" class="physical-simulation game-theme" aria-labelledby="physical-title">
+        <h2 id="physical-title">Centro de control de la ciudad</h2>
+        <section id="game-briefing" class="game-briefing" aria-labelledby="game-briefing-title">
+          <h3 id="game-briefing-title">Misión</h3>
+          <p>Mantengan la ciudad con energía durante seis rondas sin secar el río. Ganan si al final atienden suficiente carga crítica y total y respetan el caudal ecológico; los umbrales provisionales aparecen en la evaluación.</p>
+          <ol class="briefing-steps" aria-label="Cómo se juega cada ronda">
+            <li><span class="briefing-icon" aria-hidden="true">1</span><span><strong>Lean</strong> la condición y la pregunta de la ronda.</span></li>
+            <li><span class="briefing-icon" aria-hidden="true">2</span><span><strong>Decidan en la mesa</strong>: agua, batería y prioridad en el tablero.</span></li>
+            <li><span class="briefing-icon" aria-hidden="true">3</span><span><strong>Confirmen</strong> con el botón físico (o «Confirmar ronda» sin tablero).</span></li>
+            <li><span class="briefing-icon" aria-hidden="true">4</span><span><strong>Observen</strong> el flujo de energía, los LEDs y la explicación.</span></li>
+          </ol>
+          <button type="button" id="open-game-manual" class="manual-button" aria-haspopup="dialog">📖 Manual del juego</button>
+        </section>
         <p>Escenario ficticio. Las entradas de un dispositivo se interpretan con una política provisional de gameplay, no como mediciones calibradas. Modelos y resultados provisionales, no validados ni predictivos.</p>
         <div class="game-hud">
           <ol id="round-track" class="round-track" aria-label="Progreso de las seis rondas"></ol>
@@ -248,6 +259,89 @@
           <dl id="device-values" class="accepted-values"></dl>
         </section>
       </section>
+      <dialog id="game-manual" class="game-manual game-theme" aria-labelledby="game-manual-title">
+        <div class="game-manual-header">
+          <h2 id="game-manual-title">Manual del juego</h2>
+          <button type="button" id="close-game-manual" class="game-manual-close" aria-label="Cerrar el manual">✕</button>
+        </div>
+        <div class="game-manual-body">
+          <h3>1. Objetivo</h3>
+          <p>EcoGrid es cooperativo: todo el grupo gana o pierde junto. Durante seis rondas deben abastecer una ciudad con energía hidroeléctrica, solar y una batería, sin tomar del río más agua de la permitida. Al final, la evaluación revisa tres criterios: cobertura de la carga crítica (hospitales y servicios esenciales), cobertura total y cumplimiento ambiental. Terminar las seis rondas no basta: hay que cumplir los tres.</p>
+          <h3>2. Preparación</h3>
+          <ol>
+            <li>Conecten el tablero por USB, abran esta consola en Chrome o Edge y pulsen «Conectar por USB».</li>
+            <li>Comprueben que «Lecturas del tablero» muestra luz, temperatura, consigna, batería y prioridad, y que el LED de conexión está encendido.</li>
+            <li>Elijan un facilitador que lea cada ronda y prepare la luz y la temperatura del escenario.</li>
+            <li>Sin tablero se puede jugar con el formulario «Respaldo manual»; si falla la pantalla, usen las cartas impresas del kit.</li>
+          </ol>
+          <h3>3. Controles del tablero</h3>
+          <div class="table-scroll"><table>
+            <thead><tr><th scope="col">Control</th><th scope="col">Qué decide</th></tr></thead>
+            <tbody>
+              <tr><td>Potenciómetro</td><td>Cuánta agua piden a la turbina. Más agua da más energía hidro; el caudal ecológico del río se respeta siempre y limita lo que se acepta.</td></tr>
+              <tr><td>Botón de batería</td><td>Rota inactiva → carga → descarga. «Carga» guarda excedentes; «descarga» cubre déficits.</td></tr>
+              <tr><td>Botón de prioridad</td><td>Rota solo críticas → equilibrada → confort: cuánta carga no crítica se atiende. Lo recortado cuenta como no atendido.</td></tr>
+              <tr><td>Botón de confirmar</td><td>Cierra la ronda con lo que marca el tablero en ese momento.</td></tr>
+              <tr><td>Fotorresistencia</td><td>Representa el sol: linterna cerca = sol pleno; tapada o luz del cuarto = luz reducida.</td></tr>
+              <tr><td>Sensor de temperatura</td><td>Temperatura del aire: con más calor el panel solar rinde menos.</td></tr>
+            </tbody>
+          </table></div>
+          <h3>4. Luces del tablero</h3>
+          <div class="table-scroll"><table>
+            <thead><tr><th scope="col">LED</th><th scope="col">Significado</th></tr></thead>
+            <tbody>
+              <tr><td>Conexión</td><td>La consola está conectada al tablero.</td></tr>
+              <tr><td>Entradas</td><td>Alguna lectura es inválida: la ronda no se puede confirmar hasta corregirla.</td></tr>
+              <tr><td>Suministro</td><td>La última ronda atendió toda la carga crítica.</td></tr>
+              <tr><td>Alerta</td><td>Quedó carga crítica sin servicio, hay una lectura inválida o la batería está por debajo de su reserva inicial (se apaga al recargarla).</td></tr>
+            </tbody>
+          </table></div>
+          <h3>5. Cómo se juega una ronda</h3>
+          <ol>
+            <li><strong>Leer:</strong> la tarjeta de ronda muestra la condición, la pregunta guía, el tipo de datos y la acción siguiente.</li>
+            <li><strong>Preparar el escenario:</strong> el facilitador ilumina la fotorresistencia en las rondas soleadas, la tapa en las de luz reducida y calienta el sensor con la mano en las de calor.</li>
+            <li><strong>Discutir</strong> en la mesa uno o dos minutos: cuánta agua pedir, qué hacer con la batería y qué cargas proteger.</li>
+            <li><strong>Ajustar</strong> el potenciómetro y los botones del tablero.</li>
+            <li><strong>Confirmar</strong> con el botón físico.</li>
+            <li><strong>Observar</strong> el flujo fuentes → batería y bus → cargas, los LEDs y la explicación de causa y efecto.</li>
+          </ol>
+          <h3>6. Las seis rondas</h3>
+          <div class="table-scroll"><table>
+            <thead><tr><th scope="col">Ronda</th><th scope="col">Condición</th><th scope="col">Qué la complica</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Condición base</td><td>Nada: buena ronda para cargar la batería.</td></tr>
+              <tr><td>2</td><td>Temperatura alta</td><td>El panel solar rinde menos.</td></tr>
+              <tr><td>3</td><td>Río bajo</td><td>El caudal ecológico deja muy poca agua para la turbina.</td></tr>
+              <tr><td>4</td><td>Pico de demanda</td><td>La ciudad pide mucha más energía crítica y no crítica.</td></tr>
+              <tr><td>5</td><td>Luz reducida</td><td>Poca energía solar.</td></tr>
+              <tr><td>6</td><td>Combinación final</td><td>Río bajo, calor, poca luz y demanda alta a la vez.</td></tr>
+            </tbody>
+          </table></div>
+          <h3>7. Cómo se gana</h3>
+          <p>Al terminar la sexta ronda, la evaluación compara la cobertura crítica y la total con los umbrales provisionales de la misión y comprueba que no haya incumplimientos ambientales. Muestra cada criterio con ✓ o ✗, las razones y en qué rondas faltó energía crítica. Si faltan datos válidos, el resultado queda «no verificable»: no cuenta como victoria ni como derrota.</p>
+          <h3>8. Consejos de estrategia</h3>
+          <ul>
+            <li>Pedir agua suele convenir; en los ríos bajos el juego limita la turbina automáticamente.</li>
+            <li>Carguen la batería en las rondas tranquilas y úsenla en las difíciles; dejarla inactiva casi siempre lleva a perder.</li>
+            <li>«Solo críticas» protege lo esencial pero baja la cobertura total; una prioridad intermedia suele equilibrar ambas.</li>
+            <li>Lean la explicación de cada ronda: dice qué limitó la energía y por qué.</li>
+          </ul>
+          <h3>9. Qué significan los datos</h3>
+          <ul>
+            <li>◇ <strong>Escenario simulado:</strong> condiciones ficticias del juego, decisiones en la consola.</li>
+            <li>◆ <strong>Tablero provisional:</strong> lecturas reales del tablero interpretadas con reglas de juego; no son mediciones científicas validadas.</li>
+            <li>⚠ <strong>Lectura inválida:</strong> un sensor falló o está desconectado; esa lectura no se usa.</li>
+            <li>Todos los modelos y valores son provisionales y educativos: no predicen una instalación real.</li>
+          </ul>
+          <h3>10. Problemas frecuentes</h3>
+          <ul>
+            <li><strong>La ronda no avanza:</strong> revisen el LED de entradas y el cableado, sobre todo el sensor de temperatura.</li>
+            <li><strong>Se desconectó el USB:</strong> reconecten y pulsen «Conectar por USB»; la partida se conserva.</li>
+            <li><strong>Sin pantalla:</strong> jueguen con las cartas impresas y decidan en el tablero.</li>
+            <li><strong>Quieren repetir:</strong> pulsen «Reiniciar partida».</li>
+          </ul>
+        </div>
+      </dialog>
     </main>
 
     <noscript>Esta consola local requiere JavaScript habilitado.</noscript>

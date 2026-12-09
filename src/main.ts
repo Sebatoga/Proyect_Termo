@@ -19,10 +19,17 @@ import "./styles.css";
 import "./console/diagnostics.css";
 import "./console/physicalSimulation.css";
 import "./console/gameDashboard.css";
+import "./console/gameTheme.css";
+import { mountGameManual } from "./console/gameManual";
 
 const physicalRoot = document.querySelector<HTMLElement>("#physical-simulation");
 if (physicalRoot === null) throw new Error("Missing physical simulation section.");
 const primaryGame = mountPhysicalSimulation(physicalRoot);
+const openManual = document.querySelector<HTMLButtonElement>("#open-game-manual");
+const manualDialog = document.querySelector<HTMLDialogElement>("#game-manual");
+const closeManual = document.querySelector<HTMLButtonElement>("#close-game-manual");
+if (openManual === null || manualDialog === null || closeManual === null) throw new Error("Missing game manual controls.");
+mountGameManual({ open: openManual, dialog: manualDialog, close: closeManual });
 
 const statusTarget = document.querySelector<HTMLElement>("#console-status");
 if (statusTarget === null) throw new Error("Missing console status target.");
