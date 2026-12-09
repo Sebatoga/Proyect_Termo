@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EcoGrid: Ciudad al Límite | Manual del juego</title>
+<style>
+  :root {
+    --page: #000000; --panel: #1d2b53; --deep: #0b1230; --text: #fff1e8; --muted: #c2c3c7;
+    --blue: #29adff; --yellow: #ffec27; --green: #00e436; --pink: #ff77a8; --wine: #7e2553; --orange: #ffa300;
+    --mono: "DejaVu Sans Mono", "Noto Sans Mono", monospace;
+    --sans: "Noto Sans", "DejaVu Sans", Arial, sans-serif;
+  }
+  @page { size: 215.9mm 279.4mm; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--text); font-family: var(--sans);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 215.9mm; height: 279.4mm; padding: 15mm 15mm 13mm; position: relative; overflow: hidden;
+    page-break-after: always; break-after: page; display: flex; flex-direction: column; gap: 4.5mm;
+    background: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.03) 0 0.3mm, transparent 0.3mm 0.9mm), var(--page); }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  h1, h2, h3, p, ul, ol { margin: 0; }
+  h2 { font-family: var(--mono); color: var(--yellow); font-size: 20pt; line-height: 1.15;
+    text-shadow: 0.5mm 0.5mm 0 #000, 1mm 1mm 0 var(--wine); }
+  h2 .n { color: var(--blue); margin-right: 2.5mm; }
+  h3 { font-family: var(--mono); color: var(--blue); font-size: 12.5pt; margin-bottom: 1.5mm; }
+  p, li { font-size: 10.5pt; line-height: 1.45; }
+  ul, ol { padding-left: 5.5mm; } li + li { margin-top: 1.2mm; }
+  b, strong { color: var(--text); }
+  .muted { color: var(--muted); }
+  .box { border: 0.7mm solid var(--blue); background: var(--deep); padding: 4mm 5mm;
+    box-shadow: 1mm 1mm 0 #000, 1.8mm 1.8mm 0 rgb(41 173 255 / 0.35); }
+  .box.yellow { border-color: var(--yellow); } .box.green { border-color: var(--green); } .box.pink { border-color: var(--pink); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4.5mm; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { font-size: 9.8pt; line-height: 1.35; padding: 1.5mm 2mm; text-align: left; vertical-align: top; border-bottom: 0.3mm solid #2b3a6b; }
+  th { font-family: var(--mono); color: var(--yellow); font-size: 9.5pt; border-bottom: 0.5mm solid var(--blue); }
+  td.k { font-family: var(--mono); color: var(--green); font-weight: 700; white-space: nowrap; }
+  .key { display: inline-block; font-family: var(--mono); font-weight: 700; font-size: 9.5pt; padding: 0.3mm 1.8mm;
+    background: var(--control, #5f574f); color: var(--text); box-shadow: 0.5mm 0.5mm 0 #000; }
+  .key.y { background: var(--yellow); color: #000; }
+  .steps { list-style: none; padding: 0; counter-reset: s; display: grid; gap: 2.4mm; }
+  .steps li { counter-increment: s; position: relative; padding-left: 10mm; margin: 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 7mm; height: 7mm;
+    background: var(--yellow); color: #000; font-family: var(--mono); font-weight: 700; font-size: 11pt;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0.5mm 0.5mm 0 var(--wine); }
+  .tip { border-left: 1.2mm solid var(--green); padding: 1.5mm 3mm; background: rgb(0 228 54 / 0.08); }
+  .warn { border-left: 1.2mm solid var(--pink); padding: 1.5mm 3mm; background: rgb(255 119 168 / 0.08); }
+  .foot { margin-top: auto; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 8pt;
+    color: var(--muted); border-top: 0.4mm solid var(--blue); padding-top: 2mm; }
+  .foot b { color: var(--yellow); }
+  svg text { font-family: "DejaVu Sans Mono", monospace; }
+
+  /* Cover */
+  .cover { justify-content: center; align-items: center; text-align: center; gap: 8mm; }
+  .cover .logo { width: 95mm; }
+  .cover h1 { font-family: var(--mono); font-size: 56pt; color: var(--yellow); line-height: 1;
+    text-shadow: 1mm 1mm 0 #000, 2mm 2mm 0 var(--wine); }
+  .cover .sub { font-family: var(--mono); font-size: 22pt; color: var(--blue); font-weight: 700; letter-spacing: 0.05em; }
+  .cover .kind { display: inline-block; padding: 1.5mm 5mm; background: var(--yellow); color: #000; font-family: var(--mono);
+    font-weight: 700; font-size: 15pt; box-shadow: 1mm 1mm 0 var(--wine); }
+  .cover .frame { border: 1.2mm solid var(--yellow); padding: 10mm 12mm; background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.28) 0 0.4mm, transparent 0.4mm 0.8mm), var(--panel);
+    box-shadow: 1.5mm 1.5mm 0 #000, 3mm 3mm 0 var(--yellow); width: 100%; display: flex; flex-direction: column; gap: 6mm; align-items: center; }
+  .cover p { font-size: 11pt; }
+  .toc { list-style: none; padding: 0; columns: 2; column-gap: 8mm; text-align: left; }
+  .toc li { font-family: var(--mono); font-size: 10pt; margin: 0 0 1.5mm; }
+  .toc li span { color: var(--blue); }
+</style>
+</head>
+<body>
+
+<!-- 1. Cover -->
+<section class="page cover">
+  <img class="logo" src="../poster/assets/unal-logosimbolo-lateral-blanco.png" alt="Universidad Nacional de Colombia">
+  <div class="frame">
+    <h1>EcoGrid</h1>
+    <div class="sub">CIUDAD AL LÍMITE</div>
+    <div class="kind">MANUAL DEL JUEGO</div>
+    <p>Juego cooperativo híbrido: un módulo físico con sensores y controles y una consola en el computador.<br>
+      Liga 4 «Mundo Renovable» · Público abierto · 6 rondas de 2 minutos</p>
+    <p class="muted">Christopher Andrés Piedrahita Pavas · Sebastián Torres Gamboa · Alejandro Londoño Correa<br>
+      Termodinámica y Mecánica de Fluidos – Grupo 1 · Ingeniería Eléctrica y Electrónica · 2026-2</p>
+  </div>
+  <ol class="toc">
+    <li><span>01</span> El juego en un minuto</li>
+    <li><span>02</span> Componentes</li>
+    <li><span>03</span> Preparación</li>
+    <li><span>04</span> Controles y luces</li>
+    <li><span>05</span> Cómo se juega una ronda</li>
+    <li><span>06</span> Leer la pantalla</li>
+    <li><span>07</span> La ciudad</li>
+    <li><span>08</span> Las seis rondas</li>
+    <li><span>09</span> Cómo se gana y se pierde</li>
+    <li><span>10</span> Consejos de estrategia</li>
+    <li><span>11</span> Problemas frecuentes</li>
+    <li><span>12</span> Referencia rápida</li>
+  </ol>
+</section>
+
+<!-- 2. Overview + components -->
+<section class="page">
+  <h2><span class="n">01</span>EL JUEGO EN UN MINUTO</h2>
+  <div class="box yellow">
+    <p>Una ciudad junto a un río crece ronda a ronda. Ustedes operan su red eléctrica con <b>paneles solares</b>,
+      una <b>central hidroeléctrica de pasada</b> y una <b>batería</b>, sin secar el río. Con la mano mueven el agua
+      que entra a la turbina, con una linterna hacen salir el sol y con el calor de la mano calientan el aire.
+      Todo el grupo gana o pierde junto.</p>
+  </div>
+  <div class="grid2">
+    <div class="box green">
+      <h3>Objetivo</h3>
+      <ul>
+        <li>Cumplir el <b>objetivo energético</b> de cada ronda: atender al menos el <b>80 %</b> de la demanda crítica y el <b>70 %</b> de la total.</li>
+        <li>Hacer crecer la ciudad: construir viviendas, comercios e industrias con la energía que sobra.</li>
+        <li>Respetar siempre el <b>caudal ecológico</b> del río.</li>
+      </ul>
+    </div>
+    <div class="box pink">
+      <h3>Cómo termina</h3>
+      <ul>
+        <li><b>Derrota:</b> dos rondas seguidas sin cumplir el objetivo: la gente se va y la ciudad se vacía.</li>
+        <li><b>Victoria:</b> la ciudad aguanta las 6 rondas y la evaluación final de la misión se cumple.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2><span class="n">02</span>COMPONENTES</h2>
+  <table>
+    <tr><th>Componente</th><th>Para qué sirve</th></tr>
+    <tr><td class="k">Módulo físico</td><td>Caja con los sensores, el potenciómetro, tres botones y cuatro LEDs, conectada por USB. En la consola aparece como «tablero».</td></tr>
+    <tr><td class="k">Fotorresistencia</td><td>Sensor de luz: decide si la ronda tiene sol pleno o luz reducida.</td></tr>
+    <tr><td class="k">Sensor DS18B20</td><td>Sensor de temperatura del aire: con calor, el panel solar rinde menos.</td></tr>
+    <tr><td class="k">Potenciómetro</td><td>Perilla que fija cuánta agua piden a la turbina (de 0 a 3 m³/s).</td></tr>
+    <tr><td class="k">3 botones</td><td>Batería, prioridad de cargas y confirmar ronda.</td></tr>
+    <tr><td class="k">4 LEDs</td><td>Conexión, entradas, suministro y alerta.</td></tr>
+    <tr><td class="k">Consola</td><td>Computador con Chrome o Edge que muestra la ronda, el reloj, la proyección, la escena y la ciudad. Funciona sin internet.</td></tr>
+    <tr><td class="k">Linterna</td><td>Linterna o luz del celular para hacer «salir el sol» sobre la fotorresistencia.</td></tr>
+  </table>
+  <div class="tip"><p><b>Roles sugeridos:</b> un <b>facilitador</b> lee cada ronda y prepara la luz y el calor; el resto del grupo
+    discute y mueve los controles. Cambien de roles entre partidas.</p></div>
+
+  <div class="foot"><span><b>EcoGrid</b> · Manual del juego</span><span>2</span></div>
+</section>
+
+<!-- 3. Setup + controls -->
+<section class="page">
+  <h2><span class="n">03</span>PREPARACIÓN</h2>
+  <ol class="steps">
+    <li>Conecten el módulo físico al computador con el cable USB.</li>
+    <li>Abran la consola en Chrome o Edge y pulsen <span class="key">Conectar por USB</span>; elijan el puerto del módulo.</li>
+    <li>Comprueben que <b>«Lecturas del tablero»</b> muestra luz, temperatura, consigna, batería y prioridad, y que el LED de <b>conexión</b> está encendido.</li>
+    <li>Elijan la dificultad: <span class="key">Normal</span> o <span class="key">Difícil</span> (la batería es la mitad de grande). Se bloquea al empezar.</li>
+    <li>Repartan los roles y lean juntos la tarjeta de la primera ronda en la pantalla.</li>
+  </ol>
+
+  <h2><span class="n">04</span>CONTROLES Y LUCES</h2>
+  <table>
+    <tr><th>Control</th><th>Qué hace en el juego</th></tr>
+    <tr><td class="k">Potenciómetro</td><td>Agua pedida a la turbina (consigna). Más agua da más energía hidroeléctrica, pero el juego nunca deja menos del caudal ecológico en el río. Mantenerlo muy alto puede <b>averiar la turbina</b>.</td></tr>
+    <tr><td class="k">Botón batería</td><td>Rota <b>Inactiva → Carga → Descarga</b>. «Carga» guarda la energía que sobra; «Descarga» cubre lo que falta.</td></tr>
+    <tr><td class="k">Botón prioridad</td><td>Rota <b>Solo críticas → Equilibrada → Confort</b>: cuánta carga no crítica se atiende (0 %, 50 % o 100 %). Lo recortado cuenta como no atendido.</td></tr>
+    <tr><td class="k">Botón confirmar</td><td>Cierra la ronda antes de tiempo con lo que marcan los controles.</td></tr>
+    <tr><td class="k">Fotorresistencia</td><td>Linterna cerca = <b>sol pleno</b> (1000 W/m²); tapada o con la luz del cuarto = <b>luz reducida</b> (300 W/m²).</td></tr>
+    <tr><td class="k">Sensor de temperatura</td><td>Temperatura del aire. Sujetarlo con la mano lo calienta: el panel solar se calienta y rinde menos.</td></tr>
+  </table>
+  <table>
+    <tr><th>LED</th><th>Significado</th></tr>
+    <tr><td class="k">Conexión</td><td>La consola está conectada al módulo.</td></tr>
+    <tr><td class="k">Entradas</td><td>Alguna lectura es inválida: la ronda no se puede cerrar hasta corregirla.</td></tr>
+    <tr><td class="k">Suministro</td><td>La última ronda atendió toda la carga crítica.</td></tr>
+    <tr><td class="k">Alerta</td><td>Quedó carga crítica sin servicio, hay una lectura inválida o la batería está por debajo de su carga inicial.</td></tr>
+  </table>
+
+  <div class="foot"><span><b>EcoGrid</b> · Manual del juego</span><span>3</span></div>
+</section>
+
+<!-- 4. A round -->
+<section class="page">
+  <h2><span class="n">05</span>CÓMO SE JUEGA UNA RONDA</h2>
+  <svg viewBox="0 0 560 70" width="100%" role="img" aria-label="Flujo de una ronda: leer, preparar, iniciar, decidir, guardar, crecer">
+    <g font-size="12" font-weight="bold">
+      <g fill="#1d2b53" stroke="#29adff" stroke-width="2">
+        <rect x="2" y="12" width="80" height="44"/><rect x="96" y="12" width="80" height="44"/><rect x="190" y="12" width="80" height="44"/>
+        <rect x="284" y="12" width="80" height="44"/><rect x="378" y="12" width="80" height="44"/><rect x="472" y="12" width="84" height="44"/>
+      </g>
+      <g fill="#ffec27" text-anchor="middle">
+        <text x="42" y="39">LEER</text><text x="136" y="39">PREPARAR</text><text x="230" y="39">INICIAR</text>
+        <text x="324" y="39">DECIDIR</text><text x="418" y="39">GUARDAR</text><text x="514" y="39">CRECER</text>
+      </g>
+      <g fill="#ff77a8"><path d="M84 34l10-6v12z"/><path d="M178 34l10-6v12z"/><path d="M272 34l10-6v12z"/><path d="M366 34l10-6v12z"/><path d="M460 34l10-6v12z"/></g>
+    </g>
+  </svg>
+  <ol class="steps">
+    <li><b>Leer:</b> la tarjeta de ronda en pantalla muestra la condición (sol, calor, caudal del río, demanda), una pregunta guía y la próxima condición programada.</li>
+    <li><b>Preparar el escenario:</b> el facilitador ilumina la fotorresistencia en las rondas soleadas, la tapa en las de luz reducida y calienta el sensor con la mano en las de calor.</li>
+    <li><b>Iniciar:</b> pulsen <span class="key y">Iniciar ronda</span>. Corre un reloj de <b>2 minutos</b>; en los últimos 15 segundos aparece un aviso.</li>
+    <li><b>Decidir:</b> discutan y muevan el potenciómetro y los botones. La <b>proyección</b> se recalcula en vivo: cobertura, si se cumpliría el objetivo, excedente para construir, batería, caudal y generación.</li>
+    <li><b>Guardar:</b> al llegar a cero la ronda se guarda sola con lo que marquen los controles; con el botón <b>confirmar</b> se guarda antes.</li>
+    <li><b>Crecer:</b> revisen qué pasó y por qué. Entre rondas pueden <b>construir, mejorar o reparar</b> en «Tu ciudad». Después pulsen <span class="key">Siguiente ronda</span>.</li>
+  </ol>
+  <div class="warn"><p><b>Lecturas inválidas:</b> si un sensor falla o se desconecta, el reloj se <b>pausa</b> sin penalizar y la ronda no se resuelve con datos antiguos ni inventados. Sigue en cuanto llega una lectura válida.</p></div>
+
+  <h2><span class="n">06</span>LEER LA PANTALLA</h2>
+  <div class="grid2">
+    <div class="box">
+      <h3>Proyección</h3>
+      <p>Muestra qué pasaría si la ronda terminara ahora. No es definitiva: cambia con cada movimiento de los controles.</p>
+    </div>
+    <div class="box">
+      <h3>Escena «Red eléctrica en vivo»</h3>
+      <p>Sol y paneles, el río dividido entre turbina y cauce ecológico, la batería (▲ carga, ▼ descarga) y la ciudad real:
+        ● con energía, ○ sin energía (✕), + recién construido. Marca la turbina averiada y las crisis.</p>
+    </div>
+    <div class="box">
+      <h3>Tu ciudad</h3>
+      <p>Habitantes, monedas, energía excedente, edificios, rondas fallidas seguidas, resumen de la última ronda y la semilla de la partida.</p>
+    </div>
+    <div class="box">
+      <h3>Evaluación de la misión</h3>
+      <p>Al final muestra cada criterio con ✓ o ✗, las razones y en qué rondas faltó energía crítica.</p>
+    </div>
+  </div>
+
+  <div class="foot"><span><b>EcoGrid</b> · Manual del juego</span><span>4</span></div>
+</section>
+
+<!-- 5. The city -->
+<section class="page">
+  <h2><span class="n">07</span>LA CIUDAD</h2>
+  <p>La ciudad empieza con <b>2 viviendas, 1 comercio y 1 industria</b>, 20 habitantes y 0 monedas. Todo se hace en «Tu ciudad» <b>solo entre rondas</b>.</p>
+  <table>
+    <tr><th>Edificio</th><th>Cuesta (energía excedente)</th><th>Demanda permanente</th><th>Aporta</th></tr>
+    <tr><td class="k">Vivienda</td><td>0,3 kWh</td><td>+3 kW crítica</td><td>Espacio para 10 habitantes</td></tr>
+    <tr><td class="k">Comercio</td><td>0,5 kWh</td><td>+5 kW no crítica</td><td>6 empleos · 3 monedas por ronda</td></tr>
+    <tr><td class="k">Industria</td><td>0,8 kWh</td><td>+8 kW no crítica</td><td>8 empleos · 5 monedas por ronda</td></tr>
+  </table>
+  <div class="grid2">
+    <div class="box green">
+      <h3>Energía excedente</h3>
+      <p>Es la energía de la ronda que <b>no se atendió ni se guardó</b> en la batería. Se acumula entre rondas y se gasta al construir. Si la batería está cargando, absorbe ese sobrante.</p>
+    </div>
+    <div class="box green">
+      <h3>Población y monedas</h3>
+      <p>En una ronda cumplida la población crece 4 (hasta llenar las viviendas) y comercio e industria pagan monedas en proporción a los trabajadores disponibles. En una ronda fallida no hay monedas y se va el <b>25 %</b> de la población.</p>
+    </div>
+  </div>
+  <table>
+    <tr><th>Mejora (máx. nivel 3)</th><th>Cuesta</th><th>Efecto por nivel</th></tr>
+    <tr><td class="k">Fotovoltaica</td><td>5 monedas</td><td>+25 % de área de paneles</td></tr>
+    <tr><td class="k">Hidroeléctrica</td><td>6 monedas</td><td>+5 puntos de eficiencia de la turbina</td></tr>
+    <tr><td class="k">Batería</td><td>4 monedas</td><td>+0,5 kWh de capacidad</td></tr>
+  </table>
+  <div class="grid2">
+    <div class="box pink">
+      <h3>Crisis</h3>
+      <p>Dos de las rondas 2 a 6 traen una crisis: toda la demanda sube <b>×1,35</b> esa ronda. La consola avisa al revelar la ronda.</p>
+    </div>
+    <div class="box pink">
+      <h3>Avería de la turbina</h3>
+      <p>Si mantienen la perilla alta <b>6 segundos</b>, la turbina se puede romper: 80 % al máximo (200 % de la carga nominal de 1,5 m³/s), cerca de 5 % a la mitad y nada por debajo de 0,75 m³/s. Rota, no genera hasta pagar la <b>reparación (6 monedas)</b>, aunque cambie la ronda.</p>
+    </div>
+  </div>
+  <div class="tip"><p><b>Semilla:</b> crisis y averías dependen de la semilla que muestra el panel. Abriendo la consola con <span class="key">?semilla=</span> y ese número, las mismas decisiones repiten la misma partida.</p></div>
+
+  <div class="foot"><span><b>EcoGrid</b> · Manual del juego</span><span>5</span></div>
+</section>
+
+<!-- 6. Rounds + win/lose -->
+<section class="page">
+  <h2><span class="n">08</span>LAS SEIS RONDAS</h2>
+  <table>
+    <tr><th>#</th><th>Condición</th><th>Qué la complica</th><th>Demanda base (crít. / no crít.)</th></tr>
+    <tr><td class="k">1</td><td>Condición base</td><td>Nada: buena ronda para cargar la batería.</td><td>22 / 10 kW</td></tr>
+    <tr><td class="k">2</td><td>Temperatura alta</td><td>Aire a 40 °C: el panel rinde menos.</td><td>22 / 10 kW</td></tr>
+    <tr><td class="k">3</td><td>Río bajo</td><td>1,5 m³/s: el caudal ecológico deja solo 0,5 m³/s para la turbina.</td><td>28 / 12 kW</td></tr>
+    <tr><td class="k">4</td><td>Pico de demanda</td><td>La mayor demanda de la partida.</td><td>40 / 25 kW</td></tr>
+    <tr><td class="k">5</td><td>Luz reducida</td><td>300 W/m²: poca energía solar.</td><td>30 / 15 kW</td></tr>
+    <tr><td class="k">6</td><td>Combinación final</td><td>Río bajo, calor, poca luz y demanda alta a la vez.</td><td>40 / 20 kW</td></tr>
+  </table>
+  <p class="muted">Los edificios nuevos y las crisis se suman a la demanda base. La batería empieza con 0,8 kWh de 1 kWh (Normal) o 0,4 de 0,5 kWh (Difícil).</p>
+
+  <h2><span class="n">09</span>CÓMO SE GANA Y SE PIERDE</h2>
+  <div class="grid2">
+    <div class="box">
+      <h3>En cada ronda</h3>
+      <p>Se cumple el objetivo si se atiende al menos el <b>80 %</b> de la demanda crítica (hospital, agua potable, viviendas) y el <b>70 %</b> de la demanda total. Lo que se recorta con la prioridad cuenta como no atendido.</p>
+    </div>
+    <div class="box pink">
+      <h3>Derrota anticipada</h3>
+      <p><b>Dos rondas seguidas</b> sin cumplir el objetivo terminan la partida en ese momento: la población se fue.</p>
+    </div>
+    <div class="box yellow">
+      <h3>Al final de la ronda 6</h3>
+      <p>La evaluación de la misión revisa toda la partida: cobertura crítica ≥ 80 %, cobertura total ≥ 70 % y sin incumplimientos ambientales. Con los tres criterios: <b>victoria</b>. Si falta alguno: derrota.</p>
+    </div>
+    <div class="box">
+      <h3>Resultado no verificable</h3>
+      <p>Si faltan datos válidos para evaluar la partida, no cuenta como victoria ni como derrota.</p>
+    </div>
+  </div>
+  <div class="tip"><p>Aguantar las seis rondas no basta: hay que cumplir la misión. Y fallar una sola ronda no es el fin, siempre que la siguiente se cumpla.</p></div>
+
+  <div class="foot"><span><b>EcoGrid</b> · Manual del juego</span><span>6</span></div>
+</section>
+
+<!-- 7. Strategy + troubleshooting -->
+<section class="page">
+  <h2><span class="n">10</span>CONSEJOS DE ESTRATEGIA</h2>
+  <ul>
+    <li><b>Lean la proyección antes de que acabe el reloj:</b> dice si cumplirían el objetivo y cuánta energía sobraría para construir.</li>
+    <li><b>Agua sí, pero con cuidado:</b> cerca de 1,5 m³/s el riesgo de avería es bajo; al máximo, muy alto. Una turbina rota cuesta monedas y rondas.</li>
+    <li><b>Batería según la proyección:</b> si sobra energía, «Carga»; si falta, «Descarga». Guarden reserva para las rondas de río bajo y para la combinación final.</li>
+    <li><b>Para crecer, dejen sobrar:</b> la energía que entra a la batería no cuenta como excedente. Con la batería llena, una ronda holgada deja energía para construir.</li>
+    <li><b>Construir sube la demanda para siempre:</b> antes de crecer, piensen si podrán cumplir las rondas difíciles que vienen.</li>
+    <li><b>Monedas bien gastadas:</b> mejorar la batería y la fotovoltaica ayuda mucho en las rondas con poca agua o poca luz.</li>
+    <li><b>Prioridad:</b> «Solo críticas» protege lo esencial pero baja la cobertura total; «Equilibrada» suele mantener ambas.</li>
+  </ul>
+
+  <h2><span class="n">11</span>PROBLEMAS FRECUENTES</h2>
+  <table>
+    <tr><th>Problema</th><th>Qué hacer</th></tr>
+    <tr><td class="k">La ronda no avanza</td><td>Revisen el LED de entradas y el cableado, sobre todo el sensor de temperatura. El reloj espera una lectura válida.</td></tr>
+    <tr><td class="k">Se desconectó el USB</td><td>Reconecten y pulsen <span class="key">Conectar por USB</span>; la partida se conserva.</td></tr>
+    <tr><td class="k">El módulo no funciona</td><td>Usen el <b>Respaldo manual</b> de la consola: escriban la consigna hidro y el modo de batería, inicien la ronda y pulsen <span class="key">Cerrar ronda ahora</span>.</td></tr>
+    <tr><td class="k">La luz no cambia</td><td>Acerquen más la linterna o tapen por completo la fotorresistencia; la lectura debe aparecer en «Lecturas del tablero».</td></tr>
+    <tr><td class="k">Quieren repetir</td><td>Pulsen <span class="key">Reiniciar partida</span>. Para repetir la misma partida, usen la semilla mostrada.</td></tr>
+    <tr><td class="k">Recargaron la página</td><td>La partida se pierde; empiecen de nuevo.</td></tr>
+  </table>
+  <div class="warn"><p><b>Qué significan los datos:</b> los sensores se interpretan con reglas de juego (la fotorresistencia elige entre dos niveles de sol); no son mediciones científicas. Los modelos son educativos y no predicen una instalación real.</p></div>
+
+  <div class="foot"><span><b>EcoGrid</b> · Manual del juego</span><span>7</span></div>
+</section>
+
+<!-- 8. Quick reference -->
+<section class="page">
+  <h2><span class="n">12</span>REFERENCIA RÁPIDA</h2>
+  <div class="grid2">
+    <div class="box yellow">
+      <h3>Una ronda</h3>
+      <ol class="steps">
+        <li>Leer la condición.</li>
+        <li>Preparar luz y calor.</li>
+        <li><span class="key y">Iniciar ronda</span> · 2 min.</li>
+        <li>Perilla, batería, prioridad.</li>
+        <li>Confirmar o esperar el cero.</li>
+        <li>Construir, mejorar, reparar.</li>
+      </ol>
+    </div>
+    <div class="box green">
+      <h3>Objetivo de cada ronda</h3>
+      <p><b>Crítica ≥ 80 %</b> y <b>total ≥ 70 %</b>.<br>Ronda fallida: −25 % de población.<br><b>Dos seguidas = derrota.</b></p>
+      <h3 style="margin-top:3mm">Victoria</h3>
+      <p>Aguantar las 6 rondas y cumplir la misión: crítica ≥ 80 %, total ≥ 70 % y sin daño ambiental.</p>
+    </div>
+  </div>
+  <table>
+    <tr><th>Construir</th><th>Cuesta</th><th>Demanda</th><th>Mejorar</th><th>Cuesta</th></tr>
+    <tr><td class="k">Vivienda</td><td>0,3 kWh</td><td>+3 kW crít.</td><td class="k">Fotovoltaica</td><td>5 monedas</td></tr>
+    <tr><td class="k">Comercio</td><td>0,5 kWh</td><td>+5 kW</td><td class="k">Hidroeléctrica</td><td>6 monedas</td></tr>
+    <tr><td class="k">Industria</td><td>0,8 kWh</td><td>+8 kW</td><td class="k">Batería</td><td>4 monedas</td></tr>
+  </table>
+  <div class="grid2">
+    <div class="box pink">
+      <h3>Riesgo de la turbina (6 s sostenidos)</h3>
+      <svg viewBox="0 0 300 120" width="100%" role="img" aria-label="Probabilidad de avería: 0 hasta 0,75 m³/s, 5 % a 1,5 m³/s, 80 % a 3 m³/s">
+        <path d="M30 100H290M30 100V10" stroke="#c2c3c7" stroke-width="2"/>
+        <path d="M30 100L95 100L160 94L290 20" fill="none" stroke="#ff77a8" stroke-width="4"/>
+        <g fill="#ffec27"><circle cx="160" cy="94" r="4"/><circle cx="290" cy="20" r="4"/></g>
+        <text x="150" y="84" font-size="12" fill="#fff1e8">5 %</text><text x="246" y="16" font-size="12" fill="#fff1e8">80 %</text>
+        <text x="95" y="115" font-size="11" fill="#c2c3c7" text-anchor="middle">0,75</text>
+        <text x="160" y="115" font-size="11" fill="#c2c3c7" text-anchor="middle">1,5</text>
+        <text x="276" y="115" font-size="11" fill="#c2c3c7" text-anchor="middle">3 m³/s</text>
+      </svg>
+      <p>Reparar: 6 monedas.</p>
+    </div>
+    <div class="box">
+      <h3>Controles</h3>
+      <p><b>Perilla:</b> agua a la turbina.<br><b>Batería:</b> Inactiva → Carga → Descarga.<br><b>Prioridad:</b> Solo críticas → Equilibrada → Confort.<br><b>Confirmar:</b> cierra la ronda.<br><b>Linterna:</b> sol pleno · <b>Mano en el sensor:</b> calor.</p>
+    </div>
+  </div>
+  <div class="tip"><p><b>Crisis:</b> 2 rondas con demanda ×1,35 · <b>Excedente:</b> energía no atendida ni guardada · <b>Semilla:</b> <span class="key">?semilla=</span> repite la partida.</p></div>
+
+  <div class="foot"><span><b>Universidad Nacional de Colombia</b> · Ingeniería Eléctrica y Electrónica · 2026-2</span><span>8</span></div>
+</section>
+
+</body>
+</html>
