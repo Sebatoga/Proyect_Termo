@@ -1,5 +1,11 @@
 # ECO109-27 — Banco: identificación, LDR, calibración y primer flash, 2026-12-08
 
+> **Corrección 2026-12-09:** el responsable de hardware verificó que la resistencia
+> del divisor de la LDR es de **10 kΩ**, no 1 kΩ. Las lecturas medidas siguen siendo
+> válidas (son del mismo montaje); las conclusiones sobre 1 kΩ quedan anuladas. Nueva
+> calibración `ldr10k-gpio0-20261209` (oscuro 1, claro 4000) y umbral de banda de luz
+> del host 0,25: ver la sección «Sesión 2026-12-09» al final.
+
 **Autorización:** el usuario indicó que el hardware estaba conectado y concedió todos
 los permisos para configurarlo. Informó el cableado añadido: 3V3 → LDR → GPIO0 →
 1 kΩ → GND; el resto según el sketch. No hubo inspección desenergizada ni fotos;
@@ -71,3 +77,8 @@ Telemetría observada: las seis entradas `valid`, p. ej. luz 0,029, temperatura
 
 Rondas resueltas con el botón de confirmación (GPIO22), LEDs observados, Web Serial
 desde el navegador y HIL de seis rondas: el usuario pospuso las pruebas físicas.
+
+## Sesión 2026-12-09
+
+Recalibración, banco y partida de seis rondas con el divisor de 10 kΩ: ver
+[ECO109-28](ECO109-28-hil-seis-rondas-2026-12-09.md).

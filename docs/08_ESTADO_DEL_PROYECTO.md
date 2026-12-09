@@ -24,11 +24,25 @@
   ambas caras de placa y cableado con la alimentación desconectada. No compartir
   contraseñas. Después se podrá completar identificación y G1; eso precede al flash.
 
+## ECO109-28 — partida de seis rondas con el tablero real, 2026-12-09
+
+- Con el responsable de hardware: divisor LDR verificado en **10 kΩ**, firmware
+  regrabado `ldr10k-gpio0-20261209`, umbral de luz 0,25 y consigna hidro 0–0,81.
+- Fase A (registro serie): luz, potenciómetro, tres botones y DS18B20 responden; el
+  DS18B20 falla en rachas al manipular su cableado (falso contacto).
+- Fase B: seis rondas por Web Serial con resultado provisional «objetivos
+  alcanzados»; la luz real cambió la solar de 20 a 5,9 kW, el potenciómetro el hidro y
+  el caudal ecológico limitó la turbina; la reconexión conservó la partida.
+- Corregido: un sensor desconectado ya no bloquea el tablero hasta reconectar.
+- Pendiente: LEDs, rotular botones, fijar el DS18B20, balance (prioridad «crítica»
+  trivializa la cobertura; el hidro sobra frente a la demanda) y casos formales HIL.
+  Evidencia: [ECO109-28](../evidencias/ECO-109/ECO109-28-hil-seis-rondas-2026-12-09.md).
+
 ## ECO109-27 / ECO-105 — banco LDR, flash y panel visual de partida, 2026-12-08
 
 - **Banco (autorizado por el usuario):** ESP32-C6 QFN40 v0.2, 16 MB, identificada con
-  `esptool`; flash respaldada fuera del repo; LDR en GPIO0 con 1 kΩ, barrido medido y
-  calibrada `ldr1k-gpio0-20261208`; firmware EcoGrid grabado y las seis entradas
+  `esptool`; flash respaldada fuera del repo; LDR en GPIO0 con 10 kΩ a GND (el 2026-12-09
+  se verificó que no era 1 kΩ), barrido medido y calibrada `ldr10k-gpio0-20261209`; firmware EcoGrid grabado y las seis entradas
   observadas `valid` (21,94 °C). DS18B20 intermitente por rachas sin errores CRC:
   revisar cableado. Rondas con botón, LEDs y HIL quedaron pospuestas por el usuario.
   Evidencia: [ECO109-27](../evidencias/ECO-109/ECO109-27-banco-ldr-flash-2026-12-08.md).
