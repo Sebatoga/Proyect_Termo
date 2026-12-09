@@ -56,6 +56,17 @@
   text-shadow: 3px 3px 0 #000000, 6px 6px 0 #7e2553;
 }
 .console-header.game-theme p { margin-bottom: 0; color: var(--muted); }
+.music-toggle {
+  margin-top: var(--space-4);
+  min-height: 2.75rem;
+  padding-inline: var(--space-5);
+  color: var(--control-text);
+  background: var(--control-surface);
+  font-weight: 700;
+  cursor: pointer;
+}
+.music-toggle[aria-pressed="true"] { color: var(--primary-text); background: var(--primary-surface); }
+.music-toggle:focus-visible { outline: var(--pixel) solid var(--focus); outline-offset: var(--pixel); }
 
 .physical-simulation.game-theme {
   border: var(--pixel) solid var(--border);

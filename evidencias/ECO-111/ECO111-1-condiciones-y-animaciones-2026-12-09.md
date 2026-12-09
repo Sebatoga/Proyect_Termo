@@ -68,6 +68,19 @@ Archivos: `src/console/createRoundPresentationViewModel.ts`,
   `pixel-d-manual.png`, `pixel-m-dashboard.png` (antes de los últimos ajustes de
   botón a 390 px y del espacio tras «★»).
 
+## Música retro (pedida por el usuario, 2026-12-09)
+
+- El encargo ECO-111 excluía el audio; el usuario lo pidió después de forma explícita.
+- `src/console/retroMusic.ts`: bucle chiptune original (Am–F–C–G, 140 BPM) sintetizado
+  con Web Audio (onda cuadrada, triangular y ruido con semilla); sin archivos ni
+  licencias externas, funciona offline. Volumen bajo (0,07).
+- Los navegadores bloquean el audio antes de una interacción: arranca con el primer
+  clic o tecla. Botón «♪ Música: sí/no» (`aria-pressed`) en la cabecera; si se apaga,
+  no vuelve a sonar sola. La preferencia no se guarda entre sesiones porque el
+  producto prohíbe `localStorage`.
+- Navegador: contexto de audio `running` tras el primer clic y `suspended` tras el
+  botón; sin errores. Vitest 271/271, typecheck, contraste, smoke y referencias PASS.
+
 ## Verificación
 
 | Comando / prueba | Resultado |

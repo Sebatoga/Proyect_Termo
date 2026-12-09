@@ -21,6 +21,7 @@ import "./console/physicalSimulation.css";
 import "./console/gameDashboard.css";
 import "./console/gameTheme.css";
 import { mountGameManual } from "./console/gameManual";
+import { createRetroMusicPlayer, mountRetroMusic } from "./console/retroMusic";
 
 const physicalRoot = document.querySelector<HTMLElement>("#physical-simulation");
 if (physicalRoot === null) throw new Error("Missing physical simulation section.");
@@ -30,6 +31,13 @@ const manualDialog = document.querySelector<HTMLDialogElement>("#game-manual");
 const closeManual = document.querySelector<HTMLButtonElement>("#close-game-manual");
 if (openManual === null || manualDialog === null || closeManual === null) throw new Error("Missing game manual controls.");
 mountGameManual({ open: openManual, dialog: manualDialog, close: closeManual });
+const musicToggle = document.querySelector<HTMLButtonElement>("#music-toggle");
+if (musicToggle === null) throw new Error("Missing music toggle.");
+mountRetroMusic({
+  toggle: musicToggle,
+  player: createRetroMusicPlayer(() => new AudioContext()),
+  gestures: document,
+});
 
 const statusTarget = document.querySelector<HTMLElement>("#console-status");
 if (statusTarget === null) throw new Error("Missing console status target.");
