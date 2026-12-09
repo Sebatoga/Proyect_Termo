@@ -1,0 +1,65 @@
+import { expect, it, vi } from "vitest";
+import { mountEntry, setupEntryHarness, startRound } from "./physicalConsoleEntryHarness";
+
+vi.mock("phaser", () => ({ default: { AUTO: 0, Scale: { FIT: 0, CENTER_BOTH: 0 }, Game: class {}, Scene: class {} } }));
+
+setupEntryHarness();
+
+const BUILDING_IDS = ["critical-1", "critical-2", "noncritical-1", "noncritical-2", "noncritical-3", "noncritical-4"];
+
+it("shows only the known conditions before the round starts", async () => {
+  const element = await mountEntry();
+
+  expect(element("#grid-scene").dataset.source).toBe("none");
+  expect(element("#grid-scene").dataset.live).toBe("false");
+  expect(element("#scene-caption").textContent).toContain("Sin datos");
+  expect(BUILDING_IDS.map((id) => element(`#scene-mark-${id}`).textContent)).toEqual(Array(6).fill("○"));
+  expect(element("#scene-light").styleProperties.get("--light")).toBe("1");
+});
+
+it("animates from the live projection while the clock runs and reacts to the controls", async () => {
+  const element = await mountEntry();
+  startRound(element);
+
+  expect(element("#grid-scene").dataset.source).toBe("projection");
+  expect(element("#grid-scene").dataset.live).toBe("true");
+  expect(element("#scene-caption").textContent).toContain("Proyección");
+  expect(element("#scene-river-turbine").styleProperties.get("--flow")).not.toBe("0");
+
+  element("#physical-hydro").valueAsNumber = 0;
+  element("#physical-battery").value = "idle";
+  element("#physical-hydro").dispatchEvent(new Event("input"));
+  element("#physical-battery").dispatchEvent(new Event("change"));
+
+  expect(element("#grid-scene").dataset.level).toBe("critical");
+  expect(element("#scene-caption").textContent).toContain("sin servicio");
+  expect(element("#scene-river-turbine").styleProperties.get("--flow")).toBe("0");
+  expect(element("#scene-battery").dataset.state).toBe("idle");
+});
+
+it("keeps the last saved round on screen, labelled as saved, once the round closes", async () => {
+  const element = await mountEntry();
+  startRound(element);
+  element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
+
+  expect(element("#grid-scene").dataset.source).toBe("saved");
+  expect(element("#grid-scene").dataset.live).toBe("false");
+  expect(element("#scene-caption").textContent).toContain("Última ronda guardada");
+  expect(element("#scene-building-critical-1").dataset.kind).toBe("critical");
+});
+
+it("turns the motion off and on without touching the game", async () => {
+  const element = await mountEntry();
+  const toggle = element("#scene-motion-toggle");
+  expect(element("#grid-scene").dataset.motion).toBe("on");
+  expect(toggle.getAttribute("aria-pressed")).toBe("true");
+
+  toggle.dispatchEvent(new Event("click"));
+  expect(element("#grid-scene").dataset.motion).toBe("off");
+  expect(toggle.getAttribute("aria-pressed")).toBe("false");
+  expect(toggle.textContent).toBe("Movimiento: no");
+  expect(element("#physical-history").children).toHaveLength(0);
+
+  toggle.dispatchEvent(new Event("click"));
+  expect(element("#grid-scene").dataset.motion).toBe("on");
+});

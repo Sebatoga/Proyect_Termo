@@ -67,6 +67,7 @@ export type PhysicalRoundProjection = Readonly<{
   roundIndex: number;
   origin: "manual" | "device";
   record: PhysicalRoundRecord;
+  conditions: PhysicalRoundConditions | null;
 }>;
 
 export type PhysicalPendingProjection =
@@ -162,7 +163,7 @@ export function createPhysicalHostBridge(
   };
   const project = (decision: PhysicalDecision, override: PhysicalRoundConditions | null, origin: PhysicalRoundProjection["origin"]): PhysicalRoundProjection | null => {
     const record = replay(decision, override)?.snapshot().history.at(-1);
-    return record === undefined ? null : { roundIndex: session.snapshot().roundIndex, origin, record };
+    return record === undefined ? null : { roundIndex: session.snapshot().roundIndex, origin, record, conditions: override };
   };
   const resolvePending = (nowMs: number, requireButton: boolean): PhysicalHostBridgeResponse => {
     if (!pending) return reject("INPUT_INVALID");

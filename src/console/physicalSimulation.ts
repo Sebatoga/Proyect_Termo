@@ -15,6 +15,7 @@ export type { DeviceChannel } from "./renderPhysicalSimulation";
 import type { GameDashboardTargets } from "./renderGameDashboard";
 import type { PhysicalDecision } from "../application/round-session/createPhysicalRoundSession";
 import { mountRoundTiming } from "./mountRoundTiming";
+import { collectGridSceneTargets } from "./renderGridScene";
 import type { RoundTimingTargets } from "./renderRoundTiming";
 
 export type PrimaryGame = Readonly<{
@@ -93,6 +94,8 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
   const revealTargets = reveal as RoundRevealTargets;
   const evaluationTargets = evaluation as MissionEvaluationTargets;
   const timingTargets = timingElements as RoundTimingTargets;
+  const sceneTargets = collectGridSceneTargets(root);
+  if (sceneTargets === null) throw new Error("Missing game dashboard targets.");
   const created = createPhysicalHostBridge({ session: physicalScenario, policy: physicalHostPolicy });
   if (!created.ok) throw new Error(`Physical game policy failed (${created.reason}).`);
   let bridge: PhysicalHostBridge = created.bridge;
@@ -151,7 +154,7 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
     render(bridge.snapshot());
   });
   const timing = mountRoundTiming({
-    targets: timingTargets, bridge: () => bridge, scenario: () => difficulty.scenario(), readManualDecision,
+    targets: timingTargets, scene: sceneTargets, bridge: () => bridge, scenario: () => difficulty.scenario(), readManualDecision,
     onState: () => render(bridge.snapshot()), onStart: () => difficulty.lock(),
   });
   const restart = (): void => {

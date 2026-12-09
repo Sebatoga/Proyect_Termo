@@ -149,6 +149,13 @@ reserva y caudal, y al llegar el reloj a cero se guarda sola la decisión que te
 ronda». Si el tablero falla, el reloj se pausa sin penalizar y no se usan datos antiguos. Al
 recargar la página se pierde la partida.
 
+### Escena de la red eléctrica
+
+Una miniatura muestra el sol y los paneles, el río dividido entre turbina y cauce, la batería
+(▲ carga, ▼ descarga) y seis edificios (● con suministro, ○ sin suministro). Se anima con los
+ajustes mientras corre el reloj y queda como «última ronda guardada» al cerrar. Las cifras
+siguen escritas debajo y el botón «Movimiento» la deja quieta.
+
 **Advertencia:** esta lista expresa funciones requeridas, no una lista de compra.
 El hardware no ha sido seleccionado. El MVP excluye agua real, bombas, fuentes
 de calor peligrosas y baterías de potencia.

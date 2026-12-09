@@ -68,6 +68,72 @@
             <button type="button" id="round-next" hidden>Siguiente ronda</button>
           </div>
         </section>
+        <section id="grid-scene" class="grid-scene" aria-labelledby="grid-scene-title" data-source="none" data-live="false" data-level="none" data-motion="on">
+          <h3 id="grid-scene-title">Red eléctrica en vivo</h3>
+          <svg viewBox="0 0 640 270" role="img" aria-labelledby="grid-scene-title scene-caption" focusable="false">
+            <g id="scene-light" class="scene-light">
+              <circle class="scene-sun-glow" cx="70" cy="56" r="42"/>
+              <circle class="scene-sun-core" cx="70" cy="56" r="20"/>
+              <rect class="scene-panel" x="30" y="120" width="52" height="40"/>
+              <rect class="scene-panel" x="94" y="120" width="52" height="40"/>
+              <rect class="scene-panel" x="158" y="120" width="52" height="40"/>
+            </g>
+            <path class="scene-wire" d="M210 140 H330 M394 145 H410"/>
+            <rect class="scene-water-bg" x="20" y="196" width="260" height="62"/>
+            <rect id="scene-river-turbine" class="scene-turbine-flow" x="20" y="198" width="260" height="26"/>
+            <rect id="scene-river-bypass" class="scene-bypass-flow" x="20" y="230" width="260" height="26"/>
+            <circle class="scene-turbine-wheel" cx="302" cy="211" r="14"/>
+            <path class="scene-wire" d="M302 197 V170 H330"/>
+            <g id="scene-battery" class="scene-battery" data-state="idle">
+              <rect class="scene-battery-body" x="330" y="90" width="64" height="110"/>
+              <rect class="scene-battery-fill" x="336" y="96" width="52" height="98"/>
+              <text id="scene-battery-mark" class="scene-battery-mark" x="362" y="156">–</text>
+            </g>
+        <g id="scene-building-critical-1" class="scene-building" data-kind="critical" data-lit="false">
+          <title id="scene-title-critical-1"></title>
+          <rect class="scene-building-body" x="410" y="136" width="32" height="96"/>
+          <rect class="scene-windows" x="416" y="144" width="20" height="48"/>
+          <text id="scene-mark-critical-1" class="scene-mark" x="426" y="254">○</text>
+        </g>
+        <g id="scene-building-critical-2" class="scene-building" data-kind="critical" data-lit="false">
+          <title id="scene-title-critical-2"></title>
+          <rect class="scene-building-body" x="448" y="154" width="32" height="78"/>
+          <rect class="scene-windows" x="454" y="162" width="20" height="39"/>
+          <text id="scene-mark-critical-2" class="scene-mark" x="464" y="254">○</text>
+        </g>
+        <g id="scene-building-noncritical-1" class="scene-building" data-kind="noncritical" data-lit="false">
+          <title id="scene-title-noncritical-1"></title>
+          <rect class="scene-building-body" x="486" y="168" width="32" height="64"/>
+          <rect class="scene-windows" x="492" y="176" width="20" height="32"/>
+          <text id="scene-mark-noncritical-1" class="scene-mark" x="502" y="254">○</text>
+        </g>
+        <g id="scene-building-noncritical-2" class="scene-building" data-kind="noncritical" data-lit="false">
+          <title id="scene-title-noncritical-2"></title>
+          <rect class="scene-building-body" x="524" y="148" width="32" height="84"/>
+          <rect class="scene-windows" x="530" y="156" width="20" height="42"/>
+          <text id="scene-mark-noncritical-2" class="scene-mark" x="540" y="254">○</text>
+        </g>
+        <g id="scene-building-noncritical-3" class="scene-building" data-kind="noncritical" data-lit="false">
+          <title id="scene-title-noncritical-3"></title>
+          <rect class="scene-building-body" x="562" y="176" width="32" height="56"/>
+          <rect class="scene-windows" x="568" y="184" width="20" height="28"/>
+          <text id="scene-mark-noncritical-3" class="scene-mark" x="578" y="254">○</text>
+        </g>
+        <g id="scene-building-noncritical-4" class="scene-building" data-kind="noncritical" data-lit="false">
+          <title id="scene-title-noncritical-4"></title>
+          <rect class="scene-building-body" x="600" y="162" width="32" height="70"/>
+          <rect class="scene-windows" x="606" y="170" width="20" height="35"/>
+          <text id="scene-mark-noncritical-4" class="scene-mark" x="616" y="254">○</text>
+        </g>
+          </svg>
+          <ul class="scene-legend" aria-label="Datos de la escena">
+            <li id="scene-pv-label"></li>
+            <li id="scene-river-label"></li>
+            <li id="scene-battery-label"></li>
+          </ul>
+          <p id="scene-caption" class="dash-detail"></p>
+          <button type="button" id="scene-motion-toggle" class="scene-motion-toggle" aria-pressed="true">Movimiento: sí</button>
+        </section>
         <section id="round-projection" class="dash-card" aria-labelledby="round-projection-title" data-level="none" hidden>
           <h3 id="round-projection-title">Proyección</h3>
           <p id="round-projection-label" class="dash-detail"></p>
@@ -330,7 +396,8 @@
             <li><strong>Guardar:</strong> al llegar el reloj a cero se guarda sola la decisión que tengan (o antes, con el botón físico de confirmar). Si el tablero falla, el reloj se pausa sin penalizar.</li>
             <li><strong>Observar</strong> el flujo fuentes → batería y bus → cargas, los LEDs y la explicación de causa y efecto, y pulsar «Siguiente ronda».</li>
           </ol>
-          <h3>6. Las seis rondas</h3>
+          <h3>6. Las seis rondas y la escena</h3>
+          <p>Una escena muestra el sol y los paneles, el río dividido entre turbina y cauce, la batería (▲ carga, ▼ descarga) y seis edificios (● con suministro, ○ sin suministro). Se anima con sus ajustes mientras corre el reloj; el botón «Movimiento» la deja quieta.</p>
           <div class="table-scroll"><table>
             <thead><tr><th scope="col">Ronda</th><th scope="col">Condición</th><th scope="col">Qué la complica</th></tr></thead>
             <tbody>

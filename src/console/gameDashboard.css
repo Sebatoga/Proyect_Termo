@@ -215,3 +215,53 @@
 .round-clock[data-warning="true"] { border-style: double; border-width: 6px; border-color: var(--error); }
 .round-clock[data-warning="true"] .round-clock-face::before { content: "\26A0\00A0"; }
 #round-projection[hidden] { display: none; }
+
+.grid-scene {
+  margin-block: var(--space-6);
+  padding: var(--space-6);
+  border: 2px solid var(--border);
+  background: var(--technical);
+}
+.grid-scene h3 { margin-top: 0; }
+.grid-scene svg { display: block; width: 100%; max-width: 42rem; height: auto; margin-inline: auto; }
+.grid-scene[data-level="critical"] { border-style: double; border-width: 6px; border-color: var(--error); }
+.grid-scene[data-level="attention"] { border-style: dashed; border-color: var(--warning); }
+.scene-legend { margin: var(--space-3) 0; padding-inline-start: 1.25rem; line-height: 1.5; }
+.scene-sun-core { fill: var(--warning); }
+.scene-sun-glow { fill: var(--warning); opacity: calc(0.1 + var(--light, 0) * 0.5); transition: opacity 400ms steps(4); }
+.scene-panel { fill: var(--accent); stroke: var(--text); stroke-width: 2; opacity: calc(0.25 + var(--light, 0) * 0.75); transition: opacity 400ms steps(4); }
+.scene-water-bg { fill: none; stroke: var(--border); stroke-width: 2; }
+.scene-turbine-flow, .scene-bypass-flow {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(var(--flow, 0));
+  transition: transform 400ms steps(5);
+}
+.scene-turbine-flow { fill: var(--accent); }
+.scene-bypass-flow { fill: var(--success); }
+.scene-turbine-wheel { fill: none; stroke: var(--text); stroke-width: 3; }
+.scene-battery-body { fill: none; stroke: var(--text); stroke-width: 3; }
+.scene-battery-fill {
+  fill: var(--success);
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transform: scaleY(var(--soc, 0));
+  transition: transform 400ms steps(5);
+}
+.scene-battery-mark { fill: var(--text); font-size: 28px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: var(--technical); stroke-width: 4px; }
+.scene-building-body { fill: var(--input, var(--technical)); stroke: var(--border); stroke-width: 2; }
+.scene-building[data-kind="critical"] .scene-building-body { stroke: var(--warning); stroke-width: 3; }
+.scene-windows { fill: var(--border); opacity: 0.3; }
+.scene-building[data-lit="true"] .scene-windows { fill: var(--warning); opacity: 1; }
+.scene-mark { fill: var(--text); font-size: 18px; text-anchor: middle; }
+.scene-wire { fill: none; stroke: var(--border); stroke-width: 3; stroke-dasharray: 6 6; }
+.scene-motion-toggle { margin-top: var(--space-3); min-height: 2.75rem; }
+@keyframes wire-flow { to { stroke-dashoffset: -24; } }
+@keyframes mark-pulse { 50% { opacity: 0.4; } }
+.grid-scene[data-live="true"] .scene-wire { animation: wire-flow 1s linear infinite; }
+.grid-scene[data-live="true"] .scene-battery[data-state="charging"] .scene-battery-mark,
+.grid-scene[data-live="true"] .scene-battery[data-state="discharging"] .scene-battery-mark { animation: mark-pulse 1.4s ease-in-out infinite; }
+.grid-scene[data-motion="off"] *, .grid-scene[data-motion="off"] *::before { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .grid-scene *, .grid-scene *::before { animation: none !important; transition: none !important; }
+}

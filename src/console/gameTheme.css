@@ -259,3 +259,9 @@
 .game-theme .round-clock[data-warning="true"] { border-style: double; border-width: calc(var(--pixel) * 2); border-color: var(--error); }
 .game-theme .round-clock-face { color: var(--warning); text-shadow: 3px 3px 0 #000000; }
 .game-theme .round-clock[data-warning="true"] .round-clock-face { color: var(--error); }
+
+.game-theme .grid-scene { border: var(--pixel) solid var(--border); box-shadow: var(--hard-shadow); }
+.game-theme .grid-scene[data-level="critical"] { border-style: double; border-width: calc(var(--pixel) * 2); border-color: var(--error); }
+.game-theme .grid-scene[data-level="attention"] { border-style: dashed; border-color: var(--warning); }
+.game-theme .scene-water-bg, .game-theme .scene-building-body, .game-theme .scene-panel { shape-rendering: crispEdges; }
+.game-theme .scene-sun-core, .game-theme .scene-turbine-wheel { shape-rendering: crispEdges; }
