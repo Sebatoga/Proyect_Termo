@@ -113,6 +113,24 @@ modelos, cantidades finales, tolerancias y conexiones quedan sujetos a G1.
 | Respuesta | texto, símbolos, indicadores y futura consola local | mostrar estado válido, resultado y explicación |
 | Seguridad | alimentación USB de baja tensión, carcasa y cableado fijo | reducir exposición y evitar piezas sueltas |
 
+### Controles y luces del tablero (prototipo probado el 2026-12-09)
+
+| Elemento | Uso en la partida |
+|---|---|
+| Fotorresistencia | luz sobre el «panel solar»: linterna cerca = sol pleno; luz interior o tapada = luz reducida |
+| Sensor de temperatura | temperatura del aire de la ronda (afecta el rendimiento solar) |
+| Potenciómetro | caudal pedido a la turbina; el caudal ecológico del río siempre se respeta |
+| Botón de batería | rota inactiva → carga → descarga |
+| Botón de prioridad | rota solo críticas → equilibrada → confort (cuánta demanda no crítica se atiende) |
+| Botón de confirmar | resuelve la ronda con las lecturas de ese momento |
+| LED de conexión | encendido mientras la consola está conectada |
+| LED de entradas | alguna lectura es inválida: la ronda no se puede confirmar |
+| LED de suministro | la última ronda atendió toda la carga crítica |
+| LED de alerta | carga crítica sin servicio, lectura inválida o batería por debajo de su reserva inicial; sigue encendido hasta recargarla (modo carga con excedente) |
+
+Rotular cada botón en el tablero: en la prueba se confundió el de confirmar con el de
+batería. Valores y modelos siguen provisionales.
+
 **Advertencia:** esta lista expresa funciones requeridas, no una lista de compra.
 El hardware no ha sido seleccionado. El MVP excluye agua real, bombas, fuentes
 de calor peligrosas y baterías de potencia.

@@ -69,6 +69,16 @@ rechaza; la pérdida de enlace llega por `disconnect()`. Test de regresión en
   inicial; GPIO3 = lectura inválida. Se mantiene la regla del firmware (sin suministro
   con alerta de entrada; estado seguro al desconectar) y la salida se envía al cambiar
   el estado, además del latido de 1 s. Vitest 256/256.
+- Verificado en partida por el usuario (build `index-By3Ku8AB.js`): crisis → GPIO20;
+  ronda abastecida → GPIO18; GPIO20 sigue encendido mientras la batería está bajo su
+  reserva y se apaga al recargarla en modo carga. Se mantiene ese significado.
+
+## Nota sobre la build servida
+
+`tools/local-console-server.mjs` carga `dist` en memoria al arrancar. La partida de
+seis rondas corrió con una build anterior a la corrección del sensor desconectado
+(no hubo fallos de sensor en esa partida, así que sus resultados se mantienen). Tras
+cada `npm run build` hay que reiniciar el servidor.
 
 ## Observaciones de diseño (no corregidas)
 
