@@ -1,3 +1,5 @@
+import { BATTERY_MODE_COPY, describeBatteryMode } from "./batteryModeCopy";
+import type { BatteryModeId } from "./batteryModeCopy";
 import { createPhysicalHostBridge } from "../application/round-session/createPhysicalHostBridge";
 import type {
   PhysicalHostBridge,
@@ -124,15 +126,20 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
   };
   const showFormError = (text: string): void => { formError.textContent = text; formError.hidden = false; };
   const clearFormError = (): void => { formError.textContent = ""; formError.hidden = true; };
+  const modesGroup = root.querySelector<HTMLElement>("#battery-modes");
+  const modeButtons = typeof modesGroup?.querySelectorAll === "function" ? [...modesGroup.querySelectorAll<HTMLButtonElement>(".battery-mode")] : [];
   const updateBatteryHelp = (): void => {
-    switch (battery.value) {
-      case "idle": batteryHelp.textContent = "No carga ni descarga."; break;
-      case "auto": batteryHelp.textContent = "Carga con excedentes y descarga si falta energía."; break;
-      case "reserve": batteryHelp.textContent = "Carga con excedentes, sin descargar."; break;
-      case "discharge": batteryHelp.textContent = "Descarga si falta energía, sin cargar."; break;
-      default: batteryHelp.textContent = "Seleccionen un modo de batería.";
-    }
+    const mode = (["idle", "auto", "reserve", "discharge"] as const).find((value) => value === battery.value);
+    batteryHelp.textContent = mode === undefined ? "Seleccionen un modo de batería." : `Ahora: ${describeBatteryMode(mode)}`;
+    for (const button of modeButtons) button.setAttribute("aria-pressed", String(button.dataset.mode === battery.value));
   };
+  for (const button of modeButtons) {
+    button.addEventListener("click", () => {
+      if (button.dataset.mode === undefined) return;
+      battery.value = button.dataset.mode;
+      battery.dispatchEvent(new Event("change"));
+    });
+  }
   const hydroValid = (): boolean => Number.isFinite(hydro.valueAsNumber) && hydro.valueAsNumber >= 0 && hydro.valueAsNumber <= 3 && hydro.validity.valid;
   const batteryMode = (): PhysicalDecision["batteryMode"] | null => (["idle", "auto", "reserve", "discharge"] as const).find((mode) => mode === battery.value) ?? null;
   const readManualDecision = (): PhysicalDecision | null => {
@@ -233,6 +240,12 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
   return Object.freeze({
     ingestDevice(snapshot, receivedAtMs, channel) {
       difficulty.lock();
+      const previousMode = lastHost?.values.batteryMode;
+      const boardMode = snapshot.values.batteryMode;
+      if (typeof boardMode === "string" && boardMode !== previousMode && boardMode in BATTERY_MODE_COPY) {
+        // ECO-116: say what the board's battery button just did, in plain words.
+        batteryHelp.textContent = `Botón de batería del tablero → ${describeBatteryMode(boardMode as BatteryModeId)}`;
+      }
       lastHost = snapshot;
       lastChannel = channel;
       let response = bridge.ingest(snapshot, receivedAtMs);

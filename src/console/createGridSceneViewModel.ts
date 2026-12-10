@@ -101,6 +101,7 @@ export function createGridSceneViewModel(input: Readonly<{
   const research = {
     bifacial: town.research?.bifacial === true, kaplan: town.research?.kaplan === true,
     lithium: town.research?.lithium === true, smartGrid: town.research?.smartGrid === true,
+    insulation: town.research?.insulation === true, solarTracker: town.research?.solarTracker === true,
   };
   const damageText = hydroDamaged ? "Turbina averiada: no genera hasta repararla. " : "";
   const crisisText = crisis ? " Crisis en la ciudad: la demanda sube esta ronda." : "";

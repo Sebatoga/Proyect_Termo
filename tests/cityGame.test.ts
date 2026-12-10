@@ -112,9 +112,9 @@ describe("closing a round", () => {
     const { play, cityGame } = setup(3);
     const closed = play({ requestedM3s: 3, batteryMode: "discharge" });
 
-    expect(closed.lastClose).toMatchObject({ objectiveMet: true, income: 8 });
+    expect(closed.lastClose).toMatchObject({ objectiveMet: true, income: 10 });
     expect(closed.lastClose?.surplusKWh).toBeGreaterThan(0);
-    expect(closed.city.coins).toBe(8);
+    expect(closed.city.coins).toBe(10);
     expect(closed.status).toBe("running");
     expect(cityGame.snapshot().city.surplusKWh).toBeGreaterThan(0);
   });

@@ -43,11 +43,11 @@ it("pays coins for a round that meets the objective and lets the group upgrade a
   expect(element("#city-action-upgrade-pv").disabled).toBe(true);
   element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
 
-  expect(stat(element, "coins")).toBe("8");
+  expect(stat(element, "coins")).toBe("10");
   expect(element("#city-action-upgrade-pv").disabled).toBe(false);
   element("#city-action-upgrade-pv").dispatchEvent(new Event("click"));
 
-  expect(stat(element, "coins")).toBe("3");
+  expect(stat(element, "coins")).toBe("5");
   expect(element("#city-message").textContent).toBe("Mejoraron la fotovoltaica.");
   expect(element("#city-action-upgrade-pv").disabled).toBe(true);
 });
@@ -132,16 +132,26 @@ it("sells surplus to the neighbour city and shows a researched technology on the
   const element = await mountEntry();
   decide(element, 1.5, "discharge");
   closeRound(element);
-  expect(stat(element, "coins")).toBe("8");
+  expect(stat(element, "coins")).toBe("10");
   expect(element("#city-action-sell-surplus").disabled).toBe(false);
   element("#city-action-sell-surplus").dispatchEvent(new Event("click"));
   expect(element("#city-message").textContent).toBe("Vendieron excedente a la ciudad vecina.");
-  expect(stat(element, "coins")).toBe("9");
+  expect(stat(element, "coins")).toBe("11");
 
+  // ECO-116: battery energy above the reserve can be sold too.
+  expect(element("#city-action-sell-battery").disabled).toBe(false);
+  element("#city-action-sell-battery").dispatchEvent(new Event("click"));
+  expect(element("#city-message").textContent).toBe("Vendieron energía de la batería al pueblo vecino.");
+  expect(stat(element, "coins")).toBe("12");
+
+  // ECO-116: research is paid with the happiness earned in the round, not with coins.
+  const happiness = Number.parseInt(stat(element, "happiness") ?? "0", 10);
+  expect(happiness).toBeGreaterThanOrEqual(defaultCityRules.research.bifacial.happiness);
   expect(element("#grid-scene").dataset.researchBifacial).toBe("false");
   element("#city-action-research-bifacial").dispatchEvent(new Event("click"));
   expect(element("#city-message").textContent).toBe("Investigaron paneles bifaciales.");
-  expect(stat(element, "coins")).toBe("1");
+  expect(stat(element, "coins")).toBe("12");
+  expect(Number.parseInt(stat(element, "happiness") ?? "0", 10)).toBe(happiness - defaultCityRules.research.bifacial.happiness);
   expect(element("#grid-scene").dataset.researchBifacial).toBe("true");
   expect(element("#city-action-research-bifacial").disabled).toBe(true);
 });

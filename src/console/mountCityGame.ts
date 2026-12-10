@@ -71,6 +71,9 @@ export type CityMount = Readonly<{
 const REASONS = {
   INSUFFICIENT_SURPLUS: "Falta energía excedente.",
   INSUFFICIENT_COINS: "Faltan monedas.",
+  INSUFFICIENT_HAPPINESS: "Falta felicidad: se gana cumpliendo el objetivo de energía y cuidando el río.",
+  INSUFFICIENT_BATTERY: "La batería no tiene energía para vender por encima de su reserva.",
+  NO_BUILDINGS: "Aún no hay edificios de ese tipo para mejorar.",
   MAX_LEVEL: "Ya está en el nivel máximo.",
   NOT_DAMAGED: "La hidroeléctrica no está dañada.",
   ALREADY_RESEARCHED: "Esa tecnología ya está investigada.",
@@ -85,10 +88,13 @@ const REASONS = {
 } as const;
 const DONE = {
   "build-residential": "Construyeron una vivienda.", "build-commercial": "Construyeron una zona comercial.", "build-industrial": "Construyeron una zona industrial.",
+  "improve-residential": "Mejoraron las viviendas: caben más personas.", "improve-commercial": "Mejoraron los comercios: dan más monedas.",
+  "improve-industrial": "Mejoraron las industrias: dan más monedas.",
   "upgrade-pv": "Mejoraron la fotovoltaica.", "upgrade-hydro": "Mejoraron la hidroeléctrica.", "upgrade-battery": "Mejoraron la batería.", "repair-hydro": "Repararon la hidroeléctrica.",
-  "sell-surplus": "Vendieron excedente a la ciudad vecina.",
+  "sell-surplus": "Vendieron excedente a la ciudad vecina.", "sell-battery": "Vendieron energía de la batería al pueblo vecino.",
   "research-bifacial": "Investigaron paneles bifaciales.", "research-kaplan": "Investigaron la turbina Kaplan.",
   "research-lithium": "Investigaron la batería de litio.", "research-smartGrid": "Investigaron la red inteligente.",
+  "research-insulation": "Investigaron el aislamiento de viviendas.", "research-solarTracker": "Investigaron los seguidores solares.",
 } as const satisfies Record<CityActionId, string>;
 
 export function mountCityGame(options: Readonly<{
@@ -123,10 +129,11 @@ export function mountCityGame(options: Readonly<{
     renderGoals(createGoalsViewModel(game.snapshot()));
   };
   const act = (id: CityActionId): void => {
-    const [kind, name] = id.split("-") as ["build" | "upgrade" | "repair" | "sell" | "research", string];
+    const [kind, name] = id.split("-") as ["build" | "improve" | "upgrade" | "repair" | "sell" | "research", string];
     const result = kind === "build" ? game.build(name as BuildingKind)
+      : kind === "improve" ? game.upgradeBuilding(name as BuildingKind)
       : kind === "upgrade" ? game.upgrade(name as UpgradeKind)
-        : kind === "sell" ? game.sell()
+        : kind === "sell" ? (name === "battery" ? game.sellBattery() : game.sell())
           : kind === "research" ? game.research(name as ResearchKind)
             : game.repair();
     targets.message.textContent = result.ok ? DONE[id] : REASONS[result.reason];

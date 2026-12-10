@@ -247,22 +247,38 @@
             <section id="city-panel" class="city-panel" aria-labelledby="city-panel-title">
               <h3 id="city-panel-title">Tu ciudad</h3>
               <p id="city-alert" class="city-alert" role="status" hidden></p>
-              <ul class="city-actions" aria-label="Acciones de la ciudad">
+              <h4 class="city-subtitle">🏗️ Construir <span class="city-pay">con energía excedente</span></h4>
+              <ul class="city-actions" aria-label="Construir">
                 <li><button type="button" id="city-action-build-residential">Construir vivienda</button><span id="city-detail-build-residential" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-build-commercial">Construir zona comercial</button><span id="city-detail-build-commercial" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-build-industrial">Construir zona industrial</button><span id="city-detail-build-industrial" class="dash-detail"></span></li>
+              </ul>
+              <h4 class="city-subtitle">🏘️ Mejorar edificios <span class="city-pay">con monedas</span></h4>
+              <ul class="city-actions" aria-label="Mejorar edificios">
+                <li><button type="button" id="city-action-improve-residential">Mejorar las viviendas</button><span id="city-detail-improve-residential" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-improve-commercial">Mejorar los comercios</button><span id="city-detail-improve-commercial" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-improve-industrial">Mejorar las industrias</button><span id="city-detail-improve-industrial" class="dash-detail"></span></li>
+              </ul>
+              <h4 class="city-subtitle">⚙️ Mejorar centrales <span class="city-pay">con monedas</span></h4>
+              <ul class="city-actions" aria-label="Mejorar centrales">
                 <li><button type="button" id="city-action-upgrade-pv">Mejorar la fotovoltaica</button><span id="city-detail-upgrade-pv" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-upgrade-hydro">Mejorar la hidroeléctrica</button><span id="city-detail-upgrade-hydro" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-upgrade-battery">Mejorar la batería</button><span id="city-detail-upgrade-battery" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-repair-hydro">Reparar la hidroeléctrica</button><span id="city-detail-repair-hydro" class="dash-detail"></span></li>
-                <li><button type="button" id="city-action-sell-surplus">Vender excedente a la ciudad vecina</button><span id="city-detail-sell-surplus" class="dash-detail"></span></li>
               </ul>
-              <h4 class="city-subtitle">Investigación</h4>
+              <h4 class="city-subtitle">🤝 Vender al pueblo vecino <span class="city-pay">por monedas</span></h4>
+              <ul class="city-actions" aria-label="Vender energía">
+                <li><button type="button" id="city-action-sell-surplus">Vender excedente a la ciudad vecina</button><span id="city-detail-sell-surplus" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-sell-battery">Vender energía de la batería</button><span id="city-detail-sell-battery" class="dash-detail"></span></li>
+              </ul>
+              <h4 class="city-subtitle">🔬 Investigación <span class="city-pay">con felicidad</span></h4>
               <ul class="city-actions city-research" aria-label="Investigación">
                 <li><button type="button" id="city-action-research-bifacial">Investigar: paneles bifaciales</button><span id="city-detail-research-bifacial" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-research-kaplan">Investigar: turbina Kaplan</button><span id="city-detail-research-kaplan" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-research-lithium">Investigar: batería de litio</button><span id="city-detail-research-lithium" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-research-smartGrid">Investigar: red inteligente</button><span id="city-detail-research-smartGrid" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-research-insulation">Investigar: aislamiento de viviendas</button><span id="city-detail-research-insulation" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-research-solarTracker">Investigar: seguidores solares</button><span id="city-detail-research-solarTracker" class="dash-detail"></span></li>
               </ul>
               <p id="city-message" class="dash-detail" role="status"></p>
               <dl id="city-stats" class="live-values"></dl>
@@ -299,14 +315,21 @@
                 <input id="physical-hydro" type="number" inputmode="decimal" min="0" max="3" step="0.1" value="1" aria-describedby="physical-hydro-help" required>
                 <p id="physical-hydro-help" class="physical-help">Pidan agua para generar y dejen una parte en el río.</p>
                 <p id="physical-error" role="alert" hidden></p>
-                <label for="physical-battery">Modo de batería</label>
-                <select id="physical-battery" aria-describedby="physical-battery-help">
-                  <option value="idle">Inactiva</option>
+                <p id="battery-modes-title" class="battery-modes-title">🔋 ¿Qué hace la batería esta ronda? Toquen un modo:</p>
+                <div id="battery-modes" class="battery-modes" role="group" aria-labelledby="battery-modes-title">
+                  <button type="button" class="battery-mode" data-mode="auto" aria-pressed="false"><span class="battery-mode-name">🔄 Automático</span><span class="battery-mode-does">Guarda lo que sobra y lo entrega cuando falta.</span></button>
+                  <button type="button" class="battery-mode" data-mode="reserve" aria-pressed="false"><span class="battery-mode-name">⬆️ Solo cargar</span><span class="battery-mode-does">Guarda lo que sobra; no entrega nada.</span></button>
+                  <button type="button" class="battery-mode" data-mode="discharge" aria-pressed="false"><span class="battery-mode-name">⬇️ Solo entregar</span><span class="battery-mode-does">Usa lo guardado cuando falta; no guarda.</span></button>
+                  <button type="button" class="battery-mode" data-mode="idle" aria-pressed="false"><span class="battery-mode-name">⏸️ Apagada</span><span class="battery-mode-does">Ni guarda ni entrega.</span></button>
+                </div>
+                <label for="physical-battery" class="visually-hidden">Modo de batería</label>
+                <select id="physical-battery" class="visually-hidden" aria-describedby="physical-battery-help">
+                  <option value="idle">Apagada</option>
                   <option value="auto">Automático</option>
-                  <option value="reserve">Reserva</option>
-                  <option value="discharge">Descarga</option>
+                  <option value="reserve">Solo cargar</option>
+                  <option value="discharge">Solo entregar</option>
                 </select>
-                <p id="physical-battery-help" class="physical-help">No carga ni descarga.</p>
+                <p id="physical-battery-help" class="physical-help battery-mode-now" role="status" aria-live="polite">No carga ni descarga.</p>
                 <p id="physical-battery-error" role="alert" hidden></p>
                 <p id="physical-form-error" role="alert" hidden></p>
                 <div class="physical-actions">
@@ -367,8 +390,10 @@
           <ul>
             <li><strong>Construir</strong> (antes, durante o entre rondas; durante la ronda la demanda nueva cuenta de inmediato) cuesta <strong>energía excedente</strong>: la que sobró sin atenderse ni guardarse en la batería. Vivienda 0,3 kWh, comercio 0,5 kWh, industria 0,8 kWh. Cada edificio sube la demanda para siempre: vivienda +3 kW críticos, comercio +5 kW e industria +8 kW no críticos.</li>
             <li><strong>Población:</strong> cada vivienda da lugar a 10 habitantes; la población crece 4 por ronda cumplida hasta llenar las viviendas y baja un 25 % en cada ronda fallida.</li>
-            <li><strong>Monedas:</strong> por ronda, cada comercio da 3 y cada industria 5, en proporción a los trabajadores disponibles (6 empleos por comercio, 8 por industria); mientras corre el reloj se ganan en vivo, segundo a segundo, si la proyección cumple el objetivo, y al cerrar se paga el resto de la ronda si se cumplió. El excedente para construir también se acumula en vivo.</li>
-            <li><strong>Mejoras</strong> (en cualquier momento de la partida, hasta nivel 3; se ven en la escena): fotovoltaica +25 % de área (5 monedas), hidroeléctrica +5 puntos de eficiencia (6), batería +0,5 kWh (4).</li>
+            <li><strong>Monedas:</strong> por ronda, cada comercio da 4 y cada industria 6, en proporción a los trabajadores disponibles (6 empleos por comercio, 8 por industria); mientras corre el reloj se ganan en vivo, segundo a segundo, si la proyección cumple el objetivo, y al cerrar se paga el resto de la ronda si se cumplió. El excedente para construir también se acumula en vivo. También se ganan vendiendo energía al pueblo vecino.</li>
+            <li><strong>Mejorar centrales</strong> (en cualquier momento de la partida, hasta nivel 5; se ven en la escena): fotovoltaica +25 % de área (5 monedas), hidroeléctrica +5 puntos de eficiencia (6), batería +0,5 kWh (4). Cada nivel siguiente cuesta 2 monedas más que el anterior.</li>
+            <li><strong>Mejorar edificios</strong> (con monedas, hasta nivel 3; mejora todos los edificios de ese tipo): viviendas +3 habitantes por casa (4 monedas), comercios +1 moneda por ronda cada uno (5) e industrias +2 monedas por ronda cada una (6). Cada nivel siguiente cuesta 2 monedas más (3 en las industrias).</li>
+            <li><strong>Felicidad:</strong> al cerrar cada ronda la ciudad gana +2 si se cumple el objetivo de energía (+1 más si ningún servicio crítico se queda sin luz) y pierde 1 si no; además gana +1 por cuidar el río, con la turbina en 1,5 m³/s o menos. La felicidad paga la investigación.</li>
             <li><strong>Crisis:</strong> dos de las rondas 2 a 6, fijadas por la semilla de la partida, suben toda la demanda ×1,35. La consola avisa al revelar esa ronda.</li>
             <li><strong>Avería de la hidroeléctrica:</strong> si piden mucha agua de forma sostenida, la turbina se puede romper. Con el potenciómetro al máximo (200 % de la carga nominal de 1,5 m³/s) durante 6 segundos la probabilidad es 80 %; a la mitad (100 %) ronda el 5 %; por debajo de 0,75 m³/s no hay riesgo. Si se rompe, deja de generar el resto de la ronda y las siguientes hasta pagar la reparación (6 monedas).</li>
             <li><strong>Semilla:</strong> el panel «Tu ciudad» muestra la semilla que fija crisis y averías. Abriendo la consola con <code>?semilla=</code> y ese número, las mismas decisiones repiten la misma partida.</li>
@@ -385,7 +410,7 @@
             <thead><tr><th scope="col">Control</th><th scope="col">Qué decide</th></tr></thead>
             <tbody>
               <tr><td>Potenciómetro</td><td>Cuánta agua piden a la turbina. Más agua da más energía hidro; el caudal ecológico del río se respeta siempre y limita lo que se acepta.</td></tr>
-              <tr><td>Botón de batería</td><td>Rota inactiva → carga → descarga. «Carga» guarda excedentes; «descarga» cubre déficits.</td></tr>
+              <tr><td>Botón de batería</td><td>Cada pulsación pasa al modo siguiente: apagada → cargar → entregar → apagada. «Cargar» guarda lo que sobra; «entregar» usa lo guardado cuando falta. La pantalla dice en qué modo quedó y qué hace.</td></tr>
               <tr><td>Botón de prioridad</td><td>Rota solo críticas → equilibrada → confort: cuánta carga no crítica se atiende. Lo recortado cuenta como no atendido.</td></tr>
               <tr><td>Botón de confirmar</td><td>Cierra la ronda antes de tiempo con lo que marca el tablero; si no se pulsa, la ronda se guarda sola al llegar el reloj a cero.</td></tr>
               <tr><td>Fotorresistencia</td><td>Representa el sol: linterna cerca = sol pleno; tapada o luz del cuarto = luz reducida.</td></tr>
@@ -409,11 +434,11 @@
             <li><strong>Pulso de la turbina:</strong> seguir con la perilla la marca amarilla durante 20 s; paga hasta 4 monedas según el tiempo dentro de ±0,25 m³/s.</li>
             <li><strong>Pedidos ciudadanos:</strong> hospital (cobertura crítica al 100 % durante 20 s seguidos, +3; si falla, −2 habitantes), fábrica (cobertura total ≥ 90 % durante 15 s, +4) y escuela (batería al 50 % o más a los 20 s, +2).</li>
             <li><strong>Emergencia de crisis:</strong> en una ronda de crisis, pulsar 3 veces el botón de batería en 6 s (o «Arrancar reserva» en pantalla): la demanda de la crisis baja de ×1,35 a ×1,15 esa ronda.</li>
-            <li><strong>Mercado de energía:</strong> vender 0,1 kWh de excedente a la ciudad vecina por 1 moneda, o guardarlo para construir.</li>
-            <li><strong>Investigación</strong> (una sola vez): paneles bifaciales (8 monedas, +15 % solar), turbina Kaplan (10, +5 puntos de eficiencia y mitad de riesgo de avería), batería de litio (9, carga al 95 % y descarga al 90 %) y red inteligente (7, −8 % de demanda no crítica). Cada tecnología se ve en la escena.</li>
+            <li><strong>Mercado de energía:</strong> vender 0,1 kWh de excedente a la ciudad vecina por 1 moneda, o guardarlo para construir. También pueden vender 0,1 kWh guardados en la batería por 1 moneda; la batería siempre conserva 0,2 kWh de reserva y lo vendido sale de ella al empezar la ronda.</li>
+            <li><strong>Investigación</strong> (una sola vez, se paga con felicidad): paneles bifaciales (4 de felicidad, +15 % solar), turbina Kaplan (5, +5 puntos de eficiencia y mitad de riesgo de avería), batería de litio (4, carga al 95 % y descarga al 90 %), red inteligente (3, −8 % de demanda no crítica), aislamiento de viviendas (4, −8 % de demanda crítica) y seguidores solares (5, +10 % solar).</li>
             <li><strong>Gotita:</strong> la gota de agua comenta lo más importante en cada momento: retos, averías, crisis, si la proyección no cumple o si conviene gastar. Una Gotita pequeña se mueve dentro de la escena hacia lo que comenta.</li>
             <li><strong>Metas de la partida:</strong> tres metas opcionales al inicio (por ejemplo, 3 viviendas, sin averías o vender 0,5 kWh); cada una cumplida da una estrella.</li>
-            <li><strong>Racha feliz:</strong> cada 3 rondas seguidas cumpliendo el objetivo, +5 monedas.</li>
+            <li><strong>Racha:</strong> cada 3 rondas seguidas cumpliendo el objetivo, +5 monedas.</li>
             <li><strong>Ofertas sorpresa:</strong> en muchas rondas, a los 45 s llega una oferta (comprar o vender 0,2 kWh por 3 monedas, un inversionista que da 6 monedas a cambio de +5 kW de demanda no crítica, o una donación verde de 3 monedas por dejar 0,3 m³/s más en el río). Tienen 10 s para aceptar; si no responden, se rechaza.</li>
             <li><strong>Señales en la escena:</strong> números que suben al ganar o gastar, la escena tiembla si se rompe la turbina y destella al ganar un reto; los edificios sin energía se apagan y echan humo, y se vuelven a encender en cascada.</li>
           </ul>
@@ -447,8 +472,9 @@
           <ul>
             <li>Pedir agua da energía, pero mantener el potenciómetro muy alto arriesga la turbina; en los ríos bajos el juego limita la turbina automáticamente.</li>
             <li>Construir sube la demanda para siempre: antes de crecer, piensen si podrán cumplir las rondas difíciles.</li>
-            <li>La energía que entra en la batería no cuenta como excedente: «descarga» o «inactiva» en una ronda holgada deja más energía para construir.</li>
-            <li>Carguen la batería en las rondas tranquilas y úsenla en las difíciles; dejarla inactiva casi siempre lleva a perder.</li>
+            <li>Modos de batería en pantalla: «Automático» guarda lo que sobra y lo entrega cuando falta (la opción segura); «Solo cargar» guarda sin entregar; «Solo entregar» usa lo guardado sin cargar; «Apagada» ni guarda ni entrega.</li>
+            <li>La energía que entra en la batería no cuenta como excedente: «Solo entregar» o «Apagada» en una ronda holgada deja más energía para construir.</li>
+            <li>Carguen la batería en las rondas tranquilas y úsenla en las difíciles; dejarla apagada casi siempre lleva a perder.</li>
             <li>«Solo críticas» protege lo esencial pero baja la cobertura total; una prioridad intermedia suele equilibrar ambas.</li>
             <li>Lean la explicación de cada ronda: dice qué limitó la energía y por qué.</li>
           </ul>
@@ -463,7 +489,7 @@
           <ul>
             <li><strong>La ronda no avanza:</strong> revisen el LED de entradas y el cableado, sobre todo el sensor de temperatura.</li>
             <li><strong>Se desconectó el USB:</strong> reconecten y pulsen «Conectar por USB»; la partida se conserva.</li>
-            <li><strong>El módulo no funciona:</strong> usen el «Respaldo manual»: escriban la consigna hidro y el modo de batería, inicien la ronda y pulsen «Cerrar ronda ahora».</li>
+            <li><strong>El módulo no funciona:</strong> usen el «Respaldo manual»: escriban la consigna hidro, toquen un modo de batería, inicien la ronda y pulsen «Cerrar ronda ahora».</li>
             <li><strong>Quieren repetir:</strong> pulsen «Reiniciar partida». Para repetir la misma partida, abran la consola con <code>?semilla=</code> y la semilla mostrada.</li>
           </ul>
         </div>
