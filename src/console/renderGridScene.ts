@@ -66,17 +66,21 @@ function windowGrid(x: number, top: number, width: number, height: number, rows:
   return windows;
 }
 
+/** Stable small number per building, so colours and rooftops never change between frames. */
+const variantOf = (id: string): number => [...id].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) % 9973, 7);
+
 /** Pixel-art building: roof, windows that light up, and a detail by type (cross, water tank, awning, chimney with smoke). */
 function drawBuilding(building: SceneBuilding, index: number, total: number): BuildingNodes {
   const slot = CITY_WIDTH / Math.max(1, total);
-  const width = Math.max(4, Math.min(26, slot - 3));
+  const width = Math.max(4, Math.min(24, slot - 4));
   const x = CITY_LEFT + index * slot + (slot - width) / 2;
-  const height = building.type === "service" && index === 1 ? 66 : HEIGHTS[building.type];
+  const variant = variantOf(building.id);
+  const height = (building.type === "service" && index === 1 ? 66 : HEIGHTS[building.type]) + (building.type === "service" ? 0 : (variant % 4) * 3 - 4);
   const top = GROUND_Y - height;
   const center = x + width / 2;
   const font = Math.max(8, Math.min(18, width));
   const cols = width >= 18 ? 3 : width >= 10 ? 2 : 1;
-  const group = svg("g", { id: `scene-building-${building.id}`, class: "scene-building" });
+  const group = svg("g", { id: `scene-building-${building.id}`, class: "scene-building", "data-variant": variant % 4 });
   const title = svg("title", {});
   const parts: Element[] = [svg("rect", { class: "scene-building-body", x, y: top, width, height })];
   if (building.type === "residential") {
@@ -103,6 +107,18 @@ function drawBuilding(building: SceneBuilding, index: number, total: number): Bu
     parts.push(index === 1
       ? svg("rect", { class: "scene-deco scene-tank", x: x + 2, y: top - 10, width: Math.max(4, width - 4), height: 10 })
       : svg("path", { class: "scene-deco scene-cross", d: `M${center - 3} ${top + 4} h6 v5 h5 v6 h-5 v5 h-6 v-5 h-5 v-6 h5z` }));
+  }
+  // Rooftop details and a small tree in the gap make the city denser.
+  if (building.type !== "service" && width >= 8) {
+    const roofY = building.type === "residential" ? top - 12 : top;
+    if (variant % 3 === 0) parts.push(svg("path", { class: "scene-antenna", d: `M${x + width * 0.25} ${roofY} v-8 M${x + width * 0.25 - 2} ${roofY - 6} h4` }));
+    else if (variant % 3 === 1 && building.type !== "residential") parts.push(svg("rect", { class: "scene-ac", x: x + 2, y: roofY - 4, width: 5, height: 4 }));
+  }
+  const gap = slot - width;
+  if (gap >= 7 && index < total - 1) {
+    const treeX = x + width + gap / 2;
+    parts.push(svg("rect", { class: "tree-trunk", x: treeX - 0.5, y: GROUND_Y - 6, width: 1.5, height: 6 }));
+    parts.push(svg("rect", { class: "tree-crown city-tree", x: treeX - 3, y: GROUND_Y - 12, width: 6, height: 7 }));
   }
   const nopower = svg("text", { class: "scene-nopower", x: center, y: top - 16, style: `font-size:${font + 2}px` });
   nopower.textContent = "✕";
@@ -167,6 +183,7 @@ export function renderGridScene(targets: GridSceneTargets, model: GridSceneViewM
   targets.chipBattery.textContent = model.chips.battery;
   targets.chipCity.textContent = model.chips.city;
   targets.light.style.setProperty("--light", String(model.light));
+  targets.container.style.setProperty("--light", String(model.light));
   targets.pvLabel.textContent = model.pvLabel;
   targets.turbine.style.setProperty("--flow", String(model.river.turbineFlow));
   targets.bypass.style.setProperty("--flow", String(model.river.bypassFlow));
