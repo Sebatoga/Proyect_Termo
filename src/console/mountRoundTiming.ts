@@ -61,9 +61,8 @@ export function mountRoundTiming(options: Readonly<{
     const line = document.querySelector<HTMLElement>("#narrator-line");
     return box === null || line === null ? null : { box, line };
   };
-  const renderChallengeBanner = (): void => {
+  const renderChallengeBanner = (frame: DecisionFrame | null): void => {
     const { active } = challenges.snapshot();
-    const frame = decisionFrame();
     const requestedM3s = frame?.projection?.record.decision.requestedM3s ?? null;
     const banner = createChallengeViewModel({ active, result: challengeResult, requestedM3s, device: bridge().snapshot().connected });
     if (options.challenge) renderChallenge(options.challenge, banner);
@@ -132,7 +131,7 @@ export function mountRoundTiming(options: Readonly<{
       : createRoundProjectionViewModel({ projection: frame.projection, round: frame.round, reason: frame.reason, city: { objective: city.objective } }));
     const model = sceneModel(frame);
     if (model !== null) renderGridScene(scene, model);
-    renderChallengeBanner();
+    renderChallengeBanner(frame);
   };
   const syncTimer = (): void => {
     const active = deciding(clock.snapshot());
@@ -176,7 +175,6 @@ export function mountRoundTiming(options: Readonly<{
       if (kind === "state") onState();
       else city.render();
       render();
-      renderChallengeBanner();
     },
   });
   targets.start.addEventListener("click", () => {

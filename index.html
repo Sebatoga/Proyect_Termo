@@ -60,14 +60,6 @@
                 <button type="button" id="round-next" hidden>Siguiente ronda</button>
               </div>
             </section>
-            <section id="challenge" class="challenge" aria-labelledby="challenge-title" data-status="idle" hidden>
-              <h3 id="challenge-title">Reto</h3>
-              <p id="challenge-prompt" role="status" aria-live="polite"></p>
-              <div class="challenge-bar" aria-hidden="true"><span id="challenge-progress"></span></div>
-              <div id="challenge-gauge" class="challenge-gauge" aria-hidden="true" hidden><span id="challenge-target" class="gauge-target"></span><span id="challenge-current" class="gauge-current"></span></div>
-              <p id="challenge-detail" class="dash-detail"></p>
-              <button type="button" id="challenge-press" hidden>🚨 Arrancar reserva</button>
-            </section>
             <div id="narrator" class="narrator" data-mood="happy">
               <svg class="narrator-sprite" viewBox="0 0 16 20" width="56" height="70" aria-hidden="true" shape-rendering="crispEdges">
                 <path class="drop-body" d="M7 0h2v2h1v2h1v2h1v2h1v2h1v6h-1v2h-1v1h-2v1h-4v-1h-2v-1h-1v-2h-1v-6h1v-2h1v-2h1v-2h1v-2h1z"/>
@@ -83,6 +75,14 @@
             </div>
             <section id="grid-scene" class="grid-scene" aria-labelledby="grid-scene-title" data-source="none" data-live="false" data-level="none" data-motion="on">
               <h3 id="grid-scene-title">Red eléctrica en vivo</h3>
+              <section id="challenge" class="challenge" aria-labelledby="challenge-title" data-status="idle" hidden>
+                <h3 id="challenge-title">Reto</h3>
+                <p id="challenge-prompt" role="status" aria-live="polite"></p>
+                <div class="challenge-bar" aria-hidden="true"><span id="challenge-progress"></span></div>
+                <div id="challenge-gauge" class="challenge-gauge" aria-hidden="true" hidden><span id="challenge-target" class="gauge-target"></span><span id="challenge-current" class="gauge-current"></span></div>
+                <p id="challenge-detail" class="dash-detail"></p>
+                <button type="button" id="challenge-press" hidden>🚨 Arrancar reserva</button>
+              </section>
               <svg viewBox="0 0 720 320" role="img" aria-labelledby="grid-scene-title scene-caption" focusable="false">
                 <rect class="scene-sky" x="0" y="0" width="720" height="250"/>
                 <rect class="scene-night" x="0" y="0" width="720" height="250"/>

@@ -554,3 +554,8 @@
 .narrator[data-mood="celebrate"] .narrator-sprite { animation: drop-jump 0.6s steps(3) infinite; }
 .narrator[data-mood="alarm"] .narrator-sprite { animation: drop-shake 0.3s steps(2) infinite; }
 @media (prefers-reduced-motion: reduce) { .narrator .narrator-sprite { animation: none !important; } }
+
+@media (min-width: 64rem) {
+  .grid-scene { position: relative; }
+  .grid-scene .challenge { position: absolute; z-index: 2; top: 3.4rem; left: 2.5rem; right: 2.5rem; background: rgb(0 0 0 / 0.86); }
+}
