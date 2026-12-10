@@ -1,5 +1,6 @@
 import { cityDemand, createCity, housingCapacity } from "../application/city/cityModel";
-import type { BuildingKind, CityRules, UpgradeKind } from "../application/city/cityRules";
+import { RESEARCH_KINDS } from "../application/city/cityRules";
+import type { BuildingKind, CityRules, UpgradeKind, ResearchKind } from "../application/city/cityRules";
 import type { CityGameSnapshot } from "../application/city/createCityGame";
 import type { RoundClockPhase } from "../application/round-session/createRoundClock";
 import type { CityGameOutcome } from "../application/city/resolveCityGameOutcome";
@@ -9,14 +10,24 @@ const number = (value: number): string => value.toLocaleString("es-CO", { maximu
 
 export const CITY_ACTION_IDS = [
   "build-residential", "build-commercial", "build-industrial", "upgrade-pv", "upgrade-hydro", "upgrade-battery", "repair-hydro",
+  "sell-surplus", "research-bifacial", "research-kaplan", "research-lithium", "research-smartGrid",
 ] as const;
-export type CityActionId = `build-${BuildingKind}` | `upgrade-${UpgradeKind}` | "repair-hydro";
+export type CityActionId = `build-${BuildingKind}` | `upgrade-${UpgradeKind}` | "repair-hydro" | "sell-surplus" | `research-${ResearchKind}`;
 export type CityStat = Readonly<{ id: "population" | "coins" | "surplus" | "buildings" | "demand" | "streak" | "last" | "seed"; label: string; value: string; detail: string }>;
 export type CityAction = Readonly<{ id: CityActionId; label: string; detail: string; enabled: boolean; reason: string }>;
 export type CityAlert = Readonly<{ level: "crisis" | "damage" | "warning" | "defeat" | "victory" | "incomplete"; text: string }>;
 export type CityPanelViewModel = Readonly<{ stats: readonly CityStat[]; actions: readonly CityAction[]; alert: CityAlert | null }>;
 
 const BUILDING_LABELS: Readonly<Record<BuildingKind, string>> = { residential: "vivienda", commercial: "zona comercial", industrial: "zona industrial" };
+const RESEARCH_LABELS: Readonly<Record<ResearchKind, string>> = {
+  bifacial: "paneles bifaciales", kaplan: "turbina Kaplan", lithium: "batería de litio", smartGrid: "red inteligente",
+};
+const RESEARCH_EFFECTS: Readonly<Record<ResearchKind, string>> = {
+  bifacial: "Captan luz por ambas caras: +15 % de energía solar.",
+  kaplan: "Turbina de álabes ajustables: +5 puntos de eficiencia y la mitad de riesgo de avería.",
+  lithium: "Carga al 95 % y descarga al 90 %: pierde menos energía.",
+  smartGrid: "Medidores inteligentes: −8 % de demanda no crítica.",
+};
 const UPGRADE_LABELS: Readonly<Record<UpgradeKind, string>> = { pv: "la fotovoltaica", hydro: "la hidroeléctrica", battery: "la batería" };
 const UPGRADE_EFFECTS: Readonly<Record<UpgradeKind, string>> = {
   pv: "más área de paneles", hydro: "más eficiencia de la turbina", battery: "más capacidad de batería",
@@ -105,5 +116,23 @@ export function createCityPanelViewModel(input: Readonly<{
               ? { level: "warning", text: "La ronda anterior no cumplió el objetivo energético y parte de la población se fue; otra seguida y se pierde la partida." }
               : null;
 
-  return { stats, actions: [...builds, ...upgrades, repair], alert };
+  const { lotKWh, coinsPerLot } = rules.market;
+  const sellEnabled = canAct && city.surplusKWh + 1e-9 >= lotKWh;
+  const sell: CityAction = {
+    id: "sell-surplus", label: "Vender excedente a la ciudad vecina", enabled: sellEnabled,
+    reason: lacking(sellEnabled, !canAct ? "La partida terminó." : "Falta energía excedente."),
+    detail: `Vende ${number(lotKWh)} kWh por ${number(coinsPerLot)} moneda; o guárdenlo para construir.`,
+  };
+  const research = RESEARCH_KINDS.map((kind): CityAction => {
+    const done = city.research[kind];
+    const { cost } = rules.research[kind];
+    const enabled = canAct && !done && city.coins >= cost;
+    return {
+      id: `research-${kind}`, label: done ? `${RESEARCH_LABELS[kind]} ✓` : `Investigar: ${RESEARCH_LABELS[kind]}`, enabled,
+      reason: lacking(enabled, !canAct ? "La partida terminó." : done ? "Ya investigada." : "Faltan monedas."),
+      detail: `${RESEARCH_EFFECTS[kind]} Cuesta ${number(cost)} monedas, una sola vez.`,
+    };
+  });
+
+  return { stats, actions: [...builds, ...upgrades, repair, sell, ...research], alert };
 }

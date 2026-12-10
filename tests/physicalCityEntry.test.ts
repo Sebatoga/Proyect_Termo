@@ -126,3 +126,21 @@ it("earns coins while the clock runs and lets the group act mid-round (ECO-113 S
   // The close settles the rest of the round: 8 coins in all, minus the 4 spent.
   expect(stat(element, "coins")).toBe("4");
 });
+
+it("sells surplus to the neighbour city and shows a researched technology on the scene (ECO-114 S6, S7)", async () => {
+  const element = await mountEntry();
+  decide(element, 1.5, "discharge");
+  closeRound(element);
+  expect(stat(element, "coins")).toBe("8");
+  expect(element("#city-action-sell-surplus").disabled).toBe(false);
+  element("#city-action-sell-surplus").dispatchEvent(new Event("click"));
+  expect(element("#city-message").textContent).toBe("Vendieron excedente a la ciudad vecina.");
+  expect(stat(element, "coins")).toBe("9");
+
+  expect(element("#grid-scene").dataset.researchBifacial).toBe("false");
+  element("#city-action-research-bifacial").dispatchEvent(new Event("click"));
+  expect(element("#city-message").textContent).toBe("Investigaron paneles bifaciales.");
+  expect(stat(element, "coins")).toBe("1");
+  expect(element("#grid-scene").dataset.researchBifacial).toBe("true");
+  expect(element("#city-action-research-bifacial").disabled).toBe(true);
+});

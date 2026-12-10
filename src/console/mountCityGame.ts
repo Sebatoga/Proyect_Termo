@@ -4,7 +4,7 @@ import { rollHydroDamage } from "../application/city/cityRisk";
 import { resolveCityGameOutcome } from "../application/city/resolveCityGameOutcome";
 import type { CityGameOutcome } from "../application/city/resolveCityGameOutcome";
 import type { HydroDamageRoll } from "../application/city/cityRisk";
-import type { BuildingKind, CityRules, UpgradeKind } from "../application/city/cityRules";
+import type { BuildingKind, CityRules, UpgradeKind, ResearchKind } from "../application/city/cityRules";
 import type { PhysicalHostBridge } from "../application/round-session/createPhysicalHostBridge";
 import type { PhysicalRoundRecord, PhysicalSessionOptions } from "../application/round-session/createPhysicalRoundSession";
 import type { RoundClockPhase } from "../application/round-session/createRoundClock";
@@ -40,12 +40,16 @@ const REASONS = {
   INSUFFICIENT_COINS: "Faltan monedas.",
   MAX_LEVEL: "Ya está en el nivel máximo.",
   NOT_DAMAGED: "La hidroeléctrica no está dañada.",
+  ALREADY_RESEARCHED: "Esa tecnología ya está investigada.",
   ROUND_IN_PROGRESS: "Solo se construye, mejora o repara entre rondas.",
   GAME_OVER: "La partida terminó; reinicien para jugar otra.",
 } as const;
 const DONE = {
   "build-residential": "Construyeron una vivienda.", "build-commercial": "Construyeron una zona comercial.", "build-industrial": "Construyeron una zona industrial.",
   "upgrade-pv": "Mejoraron la fotovoltaica.", "upgrade-hydro": "Mejoraron la hidroeléctrica.", "upgrade-battery": "Mejoraron la batería.", "repair-hydro": "Repararon la hidroeléctrica.",
+  "sell-surplus": "Vendieron excedente a la ciudad vecina.",
+  "research-bifacial": "Investigaron paneles bifaciales.", "research-kaplan": "Investigaron la turbina Kaplan.",
+  "research-lithium": "Investigaron la batería de litio.", "research-smartGrid": "Investigaron la red inteligente.",
 } as const satisfies Record<CityActionId, string>;
 
 export function mountCityGame(options: Readonly<{
@@ -77,10 +81,12 @@ export function mountCityGame(options: Readonly<{
     }));
   };
   const act = (id: CityActionId): void => {
-    const [kind, name] = id.split("-") as ["build" | "upgrade" | "repair", string];
+    const [kind, name] = id.split("-") as ["build" | "upgrade" | "repair" | "sell" | "research", string];
     const result = kind === "build" ? game.build(name as BuildingKind)
       : kind === "upgrade" ? game.upgrade(name as UpgradeKind)
-        : game.repair();
+        : kind === "sell" ? game.sell()
+          : kind === "research" ? game.research(name as ResearchKind)
+            : game.repair();
     targets.message.textContent = result.ok ? DONE[id] : REASONS[result.reason];
     onChange();
   };
@@ -105,7 +111,7 @@ export function mountCityGame(options: Readonly<{
       if (close === undefined) {
         return {
           buildings: snapshot.city.buildings, hydroDamaged: snapshot.city.hydroDamaged, crisis: snapshot.crisisRounds.includes(roundIndex),
-          upgrades: snapshot.city.upgrades,
+          upgrades: snapshot.city.upgrades, research: snapshot.city.research,
         };
       }
       const fresh = {
@@ -113,7 +119,7 @@ export function mountCityGame(options: Readonly<{
         commercial: Math.max(0, snapshot.city.buildings.commercial - close.buildings.commercial),
         industrial: Math.max(0, snapshot.city.buildings.industrial - close.buildings.industrial),
       };
-      return { buildings: close.buildings, hydroDamaged: close.hydroDamaged, crisis: close.crisis, fresh, upgrades: snapshot.city.upgrades };
+      return { buildings: close.buildings, hydroDamaged: close.hydroDamaged, crisis: close.crisis, fresh, upgrades: snapshot.city.upgrades, research: snapshot.city.research };
     },
     ending: () => (game.snapshot().status === "defeat" ? "exodus" : null),
     seed: () => currentSeed,

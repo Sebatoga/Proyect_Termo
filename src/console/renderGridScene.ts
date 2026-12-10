@@ -172,6 +172,14 @@ export function renderGridScene(targets: GridSceneTargets, model: GridSceneViewM
   targets.container.dataset.battery = model.flows.battery;
   targets.container.dataset.city = model.flows.city ? "on" : "off";
   targets.container.dataset.crisis = String(model.crisis);
+  for (const [kind, done] of Object.entries(model.research)) {
+    const key = `research${kind[0]?.toUpperCase() ?? ""}${kind.slice(1)}`;
+    if (done && targets.container.dataset[key] !== "true") {
+      const station = targets.container.querySelector?.(kind === "kaplan" ? "#scene-hydro-station" : kind === "lithium" ? "#scene-battery" : "#scene-pv-station") ?? null;
+      if (targets.container.dataset[key] === "false") { station?.classList?.remove("is-upgraded"); station?.getBoundingClientRect?.(); station?.classList?.add("is-upgraded"); }
+    }
+    targets.container.dataset[key] = String(done);
+  }
   flashOnUpgrade(targets.container, targets.container.querySelector?.("#scene-pv-station") ?? null, "pvLevel", model.upgrades.pv);
   flashOnUpgrade(targets.container, targets.container.querySelector?.("#scene-hydro-station") ?? null, "hydroLevel", model.upgrades.hydro);
   flashOnUpgrade(targets.container, targets.battery, "batteryLevel", model.upgrades.battery);

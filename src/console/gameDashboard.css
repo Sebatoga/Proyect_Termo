@@ -436,6 +436,28 @@
 .grid-scene[data-battery="discharging"] .dot-battery { animation-direction: reverse; }
 .grid-scene[data-motion="off"] .energy-dot, .grid-scene[data-motion="off"] .amb-fish, .grid-scene[data-motion="off"] .amb-person { opacity: 0 !important; }
 @media (prefers-reduced-motion: reduce) { .grid-scene .energy-dot, .grid-scene .amb-fish, .grid-scene .amb-person { opacity: 0 !important; } }
+
+/* ECO-114: researched technologies are drawn on their stations. */
+.research-bifacial-art, .research-kaplan-art, .research-lithium-art, .research-smart-art { display: none; }
+.grid-scene[data-research-bifacial="true"] .research-bifacial-art,
+.grid-scene[data-research-kaplan="true"] .research-kaplan-art,
+.grid-scene[data-research-lithium="true"] .research-lithium-art,
+.grid-scene[data-research-smart-grid="true"] .research-smart-art { display: inline; }
+.bifacial-shine { stroke: #ffffff; stroke-width: 2; fill: none; }
+.bifacial-back { stroke: #ffec27; stroke-width: 2; fill: none; opacity: 0.8; }
+.kaplan-blades { stroke: #00e436; stroke-width: 3; fill: none; }
+.grid-scene[data-research-kaplan="true"] .scene-turbine-wheel { stroke: #00e436; }
+.research-tag { fill: #00e436; font-size: 9px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #000000; stroke-width: 2px; }
+.research-li { fill: #29adff; font-size: 13px; font-weight: 800; text-anchor: middle; paint-order: stroke; stroke: #000000; stroke-width: 3px; }
+.grid-scene[data-research-lithium="true"] .scene-battery-body { stroke: #29adff; }
+.smart-wave { stroke: #29adff; stroke-width: 2; fill: none; opacity: 0.25; }
+@keyframes smart-pulse { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+.grid-scene .smart-wave-1 { animation: smart-pulse 1.5s steps(3) infinite; }
+.grid-scene .smart-wave-2 { animation: smart-pulse 1.5s steps(3) infinite 0.25s; }
+.grid-scene .smart-wave-3 { animation: smart-pulse 1.5s steps(3) infinite 0.5s; }
+@keyframes bifacial-glow { 50% { opacity: 0.3; } }
+.grid-scene .bifacial-shine { animation: bifacial-glow 2.5s ease-in-out infinite; }
+.city-subtitle { margin: var(--space-4) 0 var(--space-2); font-size: 1rem; }
 .grid-scene[data-motion="off"] *, .grid-scene[data-motion="off"] *::before { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .grid-scene *, .grid-scene *::before { animation: none !important; transition: none !important; }
