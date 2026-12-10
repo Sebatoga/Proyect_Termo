@@ -48,112 +48,145 @@
           <ol id="round-track" class="round-track" aria-label="Progreso de las seis rondas"></ol>
           <p id="physical-progress" role="status" aria-live="polite"></p>
         </div>
-        <section id="round-reveal" class="round-reveal" aria-labelledby="round-reveal-title">
-          <p id="round-reveal-step" class="round-reveal-step"></p>
-          <h3 id="round-reveal-title"></h3>
-          <p id="round-reveal-question" class="round-reveal-question"></p>
-          <p id="round-reveal-condition"></p>
-          <p id="round-reveal-next-condition" class="round-reveal-backup" hidden></p>
-          <p id="round-reveal-data" class="round-reveal-data"></p>
-          <p id="round-reveal-action" class="round-reveal-action"></p>
-          <p class="round-reveal-backup">Si el módulo físico falla: usen el «Respaldo manual» de la consola; con una lectura inválida el reloj se pausa sin penalizar.</p>
-        </section>
-        <section id="round-clock" class="round-clock" aria-labelledby="round-clock-title" data-phase="ready" data-warning="false">
-          <h3 id="round-clock-title">Reloj de la ronda</h3>
-          <p class="round-clock-face"><span id="round-clock-time" role="timer" aria-label="Tiempo restante de la ronda">1:15</span></p>
-          <div id="round-clock-bar" class="dash-meter-bar" aria-hidden="true"></div>
-          <p id="round-clock-status" role="status" aria-live="polite"></p>
-          <div class="physical-actions">
-            <button type="button" id="round-start">Iniciar ronda</button>
-            <button type="button" id="round-next" hidden>Siguiente ronda</button>
+        <div class="play-area">
+          <div class="play-stage">
+            <section id="round-clock" class="round-clock" aria-labelledby="round-clock-title" data-phase="ready" data-warning="false">
+              <h3 id="round-clock-title">Reloj de la ronda</h3>
+              <p class="round-clock-face"><span id="round-clock-time" role="timer" aria-label="Tiempo restante de la ronda">1:15</span></p>
+              <div id="round-clock-bar" class="dash-meter-bar" aria-hidden="true"></div>
+              <p id="round-clock-status" role="status" aria-live="polite"></p>
+              <div class="physical-actions">
+                <button type="button" id="round-start">Iniciar ronda</button>
+                <button type="button" id="round-next" hidden>Siguiente ronda</button>
+              </div>
+            </section>
+            <section id="grid-scene" class="grid-scene" aria-labelledby="grid-scene-title" data-source="none" data-live="false" data-level="none" data-motion="on">
+              <h3 id="grid-scene-title">Red eléctrica en vivo</h3>
+              <svg viewBox="0 0 720 320" role="img" aria-labelledby="grid-scene-title scene-caption" focusable="false">
+                <rect class="scene-sky" x="0" y="0" width="720" height="250"/>
+                <rect class="scene-night" x="0" y="0" width="720" height="250"/>
+                <rect class="scene-ground" x="0" y="250" width="720" height="70"/>
+                <g id="scene-light" class="scene-light">
+                  <circle class="scene-sun-glow" cx="70" cy="62" r="46"/>
+                  <path class="scene-rays" d="M100.0 62.0 L112.0 62.0 M91.2 83.2 L99.7 91.7 M70.0 92.0 L70.0 104.0 M48.8 83.2 L40.3 91.7 M40.0 62.0 L28.0 62.0 M48.8 40.8 L40.3 32.3 M70.0 32.0 L70.0 20.0 M91.2 40.8 L99.7 32.3"/>
+                  <circle class="scene-sun-core" cx="70" cy="62" r="22"/>
+                  <g class="scene-cloud"><rect x="48" y="62" width="66" height="16"/><rect x="62" y="50" width="36" height="14"/><rect x="38" y="70" width="30" height="12"/></g>
+                  <text class="scene-tag" x="70" y="18">SOL</text>
+                  <polygon class="scene-panel" points="30,226 76,226 84,200 38,200"/>
+                  <polygon class="scene-panel" points="96,226 142,226 150,200 104,200"/>
+                  <polygon class="scene-panel" points="162,226 208,226 216,200 170,200"/>
+                  <path class="scene-stand" d="M53 226 V250 M119 226 V250 M185 226 V250"/>
+                  <text id="scene-chip-pv" class="scene-chip" x="123" y="190">–</text>
+                </g>
+                <path class="scene-wire wire-pv" d="M216 213 H380"/>
+                <path class="scene-wire wire-hydro" d="M317 232 V213"/>
+                <path class="scene-wire wire-battery" d="M380 213 H400"/>
+                <path class="scene-wire wire-city" d="M380 213 V238 H520"/>
+                <rect class="scene-bus" x="374" y="207" width="12" height="12"/>
+                <rect class="scene-lane" x="20" y="266" width="270" height="20"/>
+                <rect class="scene-lane" x="20" y="292" width="324" height="20"/>
+                <rect id="scene-river-turbine" class="scene-turbine-flow" x="20" y="266" width="270" height="20"/>
+                <rect id="scene-river-bypass" class="scene-bypass-flow" x="20" y="292" width="324" height="20"/>
+                <path class="scene-ripples ripples-turbine" d="M24 276 H290"/>
+                <path class="scene-ripples ripples-bypass" d="M24 302 H344"/>
+                <text class="scene-lane-label" x="26" y="281">TURBINA</text>
+                <text class="scene-lane-label" x="26" y="307">CAUCE</text>
+                <text id="scene-chip-river" class="scene-chip" x="155" y="260">–</text>
+                <rect class="scene-house" x="290" y="232" width="54" height="34"/>
+                <g class="scene-wheel"><circle class="scene-turbine-wheel" cx="317" cy="249" r="11"/><path class="scene-spokes" d="M317 238 V260 M306 249 H328"/></g>
+                <text class="scene-broken" x="317" y="226">✕ AVERIADA</text>
+                <g id="scene-battery" class="scene-battery" data-state="idle">
+                  <rect class="scene-battery-cap" x="422" y="142" width="16" height="8"/>
+                  <rect class="scene-battery-body" x="400" y="150" width="60" height="76"/>
+                  <rect class="scene-battery-fill" x="406" y="156" width="48" height="64"/>
+                  <path class="scene-battery-cells" d="M406 172 H454 M406 188 H454 M406 204 H454"/>
+                  <text id="scene-battery-mark" class="scene-battery-mark" x="430" y="194">–</text>
+                  <text class="scene-tag" x="430" y="242">BATERÍA</text>
+                  <text id="scene-chip-battery" class="scene-chip" x="430" y="134">–</text>
+                </g>
+                <text class="scene-tag" x="610" y="112">CIUDAD</text>
+                <text class="scene-crisis" x="610" y="94">⚡ CRISIS</text>
+                <text id="scene-chip-city" class="scene-chip" x="610" y="132">–</text>
+                <g id="scene-city" class="scene-city"></g>
+              </svg>
+              <details class="scene-help">
+                <summary>Cómo leer la escena</summary>
+                <p class="dash-detail scene-howto">Cómo leerla: el sol y el río generan; la energía viaja por los cables hacia la batería y la ciudad; ● edificio con energía, ○ sin energía (✕), + recién construido; con casas, comercios e industrias de su ciudad. La turbina tachada está averiada.</p>
+                <ul class="scene-legend" aria-label="Datos de la escena">
+                  <li id="scene-pv-label"></li>
+                  <li id="scene-river-label"></li>
+                  <li id="scene-battery-label"></li>
+                </ul>
+              </details>
+              <p id="scene-caption" class="dash-detail"></p>
+              <button type="button" id="scene-motion-toggle" class="scene-motion-toggle" aria-pressed="true">Movimiento: sí</button>
+            </section>
           </div>
-        </section>
-        <section id="grid-scene" class="grid-scene" aria-labelledby="grid-scene-title" data-source="none" data-live="false" data-level="none" data-motion="on">
-          <h3 id="grid-scene-title">Red eléctrica en vivo</h3>
-          <svg viewBox="0 0 720 320" role="img" aria-labelledby="grid-scene-title scene-caption" focusable="false">
-            <rect class="scene-sky" x="0" y="0" width="720" height="250"/>
-            <rect class="scene-night" x="0" y="0" width="720" height="250"/>
-            <rect class="scene-ground" x="0" y="250" width="720" height="70"/>
-            <g id="scene-light" class="scene-light">
-              <circle class="scene-sun-glow" cx="70" cy="62" r="46"/>
-              <path class="scene-rays" d="M100.0 62.0 L112.0 62.0 M91.2 83.2 L99.7 91.7 M70.0 92.0 L70.0 104.0 M48.8 83.2 L40.3 91.7 M40.0 62.0 L28.0 62.0 M48.8 40.8 L40.3 32.3 M70.0 32.0 L70.0 20.0 M91.2 40.8 L99.7 32.3"/>
-              <circle class="scene-sun-core" cx="70" cy="62" r="22"/>
-              <g class="scene-cloud"><rect x="48" y="62" width="66" height="16"/><rect x="62" y="50" width="36" height="14"/><rect x="38" y="70" width="30" height="12"/></g>
-              <text class="scene-tag" x="70" y="18">SOL</text>
-              <polygon class="scene-panel" points="30,226 76,226 84,200 38,200"/>
-              <polygon class="scene-panel" points="96,226 142,226 150,200 104,200"/>
-              <polygon class="scene-panel" points="162,226 208,226 216,200 170,200"/>
-              <path class="scene-stand" d="M53 226 V250 M119 226 V250 M185 226 V250"/>
-              <text id="scene-chip-pv" class="scene-chip" x="123" y="190">–</text>
-            </g>
-            <path class="scene-wire wire-pv" d="M216 213 H380"/>
-            <path class="scene-wire wire-hydro" d="M317 232 V213"/>
-            <path class="scene-wire wire-battery" d="M380 213 H400"/>
-            <path class="scene-wire wire-city" d="M380 213 V238 H520"/>
-            <rect class="scene-bus" x="374" y="207" width="12" height="12"/>
-            <rect class="scene-lane" x="20" y="266" width="270" height="20"/>
-            <rect class="scene-lane" x="20" y="292" width="324" height="20"/>
-            <rect id="scene-river-turbine" class="scene-turbine-flow" x="20" y="266" width="270" height="20"/>
-            <rect id="scene-river-bypass" class="scene-bypass-flow" x="20" y="292" width="324" height="20"/>
-            <path class="scene-ripples ripples-turbine" d="M24 276 H290"/>
-            <path class="scene-ripples ripples-bypass" d="M24 302 H344"/>
-            <text class="scene-lane-label" x="26" y="281">TURBINA</text>
-            <text class="scene-lane-label" x="26" y="307">CAUCE</text>
-            <text id="scene-chip-river" class="scene-chip" x="155" y="260">–</text>
-            <rect class="scene-house" x="290" y="232" width="54" height="34"/>
-            <g class="scene-wheel"><circle class="scene-turbine-wheel" cx="317" cy="249" r="11"/><path class="scene-spokes" d="M317 238 V260 M306 249 H328"/></g>
-            <text class="scene-broken" x="317" y="226">✕ AVERIADA</text>
-            <g id="scene-battery" class="scene-battery" data-state="idle">
-              <rect class="scene-battery-cap" x="422" y="142" width="16" height="8"/>
-              <rect class="scene-battery-body" x="400" y="150" width="60" height="76"/>
-              <rect class="scene-battery-fill" x="406" y="156" width="48" height="64"/>
-              <path class="scene-battery-cells" d="M406 172 H454 M406 188 H454 M406 204 H454"/>
-              <text id="scene-battery-mark" class="scene-battery-mark" x="430" y="194">–</text>
-              <text class="scene-tag" x="430" y="242">BATERÍA</text>
-              <text id="scene-chip-battery" class="scene-chip" x="430" y="134">–</text>
-            </g>
-            <text class="scene-tag" x="610" y="112">CIUDAD</text>
-            <text class="scene-crisis" x="610" y="94">⚡ CRISIS</text>
-            <text id="scene-chip-city" class="scene-chip" x="610" y="132">–</text>
-            <g id="scene-city" class="scene-city"></g>
-          </svg>
-          <p class="dash-detail scene-howto">Cómo leerla: el sol y el río generan; la energía viaja por los cables hacia la batería y la ciudad; ● edificio con energía, ○ sin energía (✕), + recién construido; con casas, comercios e industrias de su ciudad. La turbina tachada está averiada.</p>
-          <ul class="scene-legend" aria-label="Datos de la escena">
-            <li id="scene-pv-label"></li>
-            <li id="scene-river-label"></li>
-            <li id="scene-battery-label"></li>
-          </ul>
-          <p id="scene-caption" class="dash-detail"></p>
-          <button type="button" id="scene-motion-toggle" class="scene-motion-toggle" aria-pressed="true">Movimiento: sí</button>
-        </section>
-        <section id="city-panel" class="city-panel" aria-labelledby="city-panel-title">
-          <h3 id="city-panel-title">Tu ciudad</h3>
-          <p id="city-alert" class="city-alert" role="status" hidden></p>
-          <dl id="city-stats" class="live-values"></dl>
-          <ul class="city-actions" aria-label="Acciones de la ciudad entre rondas">
-            <li><button type="button" id="city-action-build-residential">Construir vivienda</button><span id="city-detail-build-residential" class="dash-detail"></span></li>
-            <li><button type="button" id="city-action-build-commercial">Construir zona comercial</button><span id="city-detail-build-commercial" class="dash-detail"></span></li>
-            <li><button type="button" id="city-action-build-industrial">Construir zona industrial</button><span id="city-detail-build-industrial" class="dash-detail"></span></li>
-            <li><button type="button" id="city-action-upgrade-pv">Mejorar la fotovoltaica</button><span id="city-detail-upgrade-pv" class="dash-detail"></span></li>
-            <li><button type="button" id="city-action-upgrade-hydro">Mejorar la hidroeléctrica</button><span id="city-detail-upgrade-hydro" class="dash-detail"></span></li>
-            <li><button type="button" id="city-action-upgrade-battery">Mejorar la batería</button><span id="city-detail-upgrade-battery" class="dash-detail"></span></li>
-            <li><button type="button" id="city-action-repair-hydro">Reparar la hidroeléctrica</button><span id="city-detail-repair-hydro" class="dash-detail"></span></li>
-          </ul>
-          <p id="city-message" class="dash-detail" role="status"></p>
-        </section>
-        <section id="round-projection" class="dash-card" aria-labelledby="round-projection-title" data-level="none" hidden>
-          <h3 id="round-projection-title">Proyección</h3>
-          <p id="round-projection-label" class="dash-detail"></p>
-          <p id="round-projection-summary" class="flow-state"></p>
-          <dl id="round-projection-values" class="live-values"></dl>
-        </section>
+          <div class="play-side">
+            <section id="round-reveal" class="round-reveal" aria-labelledby="round-reveal-title">
+              <p id="round-reveal-step" class="round-reveal-step"></p>
+              <h3 id="round-reveal-title"></h3>
+              <p id="round-reveal-question" class="round-reveal-question"></p>
+              <p id="round-reveal-condition"></p>
+              <p id="round-reveal-next-condition" class="round-reveal-backup" hidden></p>
+              <p id="round-reveal-data" class="round-reveal-data"></p>
+              <p id="round-reveal-action" class="round-reveal-action"></p>
+              <p class="round-reveal-backup">Si el módulo físico falla: usen el «Respaldo manual» de la consola; con una lectura inválida el reloj se pausa sin penalizar.</p>
+            </section>
+              <section id="live-readings" class="dash-card" aria-labelledby="live-title" data-status="none">
+                <h3 id="live-title">Lecturas del tablero</h3>
+                <p id="live-summary"></p>
+                <dl id="live-values" class="live-values"></dl>
+              </section>
+            <section id="round-projection" class="dash-card" aria-labelledby="round-projection-title" data-level="none" hidden>
+              <h3 id="round-projection-title">Proyección</h3>
+              <p id="round-projection-label" class="dash-detail"></p>
+              <p id="round-projection-summary" class="flow-state"></p>
+              <dl id="round-projection-values" class="live-values"></dl>
+            </section>
+            <section id="city-panel" class="city-panel" aria-labelledby="city-panel-title">
+              <h3 id="city-panel-title">Tu ciudad</h3>
+              <p id="city-alert" class="city-alert" role="status" hidden></p>
+              <ul class="city-actions" aria-label="Acciones de la ciudad">
+                <li><button type="button" id="city-action-build-residential">Construir vivienda</button><span id="city-detail-build-residential" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-build-commercial">Construir zona comercial</button><span id="city-detail-build-commercial" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-build-industrial">Construir zona industrial</button><span id="city-detail-build-industrial" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-upgrade-pv">Mejorar la fotovoltaica</button><span id="city-detail-upgrade-pv" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-upgrade-hydro">Mejorar la hidroeléctrica</button><span id="city-detail-upgrade-hydro" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-upgrade-battery">Mejorar la batería</button><span id="city-detail-upgrade-battery" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-repair-hydro">Reparar la hidroeléctrica</button><span id="city-detail-repair-hydro" class="dash-detail"></span></li>
+              </ul>
+              <p id="city-message" class="dash-detail" role="status"></p>
+              <dl id="city-stats" class="live-values"></dl>
+            </section>
+            <section id="manual-controls" class="manual-controls" aria-labelledby="manual-controls-title">
+              <h3 id="manual-controls-title">Respaldo manual</h3>
+              <p id="physical-instruction">Ajusten sus decisiones durante la ronda: al llegar el reloj a cero se guarda la decisión que tengan. Si el tablero no está conectado, usen este respaldo.</p>
+              <form id="physical-form" novalidate>
+                <label for="physical-hydro">Consigna hidro (m³/s, de 0 a 3)</label>
+                <input id="physical-hydro" type="number" inputmode="decimal" min="0" max="3" step="0.1" value="1" aria-describedby="physical-hydro-help" required>
+                <p id="physical-hydro-help" class="physical-help">Pidan agua para generar y dejen una parte en el río.</p>
+                <p id="physical-error" role="alert" hidden></p>
+                <label for="physical-battery">Modo de batería</label>
+                <select id="physical-battery" aria-describedby="physical-battery-help">
+                  <option value="idle">Inactiva</option>
+                  <option value="auto">Automático</option>
+                  <option value="reserve">Reserva</option>
+                  <option value="discharge">Descarga</option>
+                </select>
+                <p id="physical-battery-help" class="physical-help">No carga ni descarga.</p>
+                <p id="physical-battery-error" role="alert" hidden></p>
+                <p id="physical-form-error" role="alert" hidden></p>
+                <div class="physical-actions">
+                  <button id="physical-confirm" type="submit">Cerrar ronda ahora</button>
+                  <button id="physical-reset" type="button">Reiniciar partida</button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </div>
         <p id="physical-source" role="status" aria-live="polite"></p>
         <div class="game-dashboard">
-          <section id="live-readings" class="dash-card" aria-labelledby="live-title" data-status="none">
-            <h3 id="live-title">Lecturas del tablero</h3>
-            <p id="live-summary"></p>
-            <dl id="live-values" class="live-values"></dl>
-          </section>
           <section id="round-flows" class="dash-card" aria-labelledby="flow-title" data-level="none">
             <h3 id="flow-title">Energía de la última ronda</h3>
             <p id="flow-state" class="flow-state"></p>
@@ -161,28 +194,6 @@
             <div id="flow-cards" class="dash-flows"></div>
           </section>
         </div>
-        <h3>Respaldo manual</h3>
-        <p id="physical-instruction">Ajusten sus decisiones durante la ronda: al llegar el reloj a cero se guarda la decisión que tengan. Si el tablero no está conectado, usen este respaldo.</p>
-        <form id="physical-form" novalidate>
-          <label for="physical-hydro">Consigna hidro (m³/s, de 0 a 3)</label>
-          <input id="physical-hydro" type="number" inputmode="decimal" min="0" max="3" step="0.1" value="1" aria-describedby="physical-hydro-help" required>
-          <p id="physical-hydro-help" class="physical-help">Pidan agua para generar y dejen una parte en el río.</p>
-          <p id="physical-error" role="alert" hidden></p>
-          <label for="physical-battery">Modo de batería</label>
-          <select id="physical-battery" aria-describedby="physical-battery-help">
-            <option value="idle">Inactiva</option>
-            <option value="auto">Automático</option>
-            <option value="reserve">Reserva</option>
-            <option value="discharge">Descarga</option>
-          </select>
-          <p id="physical-battery-help" class="physical-help">No carga ni descarga.</p>
-          <p id="physical-battery-error" role="alert" hidden></p>
-          <p id="physical-form-error" role="alert" hidden></p>
-          <div class="physical-actions">
-            <button id="physical-confirm" type="submit">Cerrar ronda ahora</button>
-            <button id="physical-reset" type="button">Reiniciar partida</button>
-          </div>
-        </form>
         <details>
           <summary>Información avanzada opcional: parámetros ficticios</summary>
           <p>Todos los números son estimaciones provisionales de gameplay, no mediciones. Cada ronda dura 60 s simulados y el grupo tiene 120 s reales para decidir (tiempo de decisión, no del modelo). Condición base: aire 25 °C, río 4 m³/s, irradiancia supuesta 1000 W/m². Demanda base de la ciudad inicial por ronda (crítica / no crítica): ronda 1: 22 / 10 kW; ronda 2: 22 / 10 kW; ronda 3: 28 / 12 kW; ronda 4: 40 / 25 kW; ronda 5: 30 / 15 kW; ronda 6: 40 / 20 kW. Los edificios nuevos y las crisis se suman a esta base.</p>

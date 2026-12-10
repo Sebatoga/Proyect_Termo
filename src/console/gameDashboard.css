@@ -312,3 +312,35 @@
 .city-alert[data-level="damage"], .city-alert[data-level="defeat"] { border-color: var(--error); border-style: double; }
 .city-alert[data-level="victory"] { border-color: var(--success); }
 .city-alert[hidden] { display: none; }
+
+/* ECO-113: play area. The live scene stays in view while the group reads, decides and builds. */
+.play-area { display: grid; gap: var(--space-5); margin-block: var(--space-6); }
+.play-stage, .play-side { display: grid; gap: var(--space-5); align-content: start; min-width: 0; }
+.play-area .round-clock, .play-area .city-panel, .play-area .grid-scene { margin-block: 0; }
+.play-side > section { margin-block: 0; }
+.manual-controls { padding: var(--space-5); border: 2px solid var(--border); background: var(--technical); }
+.manual-controls h3 { margin-top: 0; }
+.manual-controls form { max-width: none; }
+
+@media (min-width: 64rem) {
+  .console-shell { width: min(100% - 2rem, 112rem); }
+  .physical-simulation, .physical-simulation.game-theme { max-width: none; }
+  .play-area { grid-template-columns: minmax(0, 1.45fr) minmax(22rem, 1fr); align-items: start; }
+  .play-stage { position: sticky; top: var(--space-3); max-height: calc(100vh - 1.5rem); overflow-y: auto; }
+  .play-stage .grid-scene svg { max-width: none; }
+  .play-stage .round-clock { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-5); }
+  .play-stage .round-clock h3 { grid-column: 1 / -1; margin: 0; }
+  .play-stage .round-clock-face { margin: 0; font-size: 2.6rem; }
+  .play-stage .round-clock .dash-meter-bar { grid-column: 1 / -1; grid-row: 3; }
+  .play-stage .round-clock p[role="status"] { margin: 0; max-width: none; }
+  .play-stage .round-clock .physical-actions { margin: 0; }
+  .play-side .city-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .play-side .city-actions .dash-detail { font-size: 0.85em; }
+  .play-side .live-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.scene-help summary { cursor: pointer; font-weight: 700; }
+@media (min-width: 64rem) {
+  .play-side #city-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-4); }
+  .play-side #city-stats dd { margin-bottom: var(--space-2); }
+  .play-side #city-stats dd:not([data-field="last"]) .dash-detail { display: none; }
+}
