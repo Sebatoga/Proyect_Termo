@@ -620,3 +620,13 @@
 .game-module .device-advanced { margin-top: var(--space-2); }
 .game-module .device-advanced summary { cursor: pointer; font-weight: 700; }
 .game-module .device-status[data-level="empty"] { color: var(--muted); }
+
+/* ECO-116: what each city action is paid with, and plain battery mode buttons */
+.city-pay { font-size: 0.8em; font-weight: 400; color: var(--text); opacity: 0.85; }
+.battery-modes-title { margin: var(--space-3) 0 var(--space-2); font-weight: 700; }
+.battery-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.battery-mode { display: grid; gap: var(--space-1, 0.25rem); min-height: 3.5rem; text-align: left; align-content: start; }
+.battery-mode-name { font-weight: 700; }
+.battery-mode-does { font-size: 0.85em; font-weight: 400; }
+.battery-mode[aria-pressed="true"] { outline: 3px solid var(--warning); outline-offset: 2px; background: var(--primary-surface); color: var(--primary-text); }
+.battery-mode-now { padding: var(--space-2) var(--space-3); border-left: 4px solid var(--warning); background: var(--notice); color: var(--text); }

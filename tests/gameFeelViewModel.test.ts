@@ -7,7 +7,7 @@ import { createGoalsViewModel, createOfferViewModel } from "../src/console/creat
 const game = (patch: Partial<CityGameSnapshot> = {}): CityGameSnapshot => ({
   city: createCity(rules), status: "running", crisisRounds: [], plan: null, lastClose: null, closes: [], pendingCard: null, offeredCards: [],
   stats: { homesBuilt: 0, soldKWh: 0, damages: 0, research: 0, challengesWon: 0, bestStreak: 0, population: 20, finished: false },
-  goals: [{ id: "homes3", status: "met" }, { id: "noDamage", status: "failed" }, { id: "sell05", status: "pending" }], streak: 0, offer: null, ...patch,
+  goals: [{ id: "homes3", status: "met" }, { id: "noDamage", status: "failed" }, { id: "sell05", status: "pending" }], streak: 0, offer: null, battery: { sellableKWh: 0, soldKWh: 0 }, ...patch,
 });
 
 describe("side goals view (ECO-115 S4)", () => {

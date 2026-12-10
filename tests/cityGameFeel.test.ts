@@ -42,7 +42,7 @@ describe("side goals (8)", () => {
   });
 
   it("tracks the stats the goals need while the game is played", () => {
-    const { cityGame, play } = setup({ surplusKWh: 1, coins: 10 });
+    const { cityGame, play } = setup({ surplusKWh: 1, coins: 10, happiness: 10 });
     cityGame.build("residential");
     cityGame.sell();
     cityGame.research("smartGrid");
@@ -61,7 +61,7 @@ describe("streak bonus (11)", () => {
     expect(play().lastClose?.streakBonus).toBe(0);
     const third = play();
     expect(third.lastClose?.streakBonus).toBe(5);
-    expect(third.city.coins).toBeCloseTo(8 * 3 + 5, 6);
+    expect(third.city.coins).toBeCloseTo(10 * 3 + 5, 6);
   });
 
   it("restarts the streak after a failed round", () => {

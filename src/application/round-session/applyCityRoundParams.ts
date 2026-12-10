@@ -13,6 +13,8 @@ export type CityRoundParams = Readonly<{
   ecologicalExtraM3s?: number;
   /** ECO-114: battery efficiencies after research (lithium). */
   batteryEfficiency?: Readonly<{ charge: number; discharge: number }>;
+  /** ECO-116: energy sold from the battery this round. */
+  batterySaleKWh?: number;
 }>;
 
 export function applyCityRoundParams(
@@ -33,6 +35,7 @@ export function applyCityRoundParams(
         hydroUptimeFraction: city.hydroUptimeFraction,
         batteryCapacityBonusKWh: city.batteryCapacityBonusKWh,
         ...(city.batteryEfficiency === undefined ? {} : { batteryEfficiency: city.batteryEfficiency }),
+        ...((city.batterySaleKWh ?? 0) > 0 ? { batteryWithdrawKWh: city.batterySaleKWh } : {}),
       };
     }),
   };

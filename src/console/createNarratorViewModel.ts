@@ -53,8 +53,8 @@ function speak(input: Parameters<typeof createNarratorViewModel>[0]): Readonly<{
   if (running && live !== null && !live.objectiveMet) return { mood: "worried", text: "Con estos ajustes no cumplimos el objetivo… Más agua o descargar la batería puede ayudar." };
   if (running && live !== null && live.soc < 0.2) return { mood: "worried", text: "La batería está casi vacía. Si sobra energía, pongan «Carga»." };
   if (city.surplusKWh + 1e-9 >= rules.buildCostKWh.residential) return { mood: "happy", text: `Tenemos ${number(city.surplusKWh)} kWh de excedente: ¿construimos una vivienda o lo vendemos a la ciudad vecina?` };
-  const cheapestResearch = Math.min(...Object.entries(rules.research).filter(([kind]) => !city.research[kind as keyof typeof city.research]).map(([, { cost }]) => cost));
-  if (city.coins >= cheapestResearch) return { mood: "happy", text: `Con ${number(city.coins)} monedas podemos investigar una tecnología nueva. ¡Miren «Investigación»!` };
+  const cheapestResearch = Math.min(...Object.entries(rules.research).filter(([kind]) => !city.research[kind as keyof typeof city.research]).map(([, { happiness }]) => happiness));
+  if (city.happiness >= cheapestResearch) return { mood: "happy", text: `La ciudad está contenta: con ${number(city.happiness)} puntos de felicidad podemos investigar una tecnología nueva. ¡Miren «Investigación»!` };
   if (phase === "ready") return { mood: "happy", text: "¡Hola, soy Gotita! Elijan una carta si quieren y pulsen «Iniciar ronda»." };
   if (phase === "review") return { mood: "happy", text: "Ronda guardada. Revisen qué pasó y, cuando estén listos, «Siguiente ronda»." };
   return { mood: "happy", text: "¡Todo en orden! La ciudad tiene energía y el río corre tranquilo." };
