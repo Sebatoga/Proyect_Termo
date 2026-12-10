@@ -12,7 +12,7 @@ type Entry = Awaited<ReturnType<typeof mountEntry>>;
 /** Drawn skyline: one SVG group per building (title, body, windows, deco, ✕, mark). */
 const skyline = (element: Entry) => element("#scene-city").children.map((group) => ({
   id: group.getAttribute("id"), type: group.getAttribute("data-type"), kind: group.getAttribute("data-kind"),
-  lit: group.getAttribute("data-lit"), mark: group.children[5]?.textContent,
+  lit: group.getAttribute("data-lit"), mark: group.children.find((child) => child.getAttribute("class") === "scene-mark")?.textContent,
 }));
 
 it("shows only the known conditions before the round starts", async () => {

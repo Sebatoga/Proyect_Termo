@@ -16,7 +16,7 @@ const decide = (element: Entry, hydro: number, battery: string): void => {
 };
 const submit = (element: Entry): void => { element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true })); };
 const skyline = (element: Entry) => element("#scene-city").children.map((group) => ({
-  type: group.getAttribute("data-type"), fresh: group.getAttribute("data-fresh"), mark: group.children[5]?.textContent,
+  type: group.getAttribute("data-type"), fresh: group.getAttribute("data-fresh"), mark: group.children.find((child) => child.getAttribute("class") === "scene-mark")?.textContent,
 }));
 const projectionRow = (element: Entry, id: string): Readonly<{ textContent: string }> | undefined => {
   const row = element("#round-projection-values").children.find((child) => child.dataset.field === id);
@@ -91,4 +91,28 @@ it("ends every view in the same early defeat after two failed rounds in a row (S
 
   submit(element);
   expect(element("#physical-history").children).toHaveLength(2);
+});
+
+it("shows a better solar array once it is upgraded and pops in a home built mid-round (ECO-113 S3)", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(seedWhere((seed) => !crisisRounds(seed, defaultCityRules).includes(1)));
+  const element = await mountEntry();
+  expect(element("#grid-scene").dataset.pvLevel).toBe("0");
+  decide(element, 3, "discharge");
+  startRound(element);
+  submit(element);
+  nextRound(element);
+  decide(element, 3, "discharge");
+  startRound(element);
+  submit(element);
+
+  element("#city-action-upgrade-pv").dispatchEvent(new Event("click"));
+  expect(element("#city-message").textContent).toBe("Mejoraron la fotovoltaica.");
+  expect(element("#grid-scene").dataset.pvLevel).toBe("1");
+
+  nextRound(element);
+  startRound(element);
+  element("#city-action-build-residential").dispatchEvent(new Event("click"));
+  const homes = element("#scene-city").children.filter((group) => group.getAttribute("data-type") === "residential");
+  expect(homes.at(-1)?.getAttribute("data-new")).toBe("true");
 });

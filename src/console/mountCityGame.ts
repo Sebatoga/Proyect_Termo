@@ -103,14 +103,17 @@ export function mountCityGame(options: Readonly<{
       const snapshot = game.snapshot();
       const close = saved ? snapshot.closes[roundIndex] : undefined;
       if (close === undefined) {
-        return { buildings: snapshot.city.buildings, hydroDamaged: snapshot.city.hydroDamaged, crisis: snapshot.crisisRounds.includes(roundIndex) };
+        return {
+          buildings: snapshot.city.buildings, hydroDamaged: snapshot.city.hydroDamaged, crisis: snapshot.crisisRounds.includes(roundIndex),
+          upgrades: snapshot.city.upgrades,
+        };
       }
       const fresh = {
         residential: Math.max(0, snapshot.city.buildings.residential - close.buildings.residential),
         commercial: Math.max(0, snapshot.city.buildings.commercial - close.buildings.commercial),
         industrial: Math.max(0, snapshot.city.buildings.industrial - close.buildings.industrial),
       };
-      return { buildings: close.buildings, hydroDamaged: close.hydroDamaged, crisis: close.crisis, fresh };
+      return { buildings: close.buildings, hydroDamaged: close.hydroDamaged, crisis: close.crisis, fresh, upgrades: snapshot.city.upgrades };
     },
     ending: () => (game.snapshot().status === "defeat" ? "exodus" : null),
     seed: () => currentSeed,

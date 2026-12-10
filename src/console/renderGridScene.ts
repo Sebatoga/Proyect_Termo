@@ -50,6 +50,23 @@ function svg(name: string, attributes: Readonly<Record<string, string | number>>
   return node;
 }
 
+function windowGrid(x: number, top: number, width: number, height: number, rows: number, cols: number): Element[] {
+  const cell = Math.max(2, Math.min(5, (width - 4) / (cols * 1.8)));
+  const gapX = (width - cols * cell) / (cols + 1);
+  const gapY = Math.max(3, (height - rows * cell) / (rows + 1));
+  const windows: Element[] = [];
+  for (let row = 0; row < rows; row += 1) {
+    for (let col = 0; col < cols; col += 1) {
+      windows.push(svg("rect", {
+        class: "scene-windows", x: x + gapX + col * (cell + gapX), y: top + gapY + row * (cell + gapY), width: cell, height: cell,
+        style: `--twinkle:${((row * 7 + col * 3) % 5) * 0.6}s`,
+      }));
+    }
+  }
+  return windows;
+}
+
+/** Pixel-art building: roof, windows that light up, and a detail by type (cross, water tank, awning, chimney with smoke). */
 function drawBuilding(building: SceneBuilding, index: number, total: number): BuildingNodes {
   const slot = CITY_WIDTH / Math.max(1, total);
   const width = Math.max(4, Math.min(26, slot - 3));
@@ -58,24 +75,39 @@ function drawBuilding(building: SceneBuilding, index: number, total: number): Bu
   const top = GROUND_Y - height;
   const center = x + width / 2;
   const font = Math.max(8, Math.min(18, width));
+  const cols = width >= 18 ? 3 : width >= 10 ? 2 : 1;
   const group = svg("g", { id: `scene-building-${building.id}`, class: "scene-building" });
   const title = svg("title", {});
-  const deco = building.type === "residential"
-    ? svg("path", { class: "scene-deco", d: `M${x - 2} ${top} L${center} ${top - 12} L${x + width + 2} ${top}z` })
-    : building.type === "industrial"
-      ? svg("rect", { class: "scene-deco", x: x + width * 0.6, y: top - 16, width: Math.max(2, width * 0.25), height: 16 })
-      : building.type === "commercial"
-        ? svg("rect", { class: "scene-deco", x: x - 1, y: top + 18, width: width + 2, height: 5 })
-        : svg("path", { class: "scene-deco", d: `M${center - 3} ${top + 14} h6 v6 h6 v6 h-6 v6 h-6 v-6 h-6 v-6 h6z` });
+  const parts: Element[] = [svg("rect", { class: "scene-building-body", x, y: top, width, height })];
+  if (building.type === "residential") {
+    parts.push(svg("path", { class: "scene-deco scene-roof", d: `M${x - 2} ${top} L${center} ${top - 12} L${x + width + 2} ${top}z` }));
+    parts.push(...windowGrid(x, top, width, height - 12, 2, Math.min(cols, 2)));
+    parts.push(svg("rect", { class: "scene-door", x: center - Math.max(1.5, width * 0.12), y: GROUND_Y - 10, width: Math.max(3, width * 0.24), height: 10 }));
+  } else if (building.type === "commercial") {
+    parts.push(svg("rect", { class: "scene-deco scene-awning", x: x - 1, y: top + 16, width: width + 2, height: 5 }));
+    parts.push(svg("rect", { class: "scene-sign", x: x + 2, y: top + 3, width: Math.max(2, width - 4), height: 6 }));
+    parts.push(...windowGrid(x, top + 22, width, height - 32, 2, cols));
+    parts.push(svg("rect", { class: "scene-door", x: center - Math.max(2, width * 0.15), y: GROUND_Y - 11, width: Math.max(4, width * 0.3), height: 11 }));
+  } else if (building.type === "industrial") {
+    parts.push(svg("path", { class: "scene-deco scene-sawtooth", d: `M${x} ${top} l${width / 4} -7 v7 l${width / 4} -7 v7 l${width / 4} -7 v7 l${width / 4} -7 v7z` }));
+    const chimneyX = x + width * 0.65;
+    parts.push(svg("rect", { class: "scene-deco scene-chimney", x: chimneyX, y: top - 20, width: Math.max(2, width * 0.22), height: 20 }));
+    const smoke = svg("g", { class: "scene-smoke" });
+    for (let puff = 0; puff < 3; puff += 1) {
+      smoke.append(svg("rect", { class: "smoke-puff", x: chimneyX - 1, y: top - 26, width: 6, height: 6, style: `--puff:${puff * 0.9}s` }));
+    }
+    parts.push(smoke);
+    parts.push(...windowGrid(x, top + 4, width, height - 8, 2, cols));
+  } else {
+    parts.push(...windowGrid(x, top + 22, width, height - 26, index === 1 ? 2 : 4, Math.min(cols, 2)));
+    parts.push(index === 1
+      ? svg("rect", { class: "scene-deco scene-tank", x: x + 2, y: top - 10, width: Math.max(4, width - 4), height: 10 })
+      : svg("path", { class: "scene-deco scene-cross", d: `M${center - 3} ${top + 4} h6 v5 h5 v6 h-5 v5 h-6 v-5 h-5 v-6 h5z` }));
+  }
   const nopower = svg("text", { class: "scene-nopower", x: center, y: top - 16, style: `font-size:${font + 2}px` });
   nopower.textContent = "✕";
   const mark = svg("text", { class: "scene-mark", x: center, y: GROUND_Y + 18, style: `font-size:${font}px` });
-  group.append(
-    title,
-    svg("rect", { class: "scene-building-body", x, y: top, width, height }),
-    svg("rect", { class: "scene-windows", x: x + width * 0.2, y: top + 6, width: width * 0.6, height: Math.max(4, height * 0.4) }),
-    deco, nopower, mark,
-  );
+  group.append(title, ...parts, nopower, mark);
   return { group, title, mark };
 }
 
@@ -83,7 +115,12 @@ function renderCity(target: HTMLElement, buildings: readonly SceneBuilding[]): v
   const key = buildings.map(({ id, fresh }) => `${id}${fresh ? "+" : ""}`).join(",");
   let current = drawn.get(target);
   if (current === undefined || current.key !== key) {
+    const previous = new Set(current?.key.split(",").map((entry) => entry.replace("+", "")) ?? []);
     const nodes = buildings.map((building, index) => drawBuilding(building, index, buildings.length));
+    // Buildings that did not exist before pop in (only after the first drawing).
+    if (current !== undefined) {
+      buildings.forEach((building, index) => { if (!previous.has(building.id)) nodes[index]?.group.setAttribute("data-new", "true"); });
+    }
     target.replaceChildren(...nodes.map(({ group }) => group as unknown as HTMLElement));
     current = { key, nodes };
     drawn.set(target, current);
@@ -100,6 +137,16 @@ function renderCity(target: HTMLElement, buildings: readonly SceneBuilding[]): v
   });
 }
 
+/** Restarts the short "upgraded" flash on a station when its level goes up. */
+function flashOnUpgrade(container: HTMLElement, station: Element | null, key: string, level: number): void {
+  const previous = Number(container.dataset[key] ?? level);
+  container.dataset[key] = String(level);
+  if (station === null || level <= previous) return;
+  station.classList?.remove("is-upgraded");
+  station.getBoundingClientRect?.();
+  station.classList?.add("is-upgraded");
+}
+
 export function renderGridScene(targets: GridSceneTargets, model: GridSceneViewModel): void {
   targets.container.dataset.source = model.source;
   targets.container.dataset.level = model.level;
@@ -109,6 +156,9 @@ export function renderGridScene(targets: GridSceneTargets, model: GridSceneViewM
   targets.container.dataset.battery = model.flows.battery;
   targets.container.dataset.city = model.flows.city ? "on" : "off";
   targets.container.dataset.crisis = String(model.crisis);
+  flashOnUpgrade(targets.container, targets.container.querySelector?.("#scene-pv-station") ?? null, "pvLevel", model.upgrades.pv);
+  flashOnUpgrade(targets.container, targets.container.querySelector?.("#scene-hydro-station") ?? null, "hydroLevel", model.upgrades.hydro);
+  flashOnUpgrade(targets.container, targets.battery, "batteryLevel", model.upgrades.battery);
   targets.container.dataset.damaged = String(model.hydroDamaged);
   targets.container.style.setProperty("--gen", String(model.flows.intensity));
   targets.container.style.setProperty("--turbine", String(model.river.turbineFlow));

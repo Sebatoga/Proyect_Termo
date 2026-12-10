@@ -1,4 +1,4 @@
-import type { BuildingKind } from "../application/city/cityRules";
+import type { BuildingKind, UpgradeKind } from "../application/city/cityRules";
 import type { PhysicalRoundRecord } from "../application/round-session/createPhysicalRoundSession";
 
 const TOLERANCE = 1e-9;
@@ -27,12 +27,15 @@ export type SceneCity = Readonly<{
   crisis: boolean;
   /** Buildings added after the round shown (saved rounds only). */
   fresh?: Readonly<Record<BuildingKind, number>>;
+  /** Station upgrade levels: the scene draws better panels, turbine and battery at each level. */
+  upgrades?: Readonly<Record<UpgradeKind, number>>;
 }>;
 export type GridSceneViewModel = Readonly<{
   source: "projection" | "saved" | "none";
   live: boolean;
   crisis: boolean;
   hydroDamaged: boolean;
+  upgrades: Readonly<Record<UpgradeKind, number>>;
   level: "none" | "normal" | "attention" | "critical";
   light: number;
   pvLabel: string;
@@ -91,13 +94,14 @@ export function createGridSceneViewModel(input: Readonly<{
 }>): GridSceneViewModel {
   const { record, round, irradianceWm2, source, live, city: town } = input;
   const { crisis, hydroDamaged } = town;
+  const upgrades = { pv: count(town.upgrades?.pv), hydro: count(town.upgrades?.hydro), battery: count(town.upgrades?.battery) };
   const damageText = hydroDamaged ? "Turbina averiada: no genera hasta repararla. " : "";
   const crisisText = crisis ? " Crisis en la ciudad: la demanda sube esta ronda." : "";
   const light = clamp(irradianceWm2 / REFERENCE_IRRADIANCE_WM2);
   const lightText = `${number(irradianceWm2)} W/m²`;
   if (record === null) {
     return {
-      source: "none", live, crisis, hydroDamaged, level: "none", light, pvLabel: `Luz de la ronda ${lightText}`,
+      source: "none", live, crisis, hydroDamaged, upgrades, level: "none", light, pvLabel: `Luz de la ronda ${lightText}`,
       river: { turbineFlow: 0, bypassFlow: 0, label: `${damageText}Río ${number(round.hydro.riverM3s)} m³/s; mínimo ecológico ${number(round.hydro.ecologicalMinimumM3s)} m³/s` },
       battery: { soc: null, state: "idle", label: "Batería sin datos" },
       buildings: buildings(town, 0, 0),
@@ -119,7 +123,7 @@ export function createGridSceneViewModel(input: Readonly<{
   const level = dispatch.criticalUnservedKW > TOLERANCE ? "critical" : dispatch.nonCriticalUnservedKW > TOLERANCE ? "attention" : "normal";
   const batteryText = { charging: `carga ${number(dispatch.chargeKW)} kW`, discharging: `descarga ${number(dispatch.dischargeKW)} kW`, idle: "sin cambios" }[state];
   return {
-    source, live, crisis, hydroDamaged, level, light,
+    source, live, crisis, hydroDamaged, upgrades, level, light,
     pvLabel: `Solar ${number(generation.pv.powerKW)} kW con ${lightText}`,
     river: {
       turbineFlow: clamp(turbineM3s / RIVER_SCALE_M3S),
