@@ -76,10 +76,11 @@ export function repairHydro(city: CityState, rules: CityRules): CityResult<"NOT_
 
 export type CityRoundClose = Readonly<{ city: CityState; status: "running" | "defeat"; income: number }>;
 
-export function closeCityRound(city: CityState, outcome: Readonly<{ objectiveMet: boolean; surplusKWh: number }>, rules: CityRules): CityRoundClose {
+/** incomeShare: part of the round's income still unpaid (the rest was earned live during the round). */
+export function closeCityRound(city: CityState, outcome: Readonly<{ objectiveMet: boolean; surplusKWh: number; incomeShare?: number }>, rules: CityRules): CityRoundClose {
   const surplusKWh = round6(city.surplusKWh + Math.max(0, outcome.surplusKWh));
   if (outcome.objectiveMet) {
-    const income = roundIncome(city, rules);
+    const income = round6(roundIncome(city, rules) * Math.min(1, Math.max(0, outcome.incomeShare ?? 1)));
     const capacity = housingCapacity(city, rules);
     const population = Math.max(city.population, Math.min(capacity, city.population + rules.populationGrowthPerRound));
     return { city: { ...city, surplusKWh, coins: round6(city.coins + income), population, failureStreak: 0 }, status: "running", income };

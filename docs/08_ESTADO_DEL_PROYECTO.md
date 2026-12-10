@@ -24,6 +24,15 @@
   ambas caras de placa y cableado con la alimentación desconectada. No compartir
   contraseñas. Después se podrá completar identificación y G1; eso precede al flash.
 
+## ECO-113 — juego en vivo, 2026-12-09 (EN REVISIÓN)
+
+- Escena y reloj fijos junto a tarjeta de ronda, lecturas, proyección y «Tu ciudad» en
+  pantallas anchas; monedas y excedente se ganan en vivo y se puede construir, mejorar y
+  reparar con el reloj corriendo (totales por ronda iguales); escena animada con mejoras
+  visibles por nivel. Evidencia:
+  [ECO113-1](../evidencias/ECO-113/ECO113-1-juego-en-vivo-2026-12-09.md). Falta revisión
+  humana de UX/juego y prueba con el módulo físico.
+
 ## ECO-002 — revisión científica asistida por IA, 2026-12-09
 
 - Realizada por Claude Code a pedido del usuario: unidades SI, 1.ª ley en bus y batería

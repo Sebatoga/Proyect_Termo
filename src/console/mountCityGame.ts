@@ -6,7 +6,7 @@ import type { CityGameOutcome } from "../application/city/resolveCityGameOutcome
 import type { HydroDamageRoll } from "../application/city/cityRisk";
 import type { BuildingKind, CityRules, UpgradeKind } from "../application/city/cityRules";
 import type { PhysicalHostBridge } from "../application/round-session/createPhysicalHostBridge";
-import type { PhysicalSessionOptions } from "../application/round-session/createPhysicalRoundSession";
+import type { PhysicalRoundRecord, PhysicalSessionOptions } from "../application/round-session/createPhysicalRoundSession";
 import type { RoundClockPhase } from "../application/round-session/createRoundClock";
 import { createCityPanelViewModel } from "./createCityPanelViewModel";
 import type { CityActionId } from "./createCityPanelViewModel";
@@ -29,6 +29,8 @@ export type CityMount = Readonly<{
   seed: () => number;
   snapshot: () => CityGameSnapshot;
   outcome: () => CityGameOutcome;
+  /** Live earnings for this share of the round, from the live projection. */
+  accrue: (fraction: number, record: PhysicalRoundRecord) => void;
   render: () => void;
   reset: () => void;
 }>;
@@ -53,11 +55,13 @@ export function mountCityGame(options: Readonly<{
   bridge: () => PhysicalHostBridge;
   phase: () => RoundClockPhase;
   seed: () => number;
+  /** Share of the round in progress already played (0..1). */
+  elapsed: () => number;
   onChange: () => void;
 }>): CityMount {
-  const { targets, rules, scenario, bridge, phase, seed, onChange } = options;
+  const { targets, rules, scenario, bridge, phase, seed, elapsed, onChange } = options;
   let currentSeed = seed();
-  const create = (): CityGame => createCityGame({ rules, seed: currentSeed, scenario: scenario(), bridge });
+  const create = (): CityGame => createCityGame({ rules, seed: currentSeed, scenario: scenario(), bridge, elapsed });
   let game = create();
 
   const outcome = (): CityGameOutcome => {
@@ -73,10 +77,6 @@ export function mountCityGame(options: Readonly<{
     }));
   };
   const act = (id: CityActionId): void => {
-    if (phase() !== "ready" && phase() !== "review") {
-      targets.message.textContent = REASONS.ROUND_IN_PROGRESS;
-      return;
-    }
     const [kind, name] = id.split("-") as ["build" | "upgrade" | "repair", string];
     const result = kind === "build" ? game.build(name as BuildingKind)
       : kind === "upgrade" ? game.upgrade(name as UpgradeKind)
@@ -103,19 +103,23 @@ export function mountCityGame(options: Readonly<{
       const snapshot = game.snapshot();
       const close = saved ? snapshot.closes[roundIndex] : undefined;
       if (close === undefined) {
-        return { buildings: snapshot.city.buildings, hydroDamaged: snapshot.city.hydroDamaged, crisis: snapshot.crisisRounds.includes(roundIndex) };
+        return {
+          buildings: snapshot.city.buildings, hydroDamaged: snapshot.city.hydroDamaged, crisis: snapshot.crisisRounds.includes(roundIndex),
+          upgrades: snapshot.city.upgrades,
+        };
       }
       const fresh = {
         residential: Math.max(0, snapshot.city.buildings.residential - close.buildings.residential),
         commercial: Math.max(0, snapshot.city.buildings.commercial - close.buildings.commercial),
         industrial: Math.max(0, snapshot.city.buildings.industrial - close.buildings.industrial),
       };
-      return { buildings: close.buildings, hydroDamaged: close.hydroDamaged, crisis: close.crisis, fresh };
+      return { buildings: close.buildings, hydroDamaged: close.hydroDamaged, crisis: close.crisis, fresh, upgrades: snapshot.city.upgrades };
     },
     ending: () => (game.snapshot().status === "defeat" ? "exodus" : null),
     seed: () => currentSeed,
     snapshot: () => game.snapshot(),
     outcome,
+    accrue: (fraction, record) => { game.accrue(fraction, record); },
     render,
     reset() {
       currentSeed = seed();

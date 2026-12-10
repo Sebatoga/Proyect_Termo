@@ -41,14 +41,16 @@ describe("city panel", () => {
     expect(model.stats.find(({ id }) => id === "buildings")?.value).toBe("2 viviendas, 1 comercio, 1 industria");
   });
 
-  it("lets the group build only between rounds and only with enough surplus energy", () => {
+  it("lets the group build before, during and between rounds, only with enough surplus energy (ECO-113 S2)", () => {
     expect(action(panel({ surplusKWh: 0.3 }), "build-residential")).toMatchObject({ enabled: true });
     expect(action(panel({ surplusKWh: 0.29 }), "build-residential")).toMatchObject({ enabled: false });
     expect(action(panel({ surplusKWh: 0.29 }), "build-residential").reason).toContain("excedente");
-    const running = action(panel({ surplusKWh: 5 }, { phase: "running" }), "build-industrial");
-    expect(running.enabled).toBe(false);
-    expect(running.reason).toContain("entre rondas");
+    expect(action(panel({ surplusKWh: 5 }, { phase: "running" }), "build-industrial").enabled).toBe(true);
+    expect(action(panel({ surplusKWh: 5 }, { phase: "paused" }), "build-industrial").enabled).toBe(true);
     expect(action(panel({ surplusKWh: 5 }, { phase: "review" }), "build-industrial").enabled).toBe(true);
+    const over = action(panel({ surplusKWh: 5 }, { phase: "completed" }), "build-industrial");
+    expect(over.enabled).toBe(false);
+    expect(over.reason).toContain("terminó");
   });
 
   it("explains each upgrade with its level, cost and limit", () => {

@@ -299,6 +299,143 @@
 .grid-scene[data-live="true"] .scene-cloud { animation: cloud-drift 8s ease-in-out infinite; }
 .grid-scene[data-live="true"] .scene-battery[data-state="charging"] .scene-battery-mark,
 .grid-scene[data-live="true"] .scene-battery[data-state="discharging"] .scene-battery-mark { animation: mark-pulse 1.4s ease-in-out infinite; }
+
+/* ECO-113: a livelier scene. Ambient motion runs whenever motion is on; power-driven motion follows the round. */
+.amb-cloud { fill: var(--text); opacity: 0.55; }
+.amb-cloud-1 { transform: translateX(160px); } .amb-cloud-2 { transform: translateX(420px); } .amb-cloud-3 { transform: translateX(620px); }
+.amb-birds path { fill: none; stroke: #000000; stroke-width: 2; }
+.amb-birds { transform: translate(250px, 30px); }
+.road-surface { fill: #1d1d26; }
+.road-line { stroke: var(--warning); stroke-width: 2; stroke-dasharray: 10 10; }
+.amb-car rect { stroke: #000000; stroke-width: 1; }
+.amb-car-1 rect { fill: var(--error); } .amb-car-2 rect { fill: var(--accent); } .amb-car-3 rect { fill: var(--warning); }
+.amb-car-1 { transform: translateX(420px); } .amb-car-2 { transform: translateX(560px); } .amb-car-3 { transform: translateX(660px); }
+@keyframes cloud-cross { from { transform: translateX(-80px); } to { transform: translateX(740px); } }
+@keyframes birds-cross { from { transform: translate(-60px, 40px); } 50% { transform: translate(340px, 18px); } to { transform: translate(760px, 36px); } }
+@keyframes car-right { from { transform: translateX(380px); } to { transform: translateX(730px); } }
+@keyframes car-left { from { transform: translateX(730px) scaleX(-1); } to { transform: translateX(380px) scaleX(-1); } }
+@keyframes smoke-rise { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 0.7; } 100% { transform: translate(6px, -26px) scale(1.8); opacity: 0; } }
+@keyframes twinkle { 0%, 92%, 100% { opacity: 1; } 95% { opacity: 0.45; } }
+@keyframes build-pop { 0% { transform: scaleY(0); } 70% { transform: scaleY(1.12); } 100% { transform: scaleY(1); } }
+@keyframes station-flash { 0%, 100% { filter: none; } 25%, 75% { filter: drop-shadow(0 0 6px var(--warning)) brightness(1.6); } 50% { filter: drop-shadow(0 0 2px var(--success)); } }
+@keyframes glint { 0%, 70% { opacity: 0; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes sparks { 0%, 100% { opacity: 0; } 20%, 60% { opacity: 1; } 40% { opacity: 0.2; } }
+@keyframes crisis-pulse { 50% { opacity: 0.2; } }
+@keyframes tracker-tilt { 50% { transform: skewX(-6deg); } }
+.grid-scene .amb-cloud-1 { animation: cloud-cross 46s linear infinite; animation-delay: -12s; }
+.grid-scene .amb-cloud-2 { animation: cloud-cross 64s linear infinite; animation-delay: -40s; }
+.grid-scene .amb-cloud-3 { animation: cloud-cross 54s linear infinite; animation-delay: -5s; }
+.grid-scene .amb-birds { animation: birds-cross 26s linear infinite; }
+.grid-scene .amb-car-1 { animation: car-right 9s linear infinite; }
+.grid-scene .amb-car-2 { animation: car-left 12s linear infinite; animation-delay: -4s; }
+.grid-scene .amb-car-3 { animation: car-right 15s linear infinite; animation-delay: -9s; }
+.grid-scene .scene-rays { animation: rays-spin 30s linear infinite; }
+.grid-scene .ripples-bypass { animation: ripple-flow 3s linear infinite; }
+.grid-scene[data-hydro="on"] .scene-wheel { animation: wheel-spin calc(3.2s - var(--turbine, 0) * 2.6s) linear infinite; }
+.grid-scene[data-hydro="on"] .ripples-turbine { animation: ripple-flow calc(3s - var(--turbine, 0) * 2.4s) linear infinite; }
+
+/* Buildings */
+.scene-door { fill: #000000; opacity: 0.85; }
+.scene-sign { fill: var(--error); }
+.scene-awning { fill: var(--error); }
+.scene-roof { fill: var(--error); opacity: 1; }
+.scene-tank, .scene-chimney { fill: var(--muted); }
+.scene-cross { fill: var(--error); }
+.smoke-puff { fill: var(--muted); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.scene-building[data-lit="true"] .smoke-puff { animation: smoke-rise 2.7s linear infinite; animation-delay: var(--puff, 0s); }
+.scene-building[data-lit="true"] .scene-windows { animation: twinkle 5s steps(2) infinite; animation-delay: var(--twinkle, 0s); }
+.scene-building { transform-box: fill-box; transform-origin: center bottom; }
+.scene-building[data-new="true"] { animation: build-pop 700ms steps(7) 1; }
+
+/* Station upgrades: better panels, turbine and battery at each level */
+.pv-up, .hydro-up, .battery-up { display: none; }
+.grid-scene:is([data-pv-level="1"], [data-pv-level="2"], [data-pv-level="3"]) .pv-up-1,
+.grid-scene:is([data-pv-level="2"], [data-pv-level="3"]) .pv-up-2,
+.grid-scene[data-pv-level="3"] .pv-up-3,
+.grid-scene:is([data-hydro-level="1"], [data-hydro-level="2"], [data-hydro-level="3"]) .hydro-up-1,
+.grid-scene:is([data-hydro-level="2"], [data-hydro-level="3"]) .hydro-up-2,
+.grid-scene[data-hydro-level="3"] .hydro-up-3,
+.grid-scene:is([data-battery-level="1"], [data-battery-level="2"], [data-battery-level="3"]) .battery-up-1,
+.grid-scene:is([data-battery-level="2"], [data-battery-level="3"]) .battery-up-2,
+.grid-scene[data-battery-level="3"] .battery-up-3 { display: inline; }
+.grid-scene:is([data-pv-level="2"], [data-pv-level="3"]) .scene-panel { fill: #1d2b53; stroke: var(--accent); stroke-width: 3; }
+.pv-cells { stroke: var(--accent); stroke-width: 1.5; fill: none; opacity: 0.9; }
+.pv-tracker { stroke: var(--muted); stroke-width: 3; fill: none; }
+.pv-motor { fill: var(--warning); stroke: #000000; stroke-width: 1; }
+.pv-glint { stroke: #ffffff; stroke-width: 3; fill: none; opacity: 0; }
+.grid-scene[data-pv="on"] .pv-glint { animation: glint 3.5s linear infinite; }
+.grid-scene[data-pv-level="3"] .scene-panel { transform-box: fill-box; transform-origin: center bottom; animation: tracker-tilt 12s ease-in-out infinite; }
+.hydro-wheel-2 { transform-box: fill-box; transform-origin: center; stroke-dasharray: 4 3; }
+.grid-scene[data-hydro="on"] .hydro-wheel-2 { animation: wheel-spin 1.4s linear infinite; }
+.hydro-generator { fill: var(--input, var(--technical)); stroke: var(--text); stroke-width: 2; }
+.hydro-bolt { fill: none; stroke: var(--warning); stroke-width: 2; }
+.hydro-glow { fill: none; stroke: var(--accent); stroke-width: 3; opacity: 0.6; }
+.grid-scene[data-hydro="on"] .hydro-glow { animation: mark-pulse 1.6s ease-in-out infinite; }
+.battery-module { fill: var(--success); stroke: var(--text); stroke-width: 2; }
+.scene-station, .scene-battery { transform-box: fill-box; }
+.scene-station.is-upgraded, .scene-battery.is-upgraded { animation: station-flash 1.4s steps(8) 1; }
+.scene-sparks path { stroke: var(--warning); stroke-width: 3; fill: none; opacity: 0; }
+.grid-scene[data-damaged="true"] .scene-sparks path { animation: sparks 0.9s steps(3) infinite; }
+.grid-scene[data-crisis="true"] .scene-sky { fill: var(--error); opacity: 0.5; animation: crisis-pulse 2s ease-in-out infinite; }
+
+/* ECO-113 (detalle): profundidad, paisaje, calle y partículas de energía. Paleta PICO-8. */
+.sky-top { stop-color: #1d2b53; } .sky-mid { stop-color: #29adff; } .sky-bottom { stop-color: #c2c3c7; }
+.scene-sky { fill: url(#scene-sky-grad); opacity: calc(0.35 + var(--light, 1) * 0.55); }
+.scene-stars rect { fill: #fff1e8; opacity: calc((1 - var(--light, 1)) * 1.2); }
+.scene-mountains { fill: #5f574f; opacity: 0.85; }
+.scene-hills { fill: #008751; opacity: 0.9; }
+.scene-skyline { fill: #1d2b53; stroke: #000000; stroke-width: 0.5; }
+.scene-skyline-windows rect { fill: #ffec27; opacity: calc(0.25 + (1 - var(--light, 1)) * 0.75); }
+.tree-trunk { fill: #ab5236; }
+.tree-crown { fill: #008751; stroke: #000000; stroke-width: 1; }
+.tree-crown-top { fill: #00e436; opacity: 0.85; stroke: none; }
+.scene-tree { transform-box: fill-box; transform-origin: center bottom; }
+.scene-grass path { stroke: #008751; stroke-width: 1.5; fill: none; }
+.scene-bank { fill: #ab5236; }
+.scene-rocks rect { fill: #5f574f; }
+.scene-reeds path { stroke: #00e436; stroke-width: 1.5; fill: none; transform-box: fill-box; transform-origin: center bottom; }
+.scene-tower path { stroke: #c2c3c7; stroke-width: 1.5; fill: none; }
+.scene-cable { stroke: #c2c3c7; stroke-width: 1; fill: none; opacity: 0.7; }
+.scene-sidewalk { fill: #5f574f; }
+.lamp-post { fill: #c2c3c7; } .lamp-head { fill: #ffec27; }
+.lamp-glow { fill: #ffec27; opacity: calc((1 - var(--light, 1)) * 0.55); }
+.person-head { fill: #ffccaa; }
+.amb-person { transform: translateX(-20px); }
+.amb-fish path { fill: #ffa300; stroke: #000000; stroke-width: 0.5; }
+.amb-fish { transform: translate(190px, 304px); opacity: 0; }
+.scene-backdrop { filter: brightness(calc(0.5 + var(--light, 1) * 0.5)); }
+.scene-building[data-variant="0"] .scene-building-body { fill: #1d2b53; }
+.scene-building[data-variant="1"] .scene-building-body { fill: #5f574f; }
+.scene-building[data-variant="2"] .scene-building-body { fill: #7e2553; }
+.scene-building[data-variant="3"] .scene-building-body { fill: #83769c; }
+.scene-building[data-type="service"] .scene-building-body { fill: #fff1e8; }
+.scene-building[data-type="service"][data-lit="false"] .scene-windows { fill: #29adff; }
+.scene-antenna { stroke: #c2c3c7; stroke-width: 1; fill: none; }
+.scene-ac { fill: #c2c3c7; stroke: #000000; stroke-width: 0.5; }
+.city-tree { stroke-width: 0.5; }
+.energy-dot { fill: #ffec27; stroke: #000000; stroke-width: 0.5; opacity: 0; offset-rotate: 0deg; }
+@keyframes tree-sway { 50% { transform: skewX(2deg); } }
+@keyframes reed-sway { 50% { transform: skewX(-8deg); } }
+@keyframes star-twinkle { 0%, 100% { opacity: calc((1 - var(--light, 1)) * 1.2); } 50% { opacity: calc((1 - var(--light, 1)) * 0.3); } }
+@keyframes window-blink { 0%, 85%, 100% { opacity: calc(0.25 + (1 - var(--light, 1)) * 0.75); } 90% { opacity: 0.05; } }
+@keyframes person-walk { from { transform: translateX(380px); } to { transform: translateX(730px); } }
+@keyframes person-bob { 50% { transform: translateY(-1px); } }
+@keyframes fish-jump { 0%, 82% { transform: translate(190px, 304px) rotate(0deg); opacity: 0; } 84% { opacity: 1; } 90% { transform: translate(206px, 288px) rotate(-30deg); opacity: 1; } 96% { transform: translate(222px, 302px) rotate(30deg); opacity: 1; } 100% { transform: translate(226px, 306px); opacity: 0; } }
+@keyframes energy-run { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.grid-scene .scene-tree { animation: tree-sway 5s ease-in-out infinite; animation-delay: calc(var(--sway, 0s) * -1); }
+.grid-scene .scene-reeds path { animation: reed-sway 3s ease-in-out infinite; animation-delay: calc(var(--sway, 0s) * -1); }
+.grid-scene .scene-stars rect { animation: star-twinkle 3s steps(3) infinite; animation-delay: calc(var(--tw, 0s) * -1); }
+.grid-scene .scene-skyline-windows rect { animation: window-blink 7s steps(2) infinite; animation-delay: calc(var(--tw, 0s) * -1); }
+.grid-scene .amb-person { animation: person-walk var(--walk, 24s) linear infinite; animation-delay: var(--delay, 0s); }
+.grid-scene .amb-person rect { animation: person-bob 0.5s steps(2) infinite; }
+.grid-scene .amb-fish { animation: fish-jump 9s linear infinite; }
+.grid-scene[data-pv="on"] .dot-pv, .grid-scene[data-hydro="on"] .dot-hydro, .grid-scene[data-city="on"] .dot-city,
+.grid-scene[data-battery="charging"] .dot-battery, .grid-scene[data-battery="discharging"] .dot-battery {
+  opacity: 1; animation: energy-run calc(2.4s - var(--gen, 0) * 1.4s) linear infinite; animation-delay: calc(var(--d, 0) * (2.4s - var(--gen, 0) * 1.4s) * -1);
+}
+.grid-scene[data-battery="discharging"] .dot-battery { animation-direction: reverse; }
+.grid-scene[data-motion="off"] .energy-dot, .grid-scene[data-motion="off"] .amb-fish, .grid-scene[data-motion="off"] .amb-person { opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) { .grid-scene .energy-dot, .grid-scene .amb-fish, .grid-scene .amb-person { opacity: 0 !important; } }
 .grid-scene[data-motion="off"] *, .grid-scene[data-motion="off"] *::before { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .grid-scene *, .grid-scene *::before { animation: none !important; transition: none !important; }
@@ -312,3 +449,35 @@
 .city-alert[data-level="damage"], .city-alert[data-level="defeat"] { border-color: var(--error); border-style: double; }
 .city-alert[data-level="victory"] { border-color: var(--success); }
 .city-alert[hidden] { display: none; }
+
+/* ECO-113: play area. The live scene stays in view while the group reads, decides and builds. */
+.play-area { display: grid; gap: var(--space-5); margin-block: var(--space-6); }
+.play-stage, .play-side { display: grid; gap: var(--space-5); align-content: start; min-width: 0; }
+.play-area .round-clock, .play-area .city-panel, .play-area .grid-scene { margin-block: 0; }
+.play-side > section { margin-block: 0; }
+.manual-controls { padding: var(--space-5); border: 2px solid var(--border); background: var(--technical); }
+.manual-controls h3 { margin-top: 0; }
+.manual-controls form { max-width: none; }
+
+@media (min-width: 64rem) {
+  .console-shell { width: min(100% - 2rem, 112rem); }
+  .physical-simulation, .physical-simulation.game-theme { max-width: none; }
+  .play-area { grid-template-columns: minmax(0, 1.45fr) minmax(22rem, 1fr); align-items: start; }
+  .play-stage { position: sticky; top: var(--space-3); max-height: calc(100vh - 1.5rem); overflow-y: auto; }
+  .play-stage .grid-scene svg { max-width: none; }
+  .play-stage .round-clock { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-5); }
+  .play-stage .round-clock h3 { grid-column: 1 / -1; margin: 0; }
+  .play-stage .round-clock-face { margin: 0; font-size: 2.6rem; }
+  .play-stage .round-clock .dash-meter-bar { grid-column: 1 / -1; grid-row: 3; }
+  .play-stage .round-clock p[role="status"] { margin: 0; max-width: none; }
+  .play-stage .round-clock .physical-actions { margin: 0; }
+  .play-side .city-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .play-side .city-actions .dash-detail { font-size: 0.85em; }
+  .play-side .live-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.scene-help summary { cursor: pointer; font-weight: 700; }
+@media (min-width: 64rem) {
+  .play-side #city-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-4); }
+  .play-side #city-stats dd { margin-bottom: var(--space-2); }
+  .play-side #city-stats dd:not([data-field="last"]) .dash-detail { display: none; }
+}

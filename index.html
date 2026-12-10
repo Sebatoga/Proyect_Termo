@@ -48,112 +48,197 @@
           <ol id="round-track" class="round-track" aria-label="Progreso de las seis rondas"></ol>
           <p id="physical-progress" role="status" aria-live="polite"></p>
         </div>
-        <section id="round-reveal" class="round-reveal" aria-labelledby="round-reveal-title">
-          <p id="round-reveal-step" class="round-reveal-step"></p>
-          <h3 id="round-reveal-title"></h3>
-          <p id="round-reveal-question" class="round-reveal-question"></p>
-          <p id="round-reveal-condition"></p>
-          <p id="round-reveal-next-condition" class="round-reveal-backup" hidden></p>
-          <p id="round-reveal-data" class="round-reveal-data"></p>
-          <p id="round-reveal-action" class="round-reveal-action"></p>
-          <p class="round-reveal-backup">Si el módulo físico falla: usen el «Respaldo manual» de la consola; con una lectura inválida el reloj se pausa sin penalizar.</p>
-        </section>
-        <section id="round-clock" class="round-clock" aria-labelledby="round-clock-title" data-phase="ready" data-warning="false">
-          <h3 id="round-clock-title">Reloj de la ronda</h3>
-          <p class="round-clock-face"><span id="round-clock-time" role="timer" aria-label="Tiempo restante de la ronda">1:15</span></p>
-          <div id="round-clock-bar" class="dash-meter-bar" aria-hidden="true"></div>
-          <p id="round-clock-status" role="status" aria-live="polite"></p>
-          <div class="physical-actions">
-            <button type="button" id="round-start">Iniciar ronda</button>
-            <button type="button" id="round-next" hidden>Siguiente ronda</button>
+        <div class="play-area">
+          <div class="play-stage">
+            <section id="round-clock" class="round-clock" aria-labelledby="round-clock-title" data-phase="ready" data-warning="false">
+              <h3 id="round-clock-title">Reloj de la ronda</h3>
+              <p class="round-clock-face"><span id="round-clock-time" role="timer" aria-label="Tiempo restante de la ronda">1:15</span></p>
+              <div id="round-clock-bar" class="dash-meter-bar" aria-hidden="true"></div>
+              <p id="round-clock-status" role="status" aria-live="polite"></p>
+              <div class="physical-actions">
+                <button type="button" id="round-start">Iniciar ronda</button>
+                <button type="button" id="round-next" hidden>Siguiente ronda</button>
+              </div>
+            </section>
+            <section id="grid-scene" class="grid-scene" aria-labelledby="grid-scene-title" data-source="none" data-live="false" data-level="none" data-motion="on">
+              <h3 id="grid-scene-title">Red eléctrica en vivo</h3>
+              <svg viewBox="0 0 720 320" role="img" aria-labelledby="grid-scene-title scene-caption" focusable="false">
+                <rect class="scene-sky" x="0" y="0" width="720" height="250"/>
+                <rect class="scene-night" x="0" y="0" width="720" height="250"/>
+                <g class="scene-backdrop" aria-hidden="true">
+                  <g class="scene-stars"><rect x="151" y="89" width="2" height="2" style="--tw:3.5s"/><rect x="401" y="8" width="2" height="2" style="--tw:1.9s"/><rect x="476" y="36" width="2" height="2" style="--tw:1.7s"/><rect x="151" y="115" width="2" height="2" style="--tw:0.3s"/><rect x="249" y="82" width="2" height="2" style="--tw:1.2s"/><rect x="408" y="44" width="2" height="2" style="--tw:1.7s"/><rect x="524" y="30" width="2" height="2" style="--tw:1.9s"/><rect x="439" y="99" width="2" height="2" style="--tw:3.4s"/><rect x="652" y="51" width="2" height="2" style="--tw:0.7s"/><rect x="345" y="83" width="2" height="2" style="--tw:1.1s"/><rect x="625" y="93" width="2" height="2" style="--tw:1.9s"/><rect x="403" y="58" width="2" height="2" style="--tw:2.7s"/><rect x="316" y="30" width="2" height="2" style="--tw:2.8s"/><rect x="156" y="63" width="2" height="2" style="--tw:0.7s"/><rect x="703" y="101" width="2" height="2" style="--tw:1.2s"/><rect x="252" y="25" width="2" height="2" style="--tw:0.1s"/><rect x="291" y="102" width="2" height="2" style="--tw:1.9s"/><rect x="205" y="72" width="2" height="2" style="--tw:0.4s"/><rect x="234" y="33" width="2" height="2" style="--tw:1.3s"/><rect x="435" y="23" width="2" height="2" style="--tw:0.2s"/><rect x="598" y="19" width="2" height="2" style="--tw:2.8s"/><rect x="362" y="85" width="2" height="2" style="--tw:0.9s"/><rect x="325" y="19" width="2" height="2" style="--tw:2.5s"/><rect x="278" y="107" width="2" height="2" style="--tw:1.1s"/><rect x="437" y="52" width="2" height="2" style="--tw:1.0s"/><rect x="187" y="87" width="2" height="2" style="--tw:0.6s"/></g>
+                  <polygon class="scene-mountains" points="0,250 0,196 16,196 16,186 40,186 40,176 56,176 56,170 76,170 76,164 92,164 92,178 104,178 104,164 128,164 128,154 152,154 152,160 168,160 168,154 184,154 184,150 196,150 196,156 220,156 220,162 240,162 240,172 264,172 264,162 284,162 284,168 300,168 300,158 316,158 316,150 340,150 340,150 364,150 364,150 384,150 384,156 408,156 408,166 428,166 428,160 452,160 452,166 464,166 464,160 488,160 488,174 504,174 504,168 528,168 528,162 540,162 540,168 560,168 560,154 580,154 580,164 596,164 596,178 612,178 612,164 632,164 632,154 656,154 656,164 676,164 676,178 688,178 688,172 708,172 708,166 724,166 720,250"/>
+                  <polygon class="scene-hills" points="0,250 0,222 12,222 12,226 24,226 24,222 32,222 32,216 40,216 40,212 52,212 52,218 64,218 64,222 72,222 72,218 80,218 80,224 88,224 88,230 100,230 100,234 112,234 112,234 124,234 124,228 132,228 132,224 140,224 140,218 148,218 148,212 160,212 160,218 172,218 172,214 188,214 188,208 200,208 200,214 216,214 216,210 228,210 228,206 240,206 240,210 256,210 256,206 268,206 268,212 284,212 284,216 300,216 300,210 312,210 312,206 328,206 328,212 336,212 336,208 348,208 348,206 356,206 356,206 372,206 372,210 384,210 384,206 400,206 400,206 416,206 416,206 428,206 428,212 436,212 436,208 448,208 448,206 464,206 464,206 476,206 476,210 488,210 488,216 500,216 500,210 512,210 512,216 520,216 520,220 536,220 536,226 548,226 548,230 564,230 564,234 576,234 576,234 592,234 592,228 608,228 608,224 624,224 624,230 640,230 640,234 656,234 656,228 664,228 664,234 676,234 676,228 692,228 692,222 704,222 704,228 720,228 720,250"/>
+                  <g class="scene-skyline"><rect x="452" y="170" width="16" height="80"/><rect x="468" y="208" width="8" height="42"/><rect x="471" y="200" width="2" height="8"/><rect x="476" y="152" width="10" height="98"/><rect x="487" y="148" width="8" height="102"/><rect x="495" y="152" width="10" height="98"/><rect x="505" y="153" width="14" height="97"/><rect x="521" y="173" width="10" height="77"/><rect x="525" y="165" width="2" height="8"/><rect x="533" y="213" width="8" height="37"/><rect x="543" y="197" width="14" height="53"/><rect x="558" y="147" width="8" height="103"/><rect x="566" y="155" width="8" height="95"/><rect x="575" y="160" width="12" height="90"/><rect x="580" y="152" width="2" height="8"/><rect x="587" y="180" width="14" height="70"/><rect x="603" y="200" width="16" height="50"/><rect x="621" y="164" width="16" height="86"/><rect x="638" y="210" width="14" height="40"/><rect x="653" y="202" width="16" height="48"/><rect x="670" y="200" width="8" height="50"/><rect x="679" y="185" width="14" height="65"/><rect x="685" y="177" width="2" height="8"/><rect x="695" y="209" width="14" height="41"/><rect x="710" y="184" width="10" height="66"/></g>
+                  <g class="scene-skyline-windows"><rect x="454" y="182" width="2" height="2" style="--tw:3.7s"/><rect x="458" y="182" width="2" height="2" style="--tw:4.0s"/><rect x="462" y="182" width="2" height="2" style="--tw:3.3s"/><rect x="454" y="189" width="2" height="2" style="--tw:2.8s"/><rect x="462" y="203" width="2" height="2" style="--tw:0.7s"/><rect x="454" y="210" width="2" height="2" style="--tw:3.3s"/><rect x="458" y="210" width="2" height="2" style="--tw:6.0s"/><rect x="458" y="217" width="2" height="2" style="--tw:0.1s"/><rect x="458" y="224" width="2" height="2" style="--tw:5.8s"/><rect x="462" y="224" width="2" height="2" style="--tw:5.6s"/><rect x="458" y="238" width="2" height="2" style="--tw:0.1s"/><rect x="470" y="220" width="2" height="2" style="--tw:0.6s"/><rect x="470" y="234" width="2" height="2" style="--tw:5.0s"/><rect x="482" y="164" width="2" height="2" style="--tw:1.3s"/><rect x="478" y="171" width="2" height="2" style="--tw:6.0s"/><rect x="478" y="178" width="2" height="2" style="--tw:4.9s"/><rect x="482" y="178" width="2" height="2" style="--tw:2.6s"/><rect x="482" y="185" width="2" height="2" style="--tw:5.7s"/><rect x="478" y="192" width="2" height="2" style="--tw:4.9s"/><rect x="482" y="199" width="2" height="2" style="--tw:2.3s"/><rect x="482" y="206" width="2" height="2" style="--tw:5.3s"/><rect x="478" y="220" width="2" height="2" style="--tw:2.2s"/><rect x="482" y="220" width="2" height="2" style="--tw:4.6s"/><rect x="489" y="167" width="2" height="2" style="--tw:5.8s"/><rect x="489" y="174" width="2" height="2" style="--tw:1.6s"/><rect x="489" y="202" width="2" height="2" style="--tw:0.6s"/><rect x="489" y="223" width="2" height="2" style="--tw:0.4s"/><rect x="489" y="237" width="2" height="2" style="--tw:2.2s"/><rect x="497" y="171" width="2" height="2" style="--tw:4.7s"/><rect x="501" y="185" width="2" height="2" style="--tw:0.9s"/><rect x="497" y="213" width="2" height="2" style="--tw:1.6s"/><rect x="497" y="220" width="2" height="2" style="--tw:1.3s"/><rect x="501" y="227" width="2" height="2" style="--tw:1.8s"/><rect x="501" y="234" width="2" height="2" style="--tw:4.7s"/><rect x="515" y="165" width="2" height="2" style="--tw:2.2s"/><rect x="511" y="172" width="2" height="2" style="--tw:4.8s"/><rect x="507" y="179" width="2" height="2" style="--tw:3.7s"/><rect x="511" y="179" width="2" height="2" style="--tw:0.2s"/><rect x="511" y="186" width="2" height="2" style="--tw:1.9s"/><rect x="515" y="186" width="2" height="2" style="--tw:1.5s"/><rect x="507" y="193" width="2" height="2" style="--tw:3.0s"/><rect x="515" y="193" width="2" height="2" style="--tw:1.8s"/><rect x="515" y="200" width="2" height="2" style="--tw:1.6s"/><rect x="507" y="221" width="2" height="2" style="--tw:0.1s"/><rect x="511" y="221" width="2" height="2" style="--tw:1.5s"/><rect x="515" y="228" width="2" height="2" style="--tw:5.3s"/><rect x="507" y="235" width="2" height="2" style="--tw:4.7s"/><rect x="515" y="242" width="2" height="2" style="--tw:3.7s"/><rect x="523" y="206" width="2" height="2" style="--tw:1.9s"/><rect x="523" y="213" width="2" height="2" style="--tw:3.1s"/><rect x="527" y="213" width="2" height="2" style="--tw:3.7s"/><rect x="523" y="227" width="2" height="2" style="--tw:5.2s"/><rect x="523" y="234" width="2" height="2" style="--tw:1.6s"/><rect x="523" y="241" width="2" height="2" style="--tw:3.3s"/><rect x="527" y="241" width="2" height="2" style="--tw:4.9s"/><rect x="535" y="218" width="2" height="2" style="--tw:4.8s"/><rect x="535" y="225" width="2" height="2" style="--tw:0.1s"/><rect x="535" y="232" width="2" height="2" style="--tw:1.2s"/><rect x="545" y="209" width="2" height="2" style="--tw:5.9s"/><rect x="549" y="209" width="2" height="2" style="--tw:5.5s"/><rect x="553" y="209" width="2" height="2" style="--tw:1.6s"/><rect x="549" y="216" width="2" height="2" style="--tw:3.4s"/><rect x="549" y="223" width="2" height="2" style="--tw:3.1s"/><rect x="553" y="223" width="2" height="2" style="--tw:3.9s"/><rect x="545" y="237" width="2" height="2" style="--tw:0.5s"/><rect x="553" y="237" width="2" height="2" style="--tw:2.2s"/><rect x="560" y="152" width="2" height="2" style="--tw:4.8s"/><rect x="560" y="166" width="2" height="2" style="--tw:0.1s"/><rect x="560" y="201" width="2" height="2" style="--tw:1.2s"/><rect x="560" y="215" width="2" height="2" style="--tw:5.8s"/><rect x="560" y="222" width="2" height="2" style="--tw:5.3s"/><rect x="560" y="243" width="2" height="2" style="--tw:2.9s"/><rect x="568" y="174" width="2" height="2" style="--tw:0.7s"/><rect x="568" y="181" width="2" height="2" style="--tw:2.7s"/><rect x="568" y="216" width="2" height="2" style="--tw:5.0s"/><rect x="568" y="223" width="2" height="2" style="--tw:1.5s"/><rect x="581" y="165" width="2" height="2" style="--tw:4.8s"/><rect x="577" y="172" width="2" height="2" style="--tw:5.4s"/><rect x="577" y="193" width="2" height="2" style="--tw:5.0s"/><rect x="577" y="200" width="2" height="2" style="--tw:2.1s"/><rect x="581" y="200" width="2" height="2" style="--tw:2.0s"/><rect x="577" y="214" width="2" height="2" style="--tw:5.7s"/><rect x="577" y="221" width="2" height="2" style="--tw:0.3s"/><rect x="581" y="242" width="2" height="2" style="--tw:5.6s"/><rect x="589" y="185" width="2" height="2" style="--tw:5.9s"/><rect x="593" y="185" width="2" height="2" style="--tw:0.6s"/><rect x="597" y="185" width="2" height="2" style="--tw:2.8s"/><rect x="589" y="199" width="2" height="2" style="--tw:0.2s"/><rect x="589" y="206" width="2" height="2" style="--tw:1.9s"/><rect x="597" y="206" width="2" height="2" style="--tw:0.1s"/><rect x="593" y="213" width="2" height="2" style="--tw:0.1s"/><rect x="597" y="220" width="2" height="2" style="--tw:5.1s"/><rect x="589" y="227" width="2" height="2" style="--tw:3.4s"/><rect x="593" y="227" width="2" height="2" style="--tw:5.3s"/><rect x="597" y="241" width="2" height="2" style="--tw:0.2s"/><rect x="605" y="219" width="2" height="2" style="--tw:5.6s"/><rect x="613" y="219" width="2" height="2" style="--tw:4.5s"/><rect x="609" y="226" width="2" height="2" style="--tw:1.2s"/><rect x="613" y="226" width="2" height="2" style="--tw:0.9s"/><rect x="613" y="233" width="2" height="2" style="--tw:5.4s"/><rect x="605" y="240" width="2" height="2" style="--tw:4.3s"/><rect x="609" y="240" width="2" height="2" style="--tw:4.6s"/><rect x="613" y="240" width="2" height="2" style="--tw:5.3s"/><rect x="623" y="169" width="2" height="2" style="--tw:1.8s"/><rect x="627" y="169" width="2" height="2" style="--tw:0.2s"/><rect x="627" y="176" width="2" height="2" style="--tw:1.1s"/><rect x="623" y="183" width="2" height="2" style="--tw:5.2s"/><rect x="627" y="183" width="2" height="2" style="--tw:3.6s"/><rect x="623" y="190" width="2" height="2" style="--tw:5.0s"/><rect x="623" y="197" width="2" height="2" style="--tw:3.7s"/><rect x="627" y="204" width="2" height="2" style="--tw:3.5s"/><rect x="623" y="211" width="2" height="2" style="--tw:5.3s"/><rect x="627" y="218" width="2" height="2" style="--tw:5.5s"/><rect x="631" y="218" width="2" height="2" style="--tw:0.5s"/><rect x="648" y="215" width="2" height="2" style="--tw:4.3s"/><rect x="648" y="222" width="2" height="2" style="--tw:4.6s"/><rect x="640" y="229" width="2" height="2" style="--tw:6.0s"/><rect x="644" y="229" width="2" height="2" style="--tw:4.8s"/><rect x="648" y="229" width="2" height="2" style="--tw:0.6s"/><rect x="648" y="243" width="2" height="2" style="--tw:5.0s"/><rect x="659" y="207" width="2" height="2" style="--tw:0.2s"/><rect x="655" y="221" width="2" height="2" style="--tw:5.0s"/><rect x="659" y="221" width="2" height="2" style="--tw:3.6s"/><rect x="659" y="242" width="2" height="2" style="--tw:6.0s"/><rect x="672" y="212" width="2" height="2" style="--tw:4.3s"/><rect x="681" y="190" width="2" height="2" style="--tw:0.8s"/><rect x="681" y="197" width="2" height="2" style="--tw:3.7s"/><rect x="689" y="197" width="2" height="2" style="--tw:1.2s"/><rect x="685" y="211" width="2" height="2" style="--tw:2.1s"/><rect x="681" y="218" width="2" height="2" style="--tw:3.0s"/><rect x="689" y="218" width="2" height="2" style="--tw:1.1s"/><rect x="681" y="225" width="2" height="2" style="--tw:2.2s"/><rect x="685" y="232" width="2" height="2" style="--tw:5.0s"/><rect x="681" y="239" width="2" height="2" style="--tw:0.3s"/><rect x="685" y="239" width="2" height="2" style="--tw:0.0s"/><rect x="697" y="214" width="2" height="2" style="--tw:1.8s"/><rect x="701" y="221" width="2" height="2" style="--tw:5.4s"/><rect x="705" y="228" width="2" height="2" style="--tw:3.2s"/><rect x="705" y="235" width="2" height="2" style="--tw:5.9s"/><rect x="701" y="242" width="2" height="2" style="--tw:3.4s"/><rect x="716" y="189" width="2" height="2" style="--tw:5.3s"/><rect x="716" y="196" width="2" height="2" style="--tw:1.7s"/><rect x="716" y="203" width="2" height="2" style="--tw:3.4s"/><rect x="712" y="210" width="2" height="2" style="--tw:4.4s"/><rect x="712" y="217" width="2" height="2" style="--tw:4.1s"/><rect x="716" y="217" width="2" height="2" style="--tw:0.9s"/><rect x="712" y="224" width="2" height="2" style="--tw:0.6s"/><rect x="716" y="224" width="2" height="2" style="--tw:4.6s"/><rect x="712" y="231" width="2" height="2" style="--tw:1.1s"/></g>
+                </g>
+                <rect class="scene-ground" x="0" y="250" width="720" height="70"/>
+                <g class="scene-landscape" aria-hidden="true">
+                  <g class="scene-tower"><path d="M352 250 L360 150 L368 250 M354 230 H366 M355.5 205 H364.5 M357 180 H363 M352 250 L366 230 L355.5 205 L363 180 L360 150 M368 250 L354 230 L364.5 205 L357 180"/><path d="M348 160 H372"/></g><path class="scene-cable" d="M372 160 Q 430 176 470 168 Q 520 162 560 172"/><path class="scene-cable" d="M348 160 Q 300 178 230 176"/>
+                  <g class="scene-trees"><g class="scene-tree" style="--sway:0.5s"><rect class="tree-trunk" x="11" y="240" width="3" height="10"/><rect class="tree-crown" x="2" y="224" width="20" height="12"/><rect class="tree-crown tree-crown-top" x="6" y="218" width="13" height="8"/></g><g class="scene-tree" style="--sway:1.8s"><rect class="tree-trunk" x="35" y="243" width="3" height="7"/><rect class="tree-crown" x="29" y="232" width="14" height="9"/><rect class="tree-crown tree-crown-top" x="32" y="227" width="9" height="6"/></g><g class="scene-tree" style="--sway:0.8s"><rect class="tree-trunk" x="93" y="242" width="3" height="8"/><rect class="tree-crown" x="86" y="229" width="16" height="10"/><rect class="tree-crown tree-crown-top" x="89" y="224" width="10" height="7"/></g><g class="scene-tree" style="--sway:2.4s"><rect class="tree-trunk" x="157" y="240" width="3" height="10"/><rect class="tree-crown" x="148" y="224" width="20" height="12"/><rect class="tree-crown tree-crown-top" x="152" y="218" width="13" height="8"/></g><g class="scene-tree" style="--sway:0.6s"><rect class="tree-trunk" x="225" y="242" width="3" height="8"/><rect class="tree-crown" x="218" y="229" width="16" height="10"/><rect class="tree-crown tree-crown-top" x="221" y="224" width="10" height="7"/></g><g class="scene-tree" style="--sway:1.9s"><rect class="tree-trunk" x="261" y="242" width="3" height="8"/><rect class="tree-crown" x="254" y="229" width="16" height="10"/><rect class="tree-crown tree-crown-top" x="257" y="224" width="10" height="7"/></g><g class="scene-tree" style="--sway:0.9s"><rect class="tree-trunk" x="351" y="241" width="3" height="9"/><rect class="tree-crown" x="343" y="226" width="18" height="11"/><rect class="tree-crown tree-crown-top" x="346" y="221" width="12" height="8"/></g><g class="scene-tree" style="--sway:1.6s"><rect class="tree-trunk" x="387" y="240" width="3" height="10"/><rect class="tree-crown" x="378" y="224" width="20" height="12"/><rect class="tree-crown tree-crown-top" x="382" y="218" width="13" height="8"/></g></g>
+                  <g class="scene-grass"><path d="M4 262 v-4 M6 262 v-6 M8 262 v-3"/><path d="M15 262 v-4 M17 262 v-6 M19 262 v-3"/><path d="M26 262 v-4 M28 262 v-6 M30 262 v-3"/><path d="M37 262 v-4 M39 262 v-6 M41 262 v-3"/><path d="M48 262 v-4 M50 262 v-6 M52 262 v-3"/><path d="M59 262 v-4 M61 262 v-6 M63 262 v-3"/><path d="M70 262 v-4 M72 262 v-6 M74 262 v-3"/><path d="M81 262 v-4 M83 262 v-6 M85 262 v-3"/><path d="M92 262 v-4 M94 262 v-6 M96 262 v-3"/><path d="M103 262 v-4 M105 262 v-6 M107 262 v-3"/><path d="M114 262 v-4 M116 262 v-6 M118 262 v-3"/><path d="M125 262 v-4 M127 262 v-6 M129 262 v-3"/><path d="M136 262 v-4 M138 262 v-6 M140 262 v-3"/><path d="M147 262 v-4 M149 262 v-6 M151 262 v-3"/><path d="M158 262 v-4 M160 262 v-6 M162 262 v-3"/><path d="M169 262 v-4 M171 262 v-6 M173 262 v-3"/><path d="M180 262 v-4 M182 262 v-6 M184 262 v-3"/><path d="M191 262 v-4 M193 262 v-6 M195 262 v-3"/><path d="M202 262 v-4 M204 262 v-6 M206 262 v-3"/><path d="M213 262 v-4 M215 262 v-6 M217 262 v-3"/><path d="M224 262 v-4 M226 262 v-6 M228 262 v-3"/><path d="M235 262 v-4 M237 262 v-6 M239 262 v-3"/><path d="M246 262 v-4 M248 262 v-6 M250 262 v-3"/><path d="M257 262 v-4 M259 262 v-6 M261 262 v-3"/><path d="M268 262 v-4 M270 262 v-6 M272 262 v-3"/><path d="M279 262 v-4 M281 262 v-6 M283 262 v-3"/><path d="M290 262 v-4 M292 262 v-6 M294 262 v-3"/><path d="M301 262 v-4 M303 262 v-6 M305 262 v-3"/><path d="M312 262 v-4 M314 262 v-6 M316 262 v-3"/><path d="M323 262 v-4 M325 262 v-6 M327 262 v-3"/><path d="M334 262 v-4 M336 262 v-6 M338 262 v-3"/><path d="M345 262 v-4 M347 262 v-6 M349 262 v-3"/><path d="M356 262 v-4 M358 262 v-6 M360 262 v-3"/><path d="M367 262 v-4 M369 262 v-6 M371 262 v-3"/><path d="M378 262 v-4 M380 262 v-6 M382 262 v-3"/><path d="M389 262 v-4 M391 262 v-6 M393 262 v-3"/></g>
+                  <rect class="scene-bank" x="14" y="262" width="336" height="4"/><rect class="scene-bank" x="14" y="312" width="336" height="4"/>
+                  <g class="scene-rocks"><rect x="30" y="287" width="4" height="3"/><rect x="67" y="288" width="8" height="3"/><rect x="104" y="313" width="4" height="3"/><rect x="141" y="288" width="8" height="3"/><rect x="178" y="313" width="8" height="3"/><rect x="215" y="314" width="6" height="3"/><rect x="252" y="287" width="4" height="3"/><rect x="289" y="314" width="8" height="3"/><rect x="326" y="288" width="4" height="3"/></g>
+                  <g class="scene-reeds"><path d="M6 266 v-8 M9 266 v-11 M12 266 v-7" style="--sway:0.8s"/><path d="M140 266 v-8 M143 266 v-11 M146 266 v-7" style="--sway:1.7s"/><path d="M214 266 v-8 M217 266 v-11 M220 266 v-7" style="--sway:1.1s"/><path d="M348 266 v-8 M351 266 v-11 M354 266 v-7" style="--sway:0.7s"/></g>
+                </g>
+                <defs><linearGradient id="scene-sky-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top"/><stop offset="0.7" class="sky-mid"/><stop offset="1" class="sky-bottom"/></linearGradient><clipPath id="scene-road-clip"><rect x="392" y="284" width="328" height="36"/></clipPath><clipPath id="scene-sky-clip"><rect x="0" y="0" width="720" height="248"/></clipPath></defs>
+                <g class="scene-ambient" aria-hidden="true" clip-path="url(#scene-sky-clip)">
+                  <g class="amb-cloud amb-cloud-1"><rect x="0" y="26" width="54" height="12"/><rect x="12" y="16" width="28" height="12"/></g>
+                  <g class="amb-cloud amb-cloud-2"><rect x="0" y="70" width="40" height="10"/><rect x="8" y="62" width="22" height="9"/></g>
+                  <g class="amb-cloud amb-cloud-3"><rect x="0" y="44" width="62" height="13"/><rect x="16" y="34" width="30" height="11"/></g>
+                  <g class="amb-birds"><path d="M0 0 l6 5 l6 -5 M18 8 l5 4 l5 -4 M34 2 l5 4 l5 -4"/></g>
+                </g>
+                <g class="scene-road" aria-hidden="true">
+                  <rect class="road-surface" x="392" y="290" width="328" height="24"/>
+                  <path class="road-line" d="M392 302 H720"/>
+                  <g clip-path="url(#scene-road-clip)">
+                    <g class="amb-car amb-car-1"><rect x="0" y="292" width="22" height="9"/><rect x="5" y="288" width="12" height="5"/></g>
+                    <g class="amb-car amb-car-2"><rect x="0" y="304" width="26" height="9"/><rect x="4" y="300" width="14" height="5"/></g>
+                    <g class="amb-car amb-car-3"><rect x="0" y="292" width="18" height="9"/><rect x="4" y="288" width="10" height="5"/></g>
+                  </g>
+                </g>
+                <g class="scene-street" aria-hidden="true">
+                  <rect class="scene-sidewalk" x="392" y="286" width="328" height="4"/>
+                  <g class="scene-lamps"><g class="scene-lamp"><rect class="lamp-post" x="404" y="266" width="2" height="22"/><rect class="lamp-head" x="402" y="264" width="6" height="3"/><circle class="lamp-glow" cx="405" cy="268" r="7"/></g><g class="scene-lamp"><rect class="lamp-post" x="448" y="266" width="2" height="22"/><rect class="lamp-head" x="446" y="264" width="6" height="3"/><circle class="lamp-glow" cx="449" cy="268" r="7"/></g><g class="scene-lamp"><rect class="lamp-post" x="492" y="266" width="2" height="22"/><rect class="lamp-head" x="490" y="264" width="6" height="3"/><circle class="lamp-glow" cx="493" cy="268" r="7"/></g><g class="scene-lamp"><rect class="lamp-post" x="536" y="266" width="2" height="22"/><rect class="lamp-head" x="534" y="264" width="6" height="3"/><circle class="lamp-glow" cx="537" cy="268" r="7"/></g><g class="scene-lamp"><rect class="lamp-post" x="580" y="266" width="2" height="22"/><rect class="lamp-head" x="578" y="264" width="6" height="3"/><circle class="lamp-glow" cx="581" cy="268" r="7"/></g><g class="scene-lamp"><rect class="lamp-post" x="624" y="266" width="2" height="22"/><rect class="lamp-head" x="622" y="264" width="6" height="3"/><circle class="lamp-glow" cx="625" cy="268" r="7"/></g><g class="scene-lamp"><rect class="lamp-post" x="668" y="266" width="2" height="22"/><rect class="lamp-head" x="666" y="264" width="6" height="3"/><circle class="lamp-glow" cx="669" cy="268" r="7"/></g><g class="scene-lamp"><rect class="lamp-post" x="712" y="266" width="2" height="22"/><rect class="lamp-head" x="710" y="264" width="6" height="3"/><circle class="lamp-glow" cx="713" cy="268" r="7"/></g></g>
+                  <g clip-path="url(#scene-road-clip)"><g class="amb-person amb-person-0" style="--walk:22s;--delay:-7.2s"><rect class="person-body" x="0" y="281" width="3" height="6" style="fill:#ff77a8"/><rect class="person-head" x="0.5" y="278" width="2" height="2"/></g><g class="amb-person amb-person-1" style="--walk:28s;--delay:-8.4s"><rect class="person-body" x="0" y="281" width="3" height="6" style="fill:#29adff"/><rect class="person-head" x="0.5" y="278" width="2" height="2"/></g><g class="amb-person amb-person-2" style="--walk:19s;--delay:-16.3s"><rect class="person-body" x="0" y="281" width="3" height="6" style="fill:#00e436"/><rect class="person-head" x="0.5" y="278" width="2" height="2"/></g><g class="amb-person amb-person-3" style="--walk:34s;--delay:-16.7s"><rect class="person-body" x="0" y="281" width="3" height="6" style="fill:#ffa300"/><rect class="person-head" x="0.5" y="278" width="2" height="2"/></g><g class="amb-person amb-person-4" style="--walk:25s;--delay:-23.1s"><rect class="person-body" x="0" y="281" width="3" height="6" style="fill:#fff1e8"/><rect class="person-head" x="0.5" y="278" width="2" height="2"/></g></g>
+                </g>
+                <g class="scene-fish" aria-hidden="true"><g class="amb-fish"><path d="M0 0 l6 -3 l6 3 l-6 3z M12 0 l4 -3 v6z"/></g></g>
+                <g id="scene-light" class="scene-light">
+                  <circle class="scene-sun-glow" cx="70" cy="62" r="46"/>
+                  <path class="scene-rays" d="M100.0 62.0 L112.0 62.0 M91.2 83.2 L99.7 91.7 M70.0 92.0 L70.0 104.0 M48.8 83.2 L40.3 91.7 M40.0 62.0 L28.0 62.0 M48.8 40.8 L40.3 32.3 M70.0 32.0 L70.0 20.0 M91.2 40.8 L99.7 32.3"/>
+                  <circle class="scene-sun-core" cx="70" cy="62" r="22"/>
+                  <g class="scene-cloud"><rect x="48" y="62" width="66" height="16"/><rect x="62" y="50" width="36" height="14"/><rect x="38" y="70" width="30" height="12"/></g>
+                  <text class="scene-tag" x="70" y="18">SOL</text>
+                  <polygon class="scene-panel" points="30,226 76,226 84,200 38,200"/>
+                  <polygon class="scene-panel" points="96,226 142,226 150,200 104,200"/>
+                  <polygon class="scene-panel" points="162,226 208,226 216,200 170,200"/>
+                  <path class="scene-stand" d="M53 226 V250 M119 226 V250 M185 226 V250"/>
+                  <g id="scene-pv-station" class="scene-station">
+                    <g class="pv-up pv-up-1"><polygon class="scene-panel" points="228,226 274,226 282,200 236,200"/><path class="scene-stand" d="M251 226 V250"/></g>
+                    <g class="pv-up pv-up-2"><path class="pv-cells" d="M34 213 H80 M100 213 H146 M166 213 H212 M232 213 H278 M45 200 L42 226 M57 200 L54 226 M69 200 L66 226 M111 200 L108 226 M123 200 L120 226 M135 200 L132 226 M177 200 L174 226 M189 200 L186 226 M201 200 L198 226 M243 200 L240 226 M255 200 L252 226 M267 200 L264 226"/></g>
+                    <g class="pv-up pv-up-3"><path class="pv-tracker" d="M40 236 h170 M233 236 h45"/><rect class="pv-motor" x="118" y="232" width="10" height="8"/><path class="pv-glint" d="M44 222 L54 204 M110 222 L120 204 M176 222 L186 204 M242 222 L252 204"/></g>
+                  </g>
+                  <text id="scene-chip-pv" class="scene-chip" x="123" y="190">–</text>
+                </g>
+                <path class="scene-wire wire-pv" d="M216 213 H380"/>
+                <path class="scene-wire wire-hydro" d="M317 232 V213"/>
+                <path class="scene-wire wire-battery" d="M380 213 H400"/>
+                <path class="scene-wire wire-city" d="M380 213 V238 H520"/>
+                <rect class="scene-bus" x="374" y="207" width="12" height="12"/>
+                <g class="scene-energy" aria-hidden="true"><rect class="energy-dot dot-pv" x="-2" y="-2" width="4" height="4" style="offset-path:path('M216 213 H380');--d:0.00"/><rect class="energy-dot dot-pv" x="-2" y="-2" width="4" height="4" style="offset-path:path('M216 213 H380');--d:0.25"/><rect class="energy-dot dot-pv" x="-2" y="-2" width="4" height="4" style="offset-path:path('M216 213 H380');--d:0.50"/><rect class="energy-dot dot-pv" x="-2" y="-2" width="4" height="4" style="offset-path:path('M216 213 H380');--d:0.75"/><rect class="energy-dot dot-hydro" x="-2" y="-2" width="4" height="4" style="offset-path:path('M317 232 V213');--d:0.00"/><rect class="energy-dot dot-hydro" x="-2" y="-2" width="4" height="4" style="offset-path:path('M317 232 V213');--d:0.50"/><rect class="energy-dot dot-battery" x="-2" y="-2" width="4" height="4" style="offset-path:path('M380 213 H400');--d:0.00"/><rect class="energy-dot dot-battery" x="-2" y="-2" width="4" height="4" style="offset-path:path('M380 213 H400');--d:0.50"/><rect class="energy-dot dot-city" x="-2" y="-2" width="4" height="4" style="offset-path:path('M380 213 V238 H520');--d:0.00"/><rect class="energy-dot dot-city" x="-2" y="-2" width="4" height="4" style="offset-path:path('M380 213 V238 H520');--d:0.20"/><rect class="energy-dot dot-city" x="-2" y="-2" width="4" height="4" style="offset-path:path('M380 213 V238 H520');--d:0.40"/><rect class="energy-dot dot-city" x="-2" y="-2" width="4" height="4" style="offset-path:path('M380 213 V238 H520');--d:0.60"/><rect class="energy-dot dot-city" x="-2" y="-2" width="4" height="4" style="offset-path:path('M380 213 V238 H520');--d:0.80"/></g>
+                <rect class="scene-lane" x="20" y="266" width="270" height="20"/>
+                <rect class="scene-lane" x="20" y="292" width="324" height="20"/>
+                <rect id="scene-river-turbine" class="scene-turbine-flow" x="20" y="266" width="270" height="20"/>
+                <rect id="scene-river-bypass" class="scene-bypass-flow" x="20" y="292" width="324" height="20"/>
+                <path class="scene-ripples ripples-turbine" d="M24 276 H290"/>
+                <path class="scene-ripples ripples-bypass" d="M24 302 H344"/>
+                <text class="scene-lane-label" x="26" y="281">TURBINA</text>
+                <text class="scene-lane-label" x="26" y="307">CAUCE</text>
+                <text id="scene-chip-river" class="scene-chip" x="155" y="260">–</text>
+                <rect class="scene-house" x="290" y="232" width="54" height="34"/>
+                <g class="scene-wheel"><circle class="scene-turbine-wheel" cx="317" cy="249" r="11"/><path class="scene-spokes" d="M317 238 V260 M306 249 H328"/></g>
+                <g id="scene-hydro-station" class="scene-station">
+                  <g class="hydro-up hydro-up-1"><circle class="scene-turbine-wheel hydro-wheel-2" cx="300" cy="244" r="6"/></g>
+                  <g class="hydro-up hydro-up-2"><rect class="hydro-generator" x="326" y="236" width="14" height="12"/><path class="hydro-bolt" d="M334 238 l-4 5 h4 l-3 4"/></g>
+                  <g class="hydro-up hydro-up-3"><circle class="hydro-glow" cx="317" cy="249" r="16"/></g>
+                  <g class="scene-sparks"><path d="M306 238 l-6 -6 M330 238 l6 -7 M318 234 v-9 M300 252 h-8 M334 252 h8"/></g>
+                </g>
+                <text class="scene-broken" x="317" y="226">✕ AVERIADA</text>
+                <g id="scene-battery" class="scene-battery" data-state="idle">
+                  <rect class="scene-battery-cap" x="422" y="142" width="16" height="8"/>
+                  <rect class="scene-battery-body" x="400" y="150" width="60" height="76"/>
+                  <rect class="scene-battery-fill" x="406" y="156" width="48" height="64"/>
+                  <path class="scene-battery-cells" d="M406 172 H454 M406 188 H454 M406 204 H454"/>
+                  <text id="scene-battery-mark" class="scene-battery-mark" x="430" y="194">–</text>
+                  <g class="battery-up battery-up-1"><rect class="battery-module" x="466" y="186" width="10" height="40"/></g>
+                  <g class="battery-up battery-up-2"><rect class="battery-module" x="479" y="186" width="10" height="40"/></g>
+                  <g class="battery-up battery-up-3"><rect class="battery-module" x="492" y="186" width="10" height="40"/></g>
+                  <text class="scene-tag" x="430" y="242">BATERÍA</text>
+                  <text id="scene-chip-battery" class="scene-chip" x="430" y="134">–</text>
+                </g>
+                <text class="scene-tag" x="610" y="112">CIUDAD</text>
+                <text class="scene-crisis" x="610" y="94">⚡ CRISIS</text>
+                <text id="scene-chip-city" class="scene-chip" x="610" y="132">–</text>
+                <g id="scene-city" class="scene-city"></g>
+              </svg>
+              <details class="scene-help">
+                <summary>Cómo leer la escena</summary>
+                <p class="dash-detail scene-howto">Cómo leerla: el sol y el río generan; la energía viaja por los cables hacia la batería y la ciudad; ● edificio con energía, ○ sin energía (✕), + recién construido; con casas, comercios e industrias de su ciudad. La turbina tachada está averiada.</p>
+                <ul class="scene-legend" aria-label="Datos de la escena">
+                  <li id="scene-pv-label"></li>
+                  <li id="scene-river-label"></li>
+                  <li id="scene-battery-label"></li>
+                </ul>
+              </details>
+              <p id="scene-caption" class="dash-detail"></p>
+              <button type="button" id="scene-motion-toggle" class="scene-motion-toggle" aria-pressed="true">Movimiento: sí</button>
+            </section>
           </div>
-        </section>
-        <section id="grid-scene" class="grid-scene" aria-labelledby="grid-scene-title" data-source="none" data-live="false" data-level="none" data-motion="on">
-          <h3 id="grid-scene-title">Red eléctrica en vivo</h3>
-          <svg viewBox="0 0 720 320" role="img" aria-labelledby="grid-scene-title scene-caption" focusable="false">
-            <rect class="scene-sky" x="0" y="0" width="720" height="250"/>
-            <rect class="scene-night" x="0" y="0" width="720" height="250"/>
-            <rect class="scene-ground" x="0" y="250" width="720" height="70"/>
-            <g id="scene-light" class="scene-light">
-              <circle class="scene-sun-glow" cx="70" cy="62" r="46"/>
-              <path class="scene-rays" d="M100.0 62.0 L112.0 62.0 M91.2 83.2 L99.7 91.7 M70.0 92.0 L70.0 104.0 M48.8 83.2 L40.3 91.7 M40.0 62.0 L28.0 62.0 M48.8 40.8 L40.3 32.3 M70.0 32.0 L70.0 20.0 M91.2 40.8 L99.7 32.3"/>
-              <circle class="scene-sun-core" cx="70" cy="62" r="22"/>
-              <g class="scene-cloud"><rect x="48" y="62" width="66" height="16"/><rect x="62" y="50" width="36" height="14"/><rect x="38" y="70" width="30" height="12"/></g>
-              <text class="scene-tag" x="70" y="18">SOL</text>
-              <polygon class="scene-panel" points="30,226 76,226 84,200 38,200"/>
-              <polygon class="scene-panel" points="96,226 142,226 150,200 104,200"/>
-              <polygon class="scene-panel" points="162,226 208,226 216,200 170,200"/>
-              <path class="scene-stand" d="M53 226 V250 M119 226 V250 M185 226 V250"/>
-              <text id="scene-chip-pv" class="scene-chip" x="123" y="190">–</text>
-            </g>
-            <path class="scene-wire wire-pv" d="M216 213 H380"/>
-            <path class="scene-wire wire-hydro" d="M317 232 V213"/>
-            <path class="scene-wire wire-battery" d="M380 213 H400"/>
-            <path class="scene-wire wire-city" d="M380 213 V238 H520"/>
-            <rect class="scene-bus" x="374" y="207" width="12" height="12"/>
-            <rect class="scene-lane" x="20" y="266" width="270" height="20"/>
-            <rect class="scene-lane" x="20" y="292" width="324" height="20"/>
-            <rect id="scene-river-turbine" class="scene-turbine-flow" x="20" y="266" width="270" height="20"/>
-            <rect id="scene-river-bypass" class="scene-bypass-flow" x="20" y="292" width="324" height="20"/>
-            <path class="scene-ripples ripples-turbine" d="M24 276 H290"/>
-            <path class="scene-ripples ripples-bypass" d="M24 302 H344"/>
-            <text class="scene-lane-label" x="26" y="281">TURBINA</text>
-            <text class="scene-lane-label" x="26" y="307">CAUCE</text>
-            <text id="scene-chip-river" class="scene-chip" x="155" y="260">–</text>
-            <rect class="scene-house" x="290" y="232" width="54" height="34"/>
-            <g class="scene-wheel"><circle class="scene-turbine-wheel" cx="317" cy="249" r="11"/><path class="scene-spokes" d="M317 238 V260 M306 249 H328"/></g>
-            <text class="scene-broken" x="317" y="226">✕ AVERIADA</text>
-            <g id="scene-battery" class="scene-battery" data-state="idle">
-              <rect class="scene-battery-cap" x="422" y="142" width="16" height="8"/>
-              <rect class="scene-battery-body" x="400" y="150" width="60" height="76"/>
-              <rect class="scene-battery-fill" x="406" y="156" width="48" height="64"/>
-              <path class="scene-battery-cells" d="M406 172 H454 M406 188 H454 M406 204 H454"/>
-              <text id="scene-battery-mark" class="scene-battery-mark" x="430" y="194">–</text>
-              <text class="scene-tag" x="430" y="242">BATERÍA</text>
-              <text id="scene-chip-battery" class="scene-chip" x="430" y="134">–</text>
-            </g>
-            <text class="scene-tag" x="610" y="112">CIUDAD</text>
-            <text class="scene-crisis" x="610" y="94">⚡ CRISIS</text>
-            <text id="scene-chip-city" class="scene-chip" x="610" y="132">–</text>
-            <g id="scene-city" class="scene-city"></g>
-          </svg>
-          <p class="dash-detail scene-howto">Cómo leerla: el sol y el río generan; la energía viaja por los cables hacia la batería y la ciudad; ● edificio con energía, ○ sin energía (✕), + recién construido; con casas, comercios e industrias de su ciudad. La turbina tachada está averiada.</p>
-          <ul class="scene-legend" aria-label="Datos de la escena">
-            <li id="scene-pv-label"></li>
-            <li id="scene-river-label"></li>
-            <li id="scene-battery-label"></li>
-          </ul>
-          <p id="scene-caption" class="dash-detail"></p>
-          <button type="button" id="scene-motion-toggle" class="scene-motion-toggle" aria-pressed="true">Movimiento: sí</button>
-        </section>
-        <section id="city-panel" class="city-panel" aria-labelledby="city-panel-title">
-          <h3 id="city-panel-title">Tu ciudad</h3>
-          <p id="city-alert" class="city-alert" role="status" hidden></p>
-          <dl id="city-stats" class="live-values"></dl>
-          <ul class="city-actions" aria-label="Acciones de la ciudad entre rondas">
-            <li><button type="button" id="city-action-build-residential">Construir vivienda</button><span id="city-detail-build-residential" class="dash-detail"></span></li>
-            <li><button type="button" id="city-action-build-commercial">Construir zona comercial</button><span id="city-detail-build-commercial" class="dash-detail"></span></li>
-            <li><button type="button" id="city-action-build-industrial">Construir zona industrial</button><span id="city-detail-build-industrial" class="dash-detail"></span></li>
-            <li><button type="button" id="city-action-upgrade-pv">Mejorar la fotovoltaica</button><span id="city-detail-upgrade-pv" class="dash-detail"></span></li>
-            <li><button type="button" id="city-action-upgrade-hydro">Mejorar la hidroeléctrica</button><span id="city-detail-upgrade-hydro" class="dash-detail"></span></li>
-            <li><button type="button" id="city-action-upgrade-battery">Mejorar la batería</button><span id="city-detail-upgrade-battery" class="dash-detail"></span></li>
-            <li><button type="button" id="city-action-repair-hydro">Reparar la hidroeléctrica</button><span id="city-detail-repair-hydro" class="dash-detail"></span></li>
-          </ul>
-          <p id="city-message" class="dash-detail" role="status"></p>
-        </section>
-        <section id="round-projection" class="dash-card" aria-labelledby="round-projection-title" data-level="none" hidden>
-          <h3 id="round-projection-title">Proyección</h3>
-          <p id="round-projection-label" class="dash-detail"></p>
-          <p id="round-projection-summary" class="flow-state"></p>
-          <dl id="round-projection-values" class="live-values"></dl>
-        </section>
+          <div class="play-side">
+            <section id="round-reveal" class="round-reveal" aria-labelledby="round-reveal-title">
+              <p id="round-reveal-step" class="round-reveal-step"></p>
+              <h3 id="round-reveal-title"></h3>
+              <p id="round-reveal-question" class="round-reveal-question"></p>
+              <p id="round-reveal-condition"></p>
+              <p id="round-reveal-next-condition" class="round-reveal-backup" hidden></p>
+              <p id="round-reveal-data" class="round-reveal-data"></p>
+              <p id="round-reveal-action" class="round-reveal-action"></p>
+              <p class="round-reveal-backup">Si el módulo físico falla: usen el «Respaldo manual» de la consola; con una lectura inválida el reloj se pausa sin penalizar.</p>
+            </section>
+              <section id="live-readings" class="dash-card" aria-labelledby="live-title" data-status="none">
+                <h3 id="live-title">Lecturas del tablero</h3>
+                <p id="live-summary"></p>
+                <dl id="live-values" class="live-values"></dl>
+              </section>
+            <section id="round-projection" class="dash-card" aria-labelledby="round-projection-title" data-level="none" hidden>
+              <h3 id="round-projection-title">Proyección</h3>
+              <p id="round-projection-label" class="dash-detail"></p>
+              <p id="round-projection-summary" class="flow-state"></p>
+              <dl id="round-projection-values" class="live-values"></dl>
+            </section>
+            <section id="city-panel" class="city-panel" aria-labelledby="city-panel-title">
+              <h3 id="city-panel-title">Tu ciudad</h3>
+              <p id="city-alert" class="city-alert" role="status" hidden></p>
+              <ul class="city-actions" aria-label="Acciones de la ciudad">
+                <li><button type="button" id="city-action-build-residential">Construir vivienda</button><span id="city-detail-build-residential" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-build-commercial">Construir zona comercial</button><span id="city-detail-build-commercial" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-build-industrial">Construir zona industrial</button><span id="city-detail-build-industrial" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-upgrade-pv">Mejorar la fotovoltaica</button><span id="city-detail-upgrade-pv" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-upgrade-hydro">Mejorar la hidroeléctrica</button><span id="city-detail-upgrade-hydro" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-upgrade-battery">Mejorar la batería</button><span id="city-detail-upgrade-battery" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-repair-hydro">Reparar la hidroeléctrica</button><span id="city-detail-repair-hydro" class="dash-detail"></span></li>
+              </ul>
+              <p id="city-message" class="dash-detail" role="status"></p>
+              <dl id="city-stats" class="live-values"></dl>
+            </section>
+            <section id="manual-controls" class="manual-controls" aria-labelledby="manual-controls-title">
+              <h3 id="manual-controls-title">Respaldo manual</h3>
+              <p id="physical-instruction">Ajusten sus decisiones durante la ronda: al llegar el reloj a cero se guarda la decisión que tengan. Si el tablero no está conectado, usen este respaldo.</p>
+              <form id="physical-form" novalidate>
+                <label for="physical-hydro">Consigna hidro (m³/s, de 0 a 3)</label>
+                <input id="physical-hydro" type="number" inputmode="decimal" min="0" max="3" step="0.1" value="1" aria-describedby="physical-hydro-help" required>
+                <p id="physical-hydro-help" class="physical-help">Pidan agua para generar y dejen una parte en el río.</p>
+                <p id="physical-error" role="alert" hidden></p>
+                <label for="physical-battery">Modo de batería</label>
+                <select id="physical-battery" aria-describedby="physical-battery-help">
+                  <option value="idle">Inactiva</option>
+                  <option value="auto">Automático</option>
+                  <option value="reserve">Reserva</option>
+                  <option value="discharge">Descarga</option>
+                </select>
+                <p id="physical-battery-help" class="physical-help">No carga ni descarga.</p>
+                <p id="physical-battery-error" role="alert" hidden></p>
+                <p id="physical-form-error" role="alert" hidden></p>
+                <div class="physical-actions">
+                  <button id="physical-confirm" type="submit">Cerrar ronda ahora</button>
+                  <button id="physical-reset" type="button">Reiniciar partida</button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </div>
         <p id="physical-source" role="status" aria-live="polite"></p>
         <div class="game-dashboard">
-          <section id="live-readings" class="dash-card" aria-labelledby="live-title" data-status="none">
-            <h3 id="live-title">Lecturas del tablero</h3>
-            <p id="live-summary"></p>
-            <dl id="live-values" class="live-values"></dl>
-          </section>
           <section id="round-flows" class="dash-card" aria-labelledby="flow-title" data-level="none">
             <h3 id="flow-title">Energía de la última ronda</h3>
             <p id="flow-state" class="flow-state"></p>
@@ -161,28 +246,6 @@
             <div id="flow-cards" class="dash-flows"></div>
           </section>
         </div>
-        <h3>Respaldo manual</h3>
-        <p id="physical-instruction">Ajusten sus decisiones durante la ronda: al llegar el reloj a cero se guarda la decisión que tengan. Si el tablero no está conectado, usen este respaldo.</p>
-        <form id="physical-form" novalidate>
-          <label for="physical-hydro">Consigna hidro (m³/s, de 0 a 3)</label>
-          <input id="physical-hydro" type="number" inputmode="decimal" min="0" max="3" step="0.1" value="1" aria-describedby="physical-hydro-help" required>
-          <p id="physical-hydro-help" class="physical-help">Pidan agua para generar y dejen una parte en el río.</p>
-          <p id="physical-error" role="alert" hidden></p>
-          <label for="physical-battery">Modo de batería</label>
-          <select id="physical-battery" aria-describedby="physical-battery-help">
-            <option value="idle">Inactiva</option>
-            <option value="auto">Automático</option>
-            <option value="reserve">Reserva</option>
-            <option value="discharge">Descarga</option>
-          </select>
-          <p id="physical-battery-help" class="physical-help">No carga ni descarga.</p>
-          <p id="physical-battery-error" role="alert" hidden></p>
-          <p id="physical-form-error" role="alert" hidden></p>
-          <div class="physical-actions">
-            <button id="physical-confirm" type="submit">Cerrar ronda ahora</button>
-            <button id="physical-reset" type="button">Reiniciar partida</button>
-          </div>
-        </form>
         <details>
           <summary>Información avanzada opcional: parámetros ficticios</summary>
           <p>Todos los números son estimaciones provisionales de gameplay, no mediciones. Cada ronda dura 60 s simulados y el grupo tiene 120 s reales para decidir (tiempo de decisión, no del modelo). Condición base: aire 25 °C, río 4 m³/s, irradiancia supuesta 1000 W/m². Demanda base de la ciudad inicial por ronda (crítica / no crítica): ronda 1: 22 / 10 kW; ronda 2: 22 / 10 kW; ronda 3: 28 / 12 kW; ronda 4: 40 / 25 kW; ronda 5: 30 / 15 kW; ronda 6: 40 / 20 kW. Los edificios nuevos y las crisis se suman a esta base.</p>
@@ -366,10 +429,10 @@
           <p>EcoGrid es cooperativo: todo el grupo gana o pierde junto. Durante seis rondas de 2 minutos deben abastecer y hacer crecer una ciudad con energía hidroeléctrica, solar y una batería, sin tomar del río más agua de la permitida. Cada ronda tiene un objetivo energético (cobertura crítica ≥ 80 % y total ≥ 70 % de la demanda de esa ronda): si no se cumple, parte de la población se va, y dos rondas fallidas seguidas terminan la partida en derrota. Si la ciudad aguanta las seis rondas, la evaluación revisa tres criterios de toda la partida: cobertura de la carga crítica (hospitales, agua y viviendas), cobertura total y cumplimiento ambiental. Aguantar las seis rondas no basta: hay que cumplir los tres.</p>
           <h3>La ciudad</h3>
           <ul>
-            <li><strong>Construir</strong> (solo entre rondas) cuesta <strong>energía excedente</strong>: la que sobró sin atenderse ni guardarse en la batería. Vivienda 0,3 kWh, comercio 0,5 kWh, industria 0,8 kWh. Cada edificio sube la demanda para siempre: vivienda +3 kW críticos, comercio +5 kW e industria +8 kW no críticos.</li>
+            <li><strong>Construir</strong> (antes, durante o entre rondas; durante la ronda la demanda nueva cuenta de inmediato) cuesta <strong>energía excedente</strong>: la que sobró sin atenderse ni guardarse en la batería. Vivienda 0,3 kWh, comercio 0,5 kWh, industria 0,8 kWh. Cada edificio sube la demanda para siempre: vivienda +3 kW críticos, comercio +5 kW e industria +8 kW no críticos.</li>
             <li><strong>Población:</strong> cada vivienda da lugar a 10 habitantes; la población crece 4 por ronda cumplida hasta llenar las viviendas y baja un 25 % en cada ronda fallida.</li>
-            <li><strong>Monedas:</strong> en cada ronda cumplida, cada comercio da 3 y cada industria 5, en proporción a los trabajadores disponibles (6 empleos por comercio, 8 por industria). Una ronda fallida no paga.</li>
-            <li><strong>Mejoras</strong> (entre rondas, hasta nivel 3): fotovoltaica +25 % de área (5 monedas), hidroeléctrica +5 puntos de eficiencia (6), batería +0,5 kWh (4).</li>
+            <li><strong>Monedas:</strong> por ronda, cada comercio da 3 y cada industria 5, en proporción a los trabajadores disponibles (6 empleos por comercio, 8 por industria); mientras corre el reloj se ganan en vivo, segundo a segundo, si la proyección cumple el objetivo, y al cerrar se paga el resto de la ronda si se cumplió. El excedente para construir también se acumula en vivo.</li>
+            <li><strong>Mejoras</strong> (en cualquier momento de la partida, hasta nivel 3; se ven en la escena): fotovoltaica +25 % de área (5 monedas), hidroeléctrica +5 puntos de eficiencia (6), batería +0,5 kWh (4).</li>
             <li><strong>Crisis:</strong> dos de las rondas 2 a 6, fijadas por la semilla de la partida, suben toda la demanda ×1,35. La consola avisa al revelar esa ronda.</li>
             <li><strong>Avería de la hidroeléctrica:</strong> si piden mucha agua de forma sostenida, la turbina se puede romper. Con el potenciómetro al máximo (200 % de la carga nominal de 1,5 m³/s) durante 6 segundos la probabilidad es 80 %; a la mitad (100 %) ronda el 5 %; por debajo de 0,75 m³/s no hay riesgo. Si se rompe, deja de generar el resto de la ronda y las siguientes hasta pagar la reparación (6 monedas).</li>
             <li><strong>Semilla:</strong> el panel «Tu ciudad» muestra la semilla que fija crisis y averías. Abriendo la consola con <code>?semilla=</code> y ese número, las mismas decisiones repiten la misma partida.</li>
@@ -412,7 +475,7 @@
             <li><strong>Iniciar la ronda</strong> con «Iniciar ronda»: corre el reloj de 120 s y la proyección muestra qué pasaría con sus ajustes actuales, si se cumpliría el objetivo de la ronda y cuánto excedente quedaría para construir.</li>
             <li><strong>Guardar:</strong> al llegar el reloj a cero se guarda sola la decisión que tengan (o antes, con el botón físico de confirmar). Si el tablero falla, el reloj se pausa sin penalizar.</li>
             <li><strong>Observar</strong> el flujo fuentes → batería y bus → cargas, los LEDs y la explicación de causa y efecto.</li>
-            <li><strong>Construir, mejorar o reparar</strong> en «Tu ciudad» si tienen excedente o monedas, y pulsar «Siguiente ronda».</li>
+            <li><strong>Construir, mejorar o reparar</strong> en «Tu ciudad» cuando tengan excedente o monedas, incluso con el reloj corriendo; después pulsar «Siguiente ronda».</li>
           </ol>
           <h3>6. Las seis rondas y la escena</h3>
           <p>Una escena muestra el sol y los paneles, el río dividido entre turbina y cauce, la batería (▲ carga, ▼ descarga) y la ciudad: hospital, agua potable y cada vivienda, comercio e industria que tengan (● con suministro, ○ sin suministro, + recién construido, que se conecta en la ronda siguiente). Marca la turbina averiada y las rondas de crisis. Se anima con sus ajustes mientras corre el reloj; el botón «Movimiento» la deja quieta.</p>

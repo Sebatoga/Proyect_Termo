@@ -44,17 +44,7 @@ describe("surplus energy (S2, S8)", () => {
   });
 });
 
-describe("city actions only between rounds (S2, S3, S9)", () => {
-  it("refuses building, upgrading and repairing while a round is in progress", () => {
-    const { cityGame } = setup({ surplusKWh: 5, coins: 20, hydroDamaged: true });
-    cityGame.planRound();
-
-    expect(cityGame.build("residential")).toEqual({ ok: false, reason: "ROUND_IN_PROGRESS" });
-    expect(cityGame.upgrade("pv")).toEqual({ ok: false, reason: "ROUND_IN_PROGRESS" });
-    expect(cityGame.repair()).toEqual({ ok: false, reason: "ROUND_IN_PROGRESS" });
-    expect(cityGame.snapshot().city).toMatchObject({ surplusKWh: 5, coins: 20, hydroDamaged: true });
-  });
-
+describe("city actions stop when the game ends (S2, S9)", () => {
   it("refuses actions once the game is over", () => {
     const { game, cityGame } = setup({ failureStreak: 1, surplusKWh: 5, coins: 20 });
     cityGame.planRound();

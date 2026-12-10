@@ -32,8 +32,10 @@ export function createRoundTimingController(deps: Readonly<{
   onChange: (kind: RoundTimingChange) => void;
   hydroWatch?: HydroWatch;
   afterRound?: () => boolean;
+  /** Called with the share of the round that just elapsed while the clock runs (live earnings). */
+  onRunningTick?: (fraction: number) => void;
 }>): RoundTimingController {
-  const { clock, now, bridge, readManualDecision, onChange, hydroWatch, afterRound } = deps;
+  const { clock, now, bridge, readManualDecision, onChange, hydroWatch, afterRound, onRunningTick } = deps;
   const roundSaved = (): void => {
     clock.resolve();
     if (afterRound?.() === true) clock.finish();
@@ -124,7 +126,10 @@ export function createRoundTimingController(deps: Readonly<{
         if (readingUsable) clock.resume(nowMs);
       }
       const current = clock.snapshot();
-      if (current.phase === "running") watchHydro(spentMs);
+      if (current.phase === "running") {
+        watchHydro(spentMs);
+        if (spentMs > 0) onRunningTick?.(spentMs / current.durationMs);
+      }
       if (current.phase === "running" && current.expired) closeAtZero(nowMs);
       const after = clock.snapshot();
       onChange(after.phase === before.phase && after.round === before.round ? "tick" : "state");
