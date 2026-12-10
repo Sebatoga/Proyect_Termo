@@ -33,6 +33,7 @@ export type CityMount = Readonly<{
   seed: () => number;
   snapshot: () => CityGameSnapshot;
   outcome: () => CityGameOutcome;
+  rules: CityRules;
   /** ECO-114: live metrics for challenges, rewards and the crisis emergency. */
   liveMetrics: (record: PhysicalRoundRecord) => ChallengeLive | null;
   reward: (reward: Readonly<{ coins?: number; population?: number }>) => void;
@@ -128,6 +129,7 @@ export function mountCityGame(options: Readonly<{
     thresholdM3s: rules.damage.nominalM3s * 0.5,
     windowMs: rules.damage.sustainedMs,
     objective: rules.objective,
+    rules,
     sceneCity(roundIndex, saved) {
       const snapshot = game.snapshot();
       const close = saved ? snapshot.closes[roundIndex] : undefined;

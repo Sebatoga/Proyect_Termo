@@ -532,3 +532,25 @@
 @keyframes challenge-in { from { transform: scale(0.96); } to { transform: scale(1); } }
 .challenge[data-status="active"] { animation: challenge-in 300ms steps(3) 1; }
 @media (prefers-reduced-motion: reduce) { .challenge { animation: none !important; } .challenge-bar span { transition: none; } }
+
+/* ECO-114 S8: Gotita, the narrator */
+.narrator { display: flex; align-items: center; gap: var(--space-4); }
+.narrator-sprite { flex: none; overflow: visible; }
+.drop-body { fill: #29adff; stroke: #000000; stroke-width: 0.6; }
+.drop-shine { fill: #ffffff; opacity: 0.85; }
+.drop-eye { fill: #000000; }
+.drop-mouth { fill: none; stroke: #000000; stroke-width: 1; display: none; }
+.mouth-alarm, .mouth-celebrate { fill: #7e2553; stroke: none; }
+.narrator[data-mood="happy"] .mouth-happy, .narrator[data-mood="worried"] .mouth-worried, .narrator[data-mood="alarm"] .mouth-alarm,
+.narrator[data-mood="sad"] .mouth-sad, .narrator[data-mood="celebrate"] .mouth-celebrate { display: inline; }
+.narrator[data-mood="alarm"] .drop-body { fill: #ff77a8; }
+.narrator[data-mood="celebrate"] .drop-body { fill: #00e436; }
+.narrator-bubble { position: relative; margin: 0; padding: var(--space-3) var(--space-4); border: 3px solid var(--text); background: var(--input, var(--technical)); max-width: none; }
+.narrator-bubble::before { content: ""; position: absolute; left: -10px; top: 50%; width: 10px; height: 10px; margin-top: -5px; background: var(--text); clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+@keyframes drop-bob { 50% { transform: translateY(-3px); } }
+@keyframes drop-jump { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } }
+@keyframes drop-shake { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+.narrator .narrator-sprite { animation: drop-bob 1.6s steps(2) infinite; }
+.narrator[data-mood="celebrate"] .narrator-sprite { animation: drop-jump 0.6s steps(3) infinite; }
+.narrator[data-mood="alarm"] .narrator-sprite { animation: drop-shake 0.3s steps(2) infinite; }
+@media (prefers-reduced-motion: reduce) { .narrator .narrator-sprite { animation: none !important; } }

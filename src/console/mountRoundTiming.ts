@@ -4,6 +4,7 @@ import { createRoundClock } from "../application/round-session/createRoundClock"
 import { createChallengeRunner } from "../application/city/challenges";
 import type { ChallengeState } from "../application/city/challenges";
 import { createChallengeViewModel } from "./createChallengeViewModel";
+import { createNarratorViewModel } from "./createNarratorViewModel";
 import { renderChallenge } from "./renderChallenge";
 import type { ChallengeTargets } from "./renderChallenge";
 import { effectiveRoundAt } from "../application/round-session/effectiveRound";
@@ -42,7 +43,7 @@ export function mountRoundTiming(options: Readonly<{
   bridge: () => PhysicalHostBridge;
   scenario: () => PhysicalSessionOptions;
   readManualDecision: () => PhysicalDecision | null;
-  city: Pick<CityMount, "startRound" | "afterRound" | "roll" | "damaged" | "thresholdM3s" | "windowMs" | "objective" | "sceneCity" | "ending" | "accrue" | "render" | "liveMetrics" | "reward" | "emergency" | "crisisNow">;
+  city: Pick<CityMount, "startRound" | "afterRound" | "roll" | "damaged" | "thresholdM3s" | "windowMs" | "objective" | "sceneCity" | "ending" | "accrue" | "render" | "liveMetrics" | "reward" | "emergency" | "crisisNow" | "snapshot" | "outcome" | "rules">;
   challenge?: ChallengeTargets | null;
   seed?: () => number;
   onState: () => void;
@@ -55,13 +56,25 @@ export function mountRoundTiming(options: Readonly<{
   let resultShownMs = 0;
   let pendingPresses = 0;
   const RESULT_MS = 5_000;
+  const narratorTarget = (): Readonly<{ box: HTMLElement; line: HTMLElement }> | null => {
+    const box = document.querySelector<HTMLElement>("#narrator");
+    const line = document.querySelector<HTMLElement>("#narrator-line");
+    return box === null || line === null ? null : { box, line };
+  };
   const renderChallengeBanner = (): void => {
-    if (!options.challenge) return;
     const { active } = challenges.snapshot();
     const frame = decisionFrame();
-    renderChallenge(options.challenge, createChallengeViewModel({
-      active, result: challengeResult, requestedM3s: frame?.projection?.record.decision.requestedM3s ?? null, device: bridge().snapshot().connected,
-    }));
+    const requestedM3s = frame?.projection?.record.decision.requestedM3s ?? null;
+    const banner = createChallengeViewModel({ active, result: challengeResult, requestedM3s, device: bridge().snapshot().connected });
+    if (options.challenge) renderChallenge(options.challenge, banner);
+    const narrator = narratorTarget();
+    if (narrator === null) return;
+    const speech = createNarratorViewModel({
+      phase: clock.snapshot().phase, outcome: city.outcome(), game: city.snapshot(), rules: city.rules, challenge: banner,
+      live: frame?.projection ? city.liveMetrics(frame.projection.record) : null, requestedM3s,
+    });
+    narrator.box.dataset.mood = speech.mood;
+    if (narrator.line.textContent !== speech.text) narrator.line.textContent = speech.text;
   };
   options.challenge?.press.addEventListener("click", () => { pendingPresses += 1; });
   const clock = createRoundClock();
@@ -119,6 +132,7 @@ export function mountRoundTiming(options: Readonly<{
       : createRoundProjectionViewModel({ projection: frame.projection, round: frame.round, reason: frame.reason, city: { objective: city.objective } }));
     const model = sceneModel(frame);
     if (model !== null) renderGridScene(scene, model);
+    renderChallengeBanner();
   };
   const syncTimer = (): void => {
     const active = deciding(clock.snapshot());

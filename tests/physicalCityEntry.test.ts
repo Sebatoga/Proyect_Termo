@@ -182,3 +182,15 @@ it("lets the group launch the crisis emergency with the on-screen button (ECO-11
   expect(element("#challenge").dataset.status).toBe("won");
   expect(element("#challenge-detail").textContent).toContain("Reserva activada");
 });
+
+it("shows Gotita greeting the group and reacting to a broken turbine (ECO-114 S8)", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(seedWhere((seed) => rollUnit(seed, 0, 0) < 0.8));
+  const element = await mountEntry();
+  expect(element("#narrator-line").textContent).toContain("Gotita");
+  expect(element("#narrator").dataset.mood).toBe("happy");
+  decide(element, 3, "auto");
+  startRound(element);
+  await vi.advanceTimersByTimeAsync(7_000);
+  expect(element("#narrator").dataset.mood).toBe("alarm");
+});
