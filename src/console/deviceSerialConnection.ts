@@ -60,9 +60,9 @@ export function mountDeviceSerialConnection(
   };
 
   if (provider === null) {
-    setStatus("Web Serial no está disponible en este navegador o contexto seguro. Puedes usar la entrada manual JSONL.");
+    setStatus("La conexión USB no está disponible en este navegador: usen Chrome o Edge, o el respaldo manual.");
   } else {
-    setStatus("Puerto USB serial cerrado. Selecciona el dispositivo para conectar.", "disconnected");
+    setStatus("Módulo sin conectar. Pulsen «Conectar por USB».", "disconnected");
   }
   callbacks.manualInputBlocked(false);
   renderControls();
@@ -103,15 +103,15 @@ export function mountDeviceSerialConnection(
       if (!closeResult.ok) {
         setStatus(`Puerto cerrado; cierre del stream: ${describeError(closeResult.error)}. El estado físico no está verificado.`, "invalid");
       } else if (reason === "user") {
-        closedStatus = () => setStatus(`Puerto USB serial cerrado.${callbacks.canConnect() ? "" : " Reinicia la lectura antes de iniciar otra sesión host."}`, "disconnected");
+        closedStatus = () => setStatus(`Módulo desconectado.${callbacks.canConnect() ? "" : " Reinicia la lectura antes de conectar otra vez."}`, "disconnected");
       } else if (reason === "device") {
-        closedStatus = () => setStatus(`Dispositivo desconectado. Los valores se borraron.${callbacks.canConnect() ? "" : " Reinicia la lectura antes de reconectar."}`, "disconnected");
+        closedStatus = () => setStatus(`Dispositivo desconectado: revisen el cable.${callbacks.canConnect() ? "" : " Reinicia la lectura antes de reconectar."}`, "disconnected");
       } else if (reason === "stream-error") {
-        setStatus(`Falló la lectura serial${failureDetail === undefined ? "" : `: ${failureDetail}`}. Los valores se borraron.`, "invalid");
+        setStatus(`Se perdió la lectura del módulo${failureDetail === undefined ? "" : `: ${failureDetail}`}. Reconecten el módulo.`, "invalid");
       } else if (reason === "output-error") {
-        setStatus(`Falló la salida serial${failureDetail === undefined ? "" : `: ${failureDetail}`}. Se espera el lease seguro del firmware.`, "invalid");
+        setStatus(`Falló la salida serial${failureDetail === undefined ? "" : `: ${failureDetail}`}. Reconecten el módulo.`, "invalid");
       } else {
-        closedStatus = () => setStatus(`El stream serial terminó. Los valores se borraron.${callbacks.canConnect() ? "" : " Reinicia la lectura para continuar."}`, "invalid");
+        closedStatus = () => setStatus(`El módulo dejó de enviar lecturas.${callbacks.canConnect() ? "" : " Reinicia la lectura para continuar."}`, "invalid");
       }
       closeTask = null;
       if (!opening) callbacks.manualInputBlocked(false);
@@ -125,7 +125,7 @@ export function mountDeviceSerialConnection(
     if (provider === null || opening || connection !== null || closeTask !== null) return;
     closedStatus = null;
     if (!callbacks.canConnect()) {
-      setStatus("Reinicia la lectura del dispositivo antes de abrir otra sesión serial.", "awaiting-input");
+      setStatus("Reinicia la lectura del módulo antes de conectar otra vez.", "awaiting-input");
       return;
     }
     callbacks.sessionStarting();
@@ -133,7 +133,7 @@ export function mountDeviceSerialConnection(
     opening = true;
     renderControls();
     callbacks.manualInputBlocked(true);
-    setStatus("Selecciona el puerto USB serial en el diálogo del navegador.", "awaiting-input");
+    setStatus("Elijan el puerto del módulo en la ventana del navegador.", "awaiting-input");
     try {
       const opened = await openWebSerialConnection(provider);
       connection = opened;
@@ -144,7 +144,7 @@ export function mountDeviceSerialConnection(
       removeDisconnectListener = opened.onDisconnect(() => {
         void stopConnection("device", false);
       });
-      setStatus("Puerto abierto; esperando mensajes JSON Lines del firmware. Las lecturas siguen provisionales.", "awaiting-input");
+      setStatus("Módulo conectado; esperando sus primeras lecturas.", "awaiting-input");
 
       const sendOutput = async (): Promise<void> => {
         if (outputTask !== null) return outputTask;
@@ -195,8 +195,8 @@ export function mountDeviceSerialConnection(
         }
         setStatus(
           inputValid
-            ? "Puerto abierto; snapshot de transporte aceptado. Calibración y hardware no verificados."
-            : `Puerto abierto; ${snapshot.inputStatus === "invalid" ? "trama rechazada" : "entradas pendientes o desconectadas"}. Los valores inválidos no se conservan.`,
+            ? "Módulo conectado: las lecturas llegan bien."
+            : `Módulo conectado; ${snapshot.inputStatus === "invalid" ? "llegó una lectura inválida y se descartó" : "faltan lecturas de algún sensor"}.`,
           inputValid
             ? "valid"
             : snapshot.transport === "disconnected"
@@ -222,7 +222,7 @@ export function mountDeviceSerialConnection(
       if (connection !== null) {
         await stopConnection("stream-error", true, describeError(error));
       } else if (error instanceof DOMException && error.name === "NotFoundError") {
-        setStatus("Selección cancelada. El puerto permanece desconectado.", "disconnected");
+        setStatus("Selección cancelada. El módulo sigue sin conectar.", "disconnected");
       } else if (error instanceof Error) {
         setStatus(`No se pudo abrir el puerto serial: ${error.message}`, "invalid");
       } else {

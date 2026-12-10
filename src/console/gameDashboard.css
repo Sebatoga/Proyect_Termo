@@ -615,3 +615,8 @@
 .grid-scene .scene-gotita:not([data-anchor="river"]) .gotita-body { animation: gotita-hop 1s steps(4) infinite; }
 @media (prefers-reduced-motion: reduce) { .grid-scene.is-shaking, .grid-scene.is-flashing, .fx-float { animation: none !important; } .scene-gotita { transition: none; } }
 .grid-scene[data-motion="off"].is-shaking, .grid-scene[data-motion="off"].is-flashing { animation: none !important; }
+
+/* Physical module card: same look as the manual backup */
+.game-module .device-advanced { margin-top: var(--space-2); }
+.game-module .device-advanced summary { cursor: pointer; font-weight: 700; }
+.game-module .device-status[data-level="empty"] { color: var(--muted); }

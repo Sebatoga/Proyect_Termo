@@ -61,18 +61,21 @@ describe("console interaction markup", () => {
     import: "default",
   })["../index.html"];
 
-  it("groups native actions with an explicit legend and help relation", () => {
-    expect(html).toMatch(
-      /<fieldset[\s\S]*class="simulation-actions"[\s\S]*aria-describedby="simulation-actions-help"[\s\S]*>/,
-    );
-    expect(html).toContain("<legend>Acciones de la prueba simulada</legend>");
-    expect(html).toContain('id="simulation-actions-help"');
+  it("shows no development or technical-test sections to players", () => {
+    for (const title of ["Diagnósticos opcionales para desarrollo", "Guía de la prueba técnica", "Prueba técnica local opcional", "Observación técnica simulada opcional"]) {
+      expect(html).not.toContain(title);
+    }
+    expect(html).not.toContain('id="game-container"');
+  });
+
+  it("puts the USB connection in a game card next to the manual backup", () => {
+    expect(html).toMatch(/<section id="device-panel" class="manual-controls[^"]*"[\s\S]*Módulo físico[\s\S]*<section id="manual-controls"/);
   });
 
   it.each([
-    "load-simulated-input",
-    "confirm-simulated-round",
-    "reset-simulated-session",
+    "connect-serial",
+    "disconnect-serial",
+    "process-device-lines",
   ])("keeps %s as a native non-submit button", (id) => {
     expect(html).toMatch(new RegExp(`<button id="${id}" type="button"`));
   });
