@@ -34,6 +34,9 @@ export type CityRules = Readonly<{
   }>;
   cards: Readonly<Record<CardId, CardEffect>>;
   emergencyCrisisMultiplier: number;
+  /** ECO-115: streak bonus and surprise offers. */
+  streakBonus: Readonly<{ every: number; coins: number }>;
+  offers: Readonly<{ energyKWh: number; energyCoins: number; investorCoins: number; investorNonCriticalKW: number; greenCoins: number; greenExtraM3s: number }>;
 }>;
 
 /** Provisional gameplay values (ECO-112), not measurements or calibration. */
@@ -75,4 +78,6 @@ export const defaultCityRules: CityRules = {
     "panel-cleaning": { criticalDemandFactor: 1, nonCriticalDemandFactor: 1, pvFactor: 1.1, ecologicalExtraM3s: 0, damageRiskFactor: 1, coinsNow: -2, coinsOnSuccess: 0 },
   },
   emergencyCrisisMultiplier: 1.15,
+  streakBonus: { every: 3, coins: 5 },
+  offers: { energyKWh: 0.2, energyCoins: 3, investorCoins: 6, investorNonCriticalKW: 5, greenCoins: 3, greenExtraM3s: 0.3 },
 };

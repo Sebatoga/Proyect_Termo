@@ -16,7 +16,7 @@ const panel = (patch: Partial<CityState> = {}, options: PanelOptions = {}) =>
   createCityPanelViewModel({
     game: {
       city: { ...createCity(rules), ...patch }, status: options.status ?? "running", crisisRounds: options.crisisRounds ?? [], plan: null,
-      lastClose: options.closes?.at(-1) ?? null, closes: options.closes ?? [], pendingCard: null, offeredCards: [],
+      lastClose: options.closes?.at(-1) ?? null, closes: options.closes ?? [], pendingCard: null, offeredCards: [], stats: { homesBuilt: 0, soldKWh: 0, damages: 0, research: 0, challengesWon: 0, bestStreak: 0, population: 20, finished: false }, goals: [], streak: 0, offer: null,
     },
     rules, phase: options.phase ?? "ready", roundIndex: options.roundIndex ?? 0,
     ...(options.outcome === undefined ? {} : { outcome: options.outcome }),
@@ -24,7 +24,7 @@ const panel = (patch: Partial<CityState> = {}, options: PanelOptions = {}) =>
   });
 const close: CityRoundClose = {
   roundIndex: 0, objectiveMet: true, income: 8, surplusKWh: 0.12, buildings: { residential: 2, commercial: 1, industrial: 1 },
-  crisis: false, hydroDamaged: false, populationBefore: 20, populationAfter: 24,
+  crisis: false, hydroDamaged: false, populationBefore: 20, populationAfter: 24, streakBonus: 0,
 };
 const action = (model: ReturnType<typeof panel>, id: string) => {
   const found = model.actions.find((item) => item.id === id);

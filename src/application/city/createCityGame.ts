@@ -5,6 +5,8 @@ import type { PhysicalSessionOptions } from "../round-session/createPhysicalRoun
 import { applyReward, buildBuilding, cityDemand, closeCityRound, createCity, markHydroDamaged, repairHydro, researchTechnology, roundIncome, sellSurplus, upgradeEffects, upgradeStation } from "./cityModel";
 import type { CityResult, CityState } from "./cityModel";
 import { crisisRounds, drawCards, roundObjectiveMet } from "./cityRisk";
+import { drawGoals, drawOffer, evaluateGoal } from "./gameExtras";
+import type { GameStats, GoalId, GoalStatus, OfferId } from "./gameExtras";
 import type { BuildingKind, CardId, CityRules, ResearchKind, UpgradeKind } from "./cityRules";
 
 export type CityRoundPlan = Readonly<{ roundIndex: number; crisis: boolean; card: CardId | null; emergency: boolean; params: CityRoundParams }>;
@@ -19,6 +21,8 @@ export type CityRoundClose = Readonly<{
   hydroDamaged: boolean;
   populationBefore: number;
   populationAfter: number;
+  /** ECO-115: coins paid for a streak of rounds meeting the objective. */
+  streakBonus: number;
 }>;
 /** survived: every round was played without two failures in a row; the mission scorecard still decides victory. */
 export type CityGameStatus = "running" | "defeat" | "survived";
@@ -33,6 +37,11 @@ export type CityGameSnapshot = Readonly<{
   /** ECO-114: card chosen for the next round (before it starts) and the two cards on offer. */
   pendingCard: CardId | null;
   offeredCards: readonly CardId[];
+  /** ECO-115 */
+  stats: GameStats;
+  goals: readonly Readonly<{ id: GoalId; status: GoalStatus }>[];
+  streak: number;
+  offer: Readonly<{ id: OfferId; taken: boolean }> | null;
 }>;
 
 export type CityGame = Readonly<{
@@ -55,6 +64,10 @@ export type CityGame = Readonly<{
   reward: (reward: Readonly<{ coins?: number; population?: number }>) => void;
   /** Crisis demand response, once per crisis round. */
   emergency: () => CityResult<"NO_CRISIS" | "ALREADY_USED" | CityActionBlock>;
+  /** ECO-115: accept this round's surprise offer (once). */
+  acceptOffer: () => CityResult<"NO_ROUND" | "NO_OFFER" | "ALREADY_TAKEN" | "INSUFFICIENT_COINS" | "INSUFFICIENT_SURPLUS" | CityActionBlock>;
+  /** ECO-115: a live challenge ended. */
+  recordChallenge: (won: boolean) => void;
   /** Turbine damage risk factor from the round card and research. */
   riskFactor: () => number;
   /** Settles the latest saved round once; calling it again without a new saved round changes nothing. */
@@ -79,6 +92,11 @@ export function createCityGame(options: Readonly<{
   let plan: CityRoundPlan | null = null;
   let closes: readonly CityRoundClose[] = [];
   let pendingCard: CardId | null = null;
+  const goals = drawGoals(seed);
+  let counters = { homesBuilt: 0, soldKWh: 0, damages: 0, challengesWon: 0, bestStreak: 0 };
+  let streak = 0;
+  let offerTaken = false;
+  let offerExtras = { nonCriticalKW: 0, ecologicalM3s: 0 };
   let emergencyUsed = false;
   const nextRoundIndex = (): number => bridge().snapshot().physical.roundIndex;
   // Live round bookkeeping: hydro downtime as round shares, and what was already earned.
@@ -89,7 +107,15 @@ export function createCityGame(options: Readonly<{
 
   const snapshot = (): CityGameSnapshot => ({
     city, status, crisisRounds: crises, plan, lastClose: closes.at(-1) ?? null, closes, pendingCard, offeredCards: drawCards(seed, nextRoundIndex()),
+    stats: stats(), goals: goals.map((id) => ({ id, status: evaluateGoal(id, stats()) })), streak,
+    offer: plan === null ? null : (() => { const id = drawOffer(seed, plan.roundIndex); return id === null ? null : { id, taken: offerTaken }; })(),
   });
+  function stats(): GameStats {
+    return {
+      ...counters, research: Object.values(city.research).filter(Boolean).length, population: city.population,
+      finished: status !== "running",
+    };
+  }
   const evaluate = (record: PhysicalRoundRecord, params: CityRoundParams): Readonly<{ objectiveMet: boolean; surplusKWh: number }> => {
     const { criticalDemandKW, nonCriticalDemandKW } = params;
     const { criticalServedKW, nonCriticalServedKW, curtailmentKW } = record.dispatch;
@@ -110,6 +136,8 @@ export function createCityGame(options: Readonly<{
       accrued = { fraction: 0, coins: 0, surplusKWh: 0 };
       emergencyUsed = false;
       pendingCard = null;
+      offerTaken = false;
+      offerExtras = { nonCriticalKW: 0, ecologicalM3s: 0 };
     }
     const effect = card === null ? null : rules.cards[card];
     const { research } = city;
@@ -126,11 +154,11 @@ export function createCityGame(options: Readonly<{
       params: {
         criticalDemandKW: (round.criticalDemandKW + demand.criticalKW - startingDemand.criticalKW) * factor * (effect?.criticalDemandFactor ?? 1),
         nonCriticalDemandKW: (round.nonCriticalDemandKW + demand.nonCriticalKW - startingDemand.nonCriticalKW) * factor
-          * (effect?.nonCriticalDemandFactor ?? 1) * (research.smartGrid ? fx.smartGridNonCriticalFactor : 1),
+          * (effect?.nonCriticalDemandFactor ?? 1) * (research.smartGrid ? fx.smartGridNonCriticalFactor : 1) + offerExtras.nonCriticalKW,
         pvAreaM2: round.pv.areaM2 * effects.pvAreaMultiplier * pvFactor,
         pvCapacityJK: round.pv.capacityJK * effects.pvAreaMultiplier * pvFactor,
         hydroEfficiency: Math.min(1, round.hydro.efficiency + effects.hydroEfficiencyBonus + (research.kaplan ? fx.kaplanHydroEfficiencyBonus : 0)),
-        ...(effect !== null && effect.ecologicalExtraM3s > 0 ? { ecologicalExtraM3s: effect.ecologicalExtraM3s } : {}),
+        ...((effect?.ecologicalExtraM3s ?? 0) + offerExtras.ecologicalM3s > 0 ? { ecologicalExtraM3s: (effect?.ecologicalExtraM3s ?? 0) + offerExtras.ecologicalM3s } : {}),
         ...(research.lithium ? { batteryEfficiency: { charge: fx.lithiumChargeEfficiency, discharge: fx.lithiumDischargeEfficiency } } : {}),
         hydroUptimeFraction: uptime(),
         batteryCapacityBonusKWh: effects.batteryCapacityBonusKWh,
@@ -158,10 +186,18 @@ export function createCityGame(options: Readonly<{
   return {
     snapshot,
     planRound,
-    build: (kind) => apply(() => buildBuilding(city, kind, rules)),
+    build: (kind) => {
+      const result = apply(() => buildBuilding(city, kind, rules));
+      if (result.ok && kind === "residential") counters = { ...counters, homesBuilt: counters.homesBuilt + 1 };
+      return result;
+    },
     upgrade: (kind) => apply(() => upgradeStation(city, kind, rules)),
     repair: () => apply(() => repairHydro(city, rules)),
-    sell: () => apply(() => sellSurplus(city, rules)),
+    sell: () => {
+      const result = apply(() => sellSurplus(city, rules));
+      if (result.ok) counters = { ...counters, soldKWh: Math.round((counters.soldKWh + rules.market.lotKWh) * 1e6) / 1e6 };
+      return result;
+    },
     research: (kind) => apply(() => researchTechnology(city, kind, rules)),
     chooseCard(card) {
       if (status !== "running") return { ok: false, reason: "GAME_OVER" };
@@ -175,6 +211,33 @@ export function createCityGame(options: Readonly<{
       return { ok: true, city };
     },
     reward(reward) { city = applyReward(city, reward); },
+    recordChallenge(won) { if (won) counters = { ...counters, challengesWon: counters.challengesWon + 1 }; },
+    acceptOffer() {
+      if (status !== "running") return { ok: false, reason: "GAME_OVER" };
+      if (plan === null) return { ok: false, reason: "NO_ROUND" };
+      const offer = drawOffer(seed, plan.roundIndex);
+      if (offer === null) return { ok: false, reason: "NO_OFFER" };
+      if (offerTaken) return { ok: false, reason: "ALREADY_TAKEN" };
+      const deal = rules.offers;
+      const round6 = (value: number): number => Math.round(value * 1e6) / 1e6;
+      if (offer === "buy-energy") {
+        if (city.coins < deal.energyCoins) return { ok: false, reason: "INSUFFICIENT_COINS" };
+        city = { ...city, coins: round6(city.coins - deal.energyCoins), surplusKWh: round6(city.surplusKWh + deal.energyKWh) };
+      } else if (offer === "sell-neighbor") {
+        if (city.surplusKWh + 1e-9 < deal.energyKWh) return { ok: false, reason: "INSUFFICIENT_SURPLUS" };
+        city = { ...city, coins: round6(city.coins + deal.energyCoins), surplusKWh: round6(Math.max(0, city.surplusKWh - deal.energyKWh)) };
+        counters = { ...counters, soldKWh: round6(counters.soldKWh + deal.energyKWh) };
+      } else if (offer === "investor") {
+        city = { ...city, coins: round6(city.coins + deal.investorCoins) };
+        offerExtras = { ...offerExtras, nonCriticalKW: deal.investorNonCriticalKW };
+      } else {
+        city = { ...city, coins: round6(city.coins + deal.greenCoins) };
+        offerExtras = { ...offerExtras, ecologicalM3s: deal.greenExtraM3s };
+      }
+      offerTaken = true;
+      planRound();
+      return { ok: true, city };
+    },
     emergency() {
       if (status !== "running") return { ok: false, reason: "GAME_OVER" };
       if (plan === null || !plan.crisis) return { ok: false, reason: "NO_CRISIS" };
@@ -187,6 +250,7 @@ export function createCityGame(options: Readonly<{
     damageHydro(atFraction) {
       if (plan === null || city.hydroDamaged) return;
       city = markHydroDamaged(city);
+      counters = { ...counters, damages: counters.damages + 1 };
       downSince = Math.min(1, Math.max(0, atFraction));
       planRound();
     },
@@ -214,11 +278,14 @@ export function createCityGame(options: Readonly<{
       const cardBonus = objectiveMet && plan.card !== null ? rules.cards[plan.card].coinsOnSuccess : 0;
       const closed = closeCityRound(city, { objectiveMet, surplusKWh: settledSurplusKWh, incomeShare: remaining }, rules);
       const surplusKWh = accrued.surplusKWh + settledSurplusKWh;
-      city = cardBonus > 0 ? applyReward(closed.city, { coins: cardBonus }) : closed.city;
+      streak = objectiveMet ? streak + 1 : 0;
+      counters = { ...counters, bestStreak: Math.max(counters.bestStreak, streak) };
+      const streakBonus = objectiveMet && streak > 0 && streak % rules.streakBonus.every === 0 ? rules.streakBonus.coins : 0;
+      city = cardBonus + streakBonus > 0 ? applyReward(closed.city, { coins: cardBonus + streakBonus }) : closed.city;
       status = closed.status === "defeat" ? "defeat" : index + 1 >= scenario.rounds.length ? "survived" : "running";
       closes = [...closes, {
         roundIndex: index, objectiveMet, income: accrued.coins + closed.income, surplusKWh, buildings: during.buildings, crisis: plan.crisis,
-        hydroDamaged: during.hydroDamaged, populationBefore: during.population, populationAfter: city.population,
+        hydroDamaged: during.hydroDamaged, populationBefore: during.population, populationAfter: city.population, streakBonus,
       }];
       plan = null;
       return snapshot();
