@@ -1,6 +1,37 @@
 # ESTADO / RELEVO OBLIGATORIO ENTRE SESIONES
 
-## Rebaseline vigente — objetivo híbrido seleccionado por el usuario, 2026-12-08
+## Estado vigente — 2026-12-10
+
+- **Objetivo:** híbrido de Liga 4 (ADR-015): tablero de mesa y electrónica donde
+  variables físicas reales afecten las rondas. G-ACA-01 sigue abierto: no se registra
+  aprobación docente.
+- **Hardware:** ESP32-C6 identificada y con firmware EcoGrid grabado; LDR calibrada
+  (`ldr10k-gpio0-20261209`); luz, potenciómetro, tres botones y DS18B20 responden
+  ([ECO109-27](../evidencias/ECO-109/ECO109-27-banco-ldr-flash-2026-12-08.md)).
+- **Partida con el tablero real:** seis rondas por Web Serial el 2026-12-09. La luz
+  real cambió la generación solar, el potenciómetro el caudal y la potencia hidro, el
+  caudal ecológico limitó la turbina y el modo de batería cambió el despacho
+  ([ECO109-28](../evidencias/ECO-109/ECO109-28-hil-seis-rondas-2026-12-09.md)). Es una
+  prueba informal: faltan los casos formales `HW-SAFE-01`/`HW-HIL-01/02`, la revisión
+  eléctrica independiente y el playtest con público.
+- **Ciencia:** revisión asistida por IA (ECO-002, 2026-12-09) sin errores de unidades
+  ni de conservación; no es revisión humana independiente. Modelos y parámetros siguen
+  provisionales.
+- **Software:** juego en vivo ECO-112 a ECO-115 en revisión. ECO-116 (economía:
+  mejora de distritos con monedas, venta de energía de la batería al pueblo vecino e
+  investigaciones pagadas con felicidad) en la PR #10, que incluye además la
+  corrección de capas: `src/application` ya no importa `src/infrastructure`
+  (puerto `hostInputPort.ts`). Vitest 426/426.
+- **Riesgos abiertos:** montaje sin terminar ni proteger (falsos contactos del DS18B20,
+  desconexiones USB, botones sin rotular), análisis de riesgos e inspección de
+  seguridad sin acta, roles del equipo sin completar y bitácora de IA sin las entradas
+  de ECO109-28 a ECO-116. `test:offline-smoke` está obsoleto: usa `/tmp/opencode` fijo
+  y espera un `<canvas>` que el juego ya no tiene.
+- Matriz de requisitos actualizada en
+  [06_MATRIZ_TRAZABILIDAD.md](06_MATRIZ_TRAZABILIDAD.md).
+
+## Historia — rebaseline del 2026-12-08 (superado por la evidencia posterior)
+
 
 - El usuario seleccionó retomar el objetivo híbrido de Liga 4: tablero de mesa y
   electrónica donde variables físicas reales afecten decisiones/resultados. Esta
@@ -971,11 +1002,12 @@ El usuario reportó inventario real, incluida la unidad `Nano ESP32-C6 V1.0`/`V1
    pendiente hasta entonces. ECO-201 requiere validación de hardware/LED y
    confirmación humana; no inferirlas de la UI.
 3. Alcance vigente: híbrido (ADR-015), sin aprobación docente; ADR-014 queda como
-   historia. Próximos pasos de software: correr `npm run test:offline-smoke` con el
-   puerto 4174 libre y pedir revisión UX del flujo con origen por ronda (ECO109-26).
-   G1 requiere fotos de ambas caras de la placa y cableado desconectados. ECO-002 permanece BLOQUEADA;
-   modelos y resultados siguen provisionales hasta revisión científica independiente.
-   Mantener G1, hardware y seguridad como gates abiertos.
+   historia. Próximos pasos: terminar y proteger el montaje (fijar el DS18B20, rotular
+   botones), documentar el análisis de riesgos y la inspección de seguridad, ejecutar
+   los casos formales HW-SAFE/HW-HIL, completar la bitácora de IA y los roles del
+   equipo, y actualizar o retirar `test:offline-smoke`. Modelos y resultados siguen
+   provisionales hasta revisión científica humana independiente. Mantener hardware y
+   seguridad como gates abiertos.
 
 ## Plantilla a actualizar tras cada tarea
 Fecha/hora, tarea ECO-###, objetivo, archivos, decisiones, resultados de pruebas (comando, salida), capturas/evidencia, riesgos, git status/commit, próximos tres pasos y bloqueos.
