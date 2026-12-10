@@ -163,7 +163,7 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
   });
   const city = mountCityGame({
     targets: cityTargets, rules: defaultCityRules, scenario: () => difficulty.scenario(), bridge: () => bridge,
-    phase: () => timing.phase(), seed: () => chooseSeed(typeof location === "undefined" ? "" : location.search, Date.now()), onChange: () => render(bridge.snapshot()),
+    phase: () => timing.phase(), elapsed: () => timing.elapsedFraction(), seed: () => chooseSeed(typeof location === "undefined" ? "" : location.search, Date.now()), onChange: () => render(bridge.snapshot()),
   });
   const timing = mountRoundTiming({
     targets: timingTargets, scene: sceneTargets, bridge: () => bridge, scenario: () => difficulty.scenario(), readManualDecision,

@@ -34,7 +34,8 @@ export function createCityPanelViewModel(input: Readonly<{
   const { game, rules, phase, roundIndex, seed } = input;
   const { city, status } = game;
   const outcome = input.outcome ?? { status: status === "defeat" ? "defeat" : "running", cause: status === "defeat" ? "exodus" : null, roundsResolved: game.closes.length };
-  const between = (phase === "ready" || phase === "review") && status === "running";
+  // ECO-113: city actions work before, during and canAct rounds while the game is running.
+  const canAct = status === "running" && phase !== "completed";
   const last = game.lastClose;
   const demand = cityDemand(city, rules);
   const initial = cityDemand(createCity(rules), rules);
@@ -43,8 +44,8 @@ export function createCityPanelViewModel(input: Readonly<{
 
   const stats: CityStat[] = [
     { id: "population", label: "Habitantes", value: `${number(city.population)} de ${number(housingCapacity(city, rules))}`, detail: "Capacidad de las viviendas; sin gente no hay quien trabaje en comercio e industria." },
-    { id: "coins", label: "Monedas", value: number(city.coins), detail: "Las generan el comercio y la industria; sirven para mejorar y reparar." },
-    { id: "surplus", label: "Energía excedente", value: `${number(city.surplusKWh)} kWh`, detail: "Se acumula con la energía que sobra y se gasta al construir." },
+    { id: "coins", label: "Monedas", value: number(city.coins), detail: "Las generan comercio e industria en vivo mientras la proyección cumple el objetivo; sirven para mejorar y reparar." },
+    { id: "surplus", label: "Energía excedente", value: `${number(city.surplusKWh)} kWh`, detail: "Se acumula en vivo con la energía que sobra sin guardarse y se gasta al construir." },
     { id: "buildings", label: "Edificios", value: `${plural(city.buildings.residential, "vivienda", "viviendas")}, ${plural(city.buildings.commercial, "comercio", "comercios")}, ${plural(city.buildings.industrial, "industria", "industrias")}`, detail: "Cada edificio nuevo sube la demanda de forma permanente." },
     { id: "demand", label: "Demanda añadida", value: `+${number(extra.criticalKW)} kW críticos, +${number(extra.nonCriticalKW)} kW no críticos`, detail: "Sobre la ciudad inicial." },
     { id: "streak", label: "Rondas fallidas seguidas", value: `${city.failureStreak} de ${rules.failureStreakToLose}`, detail: `Objetivo de cada ronda: cobertura crítica ≥ ${number(rules.objective.criticalCoverage * 100)} % y total ≥ ${number(rules.objective.totalCoverage * 100)} %. Dos seguidas sin cumplirlo pierden la partida.` },
@@ -63,8 +64,8 @@ export function createCityPanelViewModel(input: Readonly<{
     const cost = rules.buildCostKWh[kind];
     const unit = rules.demandKW[kind];
     const enough = city.surplusKWh + 1e-9 >= cost;
-    const enabled = between && enough;
-    const reason = !between ? "Solo entre rondas." : "Falta energía excedente.";
+    const enabled = canAct && enough;
+    const reason = !canAct ? "La partida terminó." : "Falta energía excedente.";
     return {
       id: `build-${kind}`, label: `Construir ${BUILDING_LABELS[kind]}`, enabled, reason: lacking(enabled, reason),
       detail: `Cuesta ${number(cost)} kWh de excedente; suma ${unit.criticalKW > 0 ? `${number(unit.criticalKW)} kW críticos` : `${number(unit.nonCriticalKW)} kW no críticos`} de demanda permanente.`,
@@ -74,17 +75,17 @@ export function createCityPanelViewModel(input: Readonly<{
     const { cost, maxLevel } = rules.upgrades[kind];
     const level = city.upgrades[kind];
     const maxed = level >= maxLevel;
-    const enabled = between && !maxed && city.coins >= cost;
-    const reason = !between ? "Solo entre rondas." : maxed ? "Nivel máximo." : "Faltan monedas.";
+    const enabled = canAct && !maxed && city.coins >= cost;
+    const reason = !canAct ? "La partida terminó." : maxed ? "Nivel máximo." : "Faltan monedas.";
     return {
       id: `upgrade-${kind}`, label: `Mejorar ${UPGRADE_LABELS[kind]}`, enabled, reason: lacking(enabled, reason),
       detail: `Nivel ${level}/${maxLevel}; cuesta ${number(cost)} monedas y da ${UPGRADE_EFFECTS[kind]}.`,
     };
   });
-  const repairEnabled = between && city.hydroDamaged && city.coins >= rules.repairCost;
+  const repairEnabled = canAct && city.hydroDamaged && city.coins >= rules.repairCost;
   const repair: CityAction = {
     id: "repair-hydro", label: "Reparar la hidroeléctrica", enabled: repairEnabled,
-    reason: lacking(repairEnabled, !between ? "Solo entre rondas." : !city.hydroDamaged ? "No está dañada." : "Faltan monedas."),
+    reason: lacking(repairEnabled, !canAct ? "La partida terminó." : !city.hydroDamaged ? "No está dañada." : "Faltan monedas."),
     detail: city.hydroDamaged ? `Fuera de servicio; la reparación cuesta ${number(rules.repairCost)} monedas.` : "La hidroeléctrica funciona.",
   };
 

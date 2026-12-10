@@ -20,6 +20,8 @@ export type RoundTiming = Readonly<{
   controller: RoundTimingController;
   phase: () => RoundClockPhase;
   canClose: () => boolean;
+  /** Share of the round in progress already played (0..1). */
+  elapsedFraction: () => number;
   render: () => void;
 }>;
 
@@ -35,7 +37,7 @@ export function mountRoundTiming(options: Readonly<{
   bridge: () => PhysicalHostBridge;
   scenario: () => PhysicalSessionOptions;
   readManualDecision: () => PhysicalDecision | null;
-  city: Pick<CityMount, "startRound" | "afterRound" | "roll" | "damaged" | "thresholdM3s" | "windowMs" | "objective" | "sceneCity" | "ending">;
+  city: Pick<CityMount, "startRound" | "afterRound" | "roll" | "damaged" | "thresholdM3s" | "windowMs" | "objective" | "sceneCity" | "ending" | "accrue" | "render">;
   onState: () => void;
   onStart: () => void;
 }>): RoundTiming {
@@ -107,9 +109,14 @@ export function mountRoundTiming(options: Readonly<{
   const controller = createRoundTimingController({
     clock, now: () => performance.now(), bridge, readManualDecision, afterRound: city.afterRound,
     hydroWatch: { requestedM3s, thresholdM3s: city.thresholdM3s, windowMs: city.windowMs, evaluate: city.roll, onDamaged: city.damaged },
+    onRunningTick(fraction) {
+      const projection = decisionFrame()?.projection;
+      if (projection) city.accrue(fraction, projection.record);
+    },
     onChange(kind) {
       syncTimer();
       if (kind === "state") onState();
+      else city.render();
       render();
     },
   });
@@ -121,5 +128,9 @@ export function mountRoundTiming(options: Readonly<{
   targets.next.addEventListener("click", () => { controller.next(); });
   mountGridSceneMotion(scene);
 
-  return { controller, phase: () => clock.snapshot().phase, canClose: () => deciding(clock.snapshot()), render };
+  const elapsedFraction = (): number => {
+    const { durationMs, remainingMs } = clock.snapshot();
+    return durationMs > 0 ? Math.min(1, Math.max(0, (durationMs - remainingMs) / durationMs)) : 0;
+  };
+  return { controller, phase: () => clock.snapshot().phase, canClose: () => deciding(clock.snapshot()), elapsedFraction, render };
 }

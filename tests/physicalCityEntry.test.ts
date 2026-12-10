@@ -101,3 +101,28 @@ it("breaks the hydro plant after sustained maximum load and keeps it down until 
   const alert = element("#city-alert");
   expect(alert.hidden || alert.dataset.level !== "damage").toBe(true);
 });
+
+it("earns coins while the clock runs and lets the group act mid-round (ECO-113 S2)", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(seedWhere((seed) => rollUnit(seed, 0, 0) >= 0.05));
+  const element = await mountEntry();
+  decide(element, 1.5, "discharge");
+  startRound(element);
+  expect(stat(element, "coins")).toBe("0");
+
+  await vi.advanceTimersByTimeAsync(30_000);
+  const early = Number(stat(element, "coins")?.replace(",", "."));
+  expect(early).toBeGreaterThan(0);
+  await vi.advanceTimersByTimeAsync(70_000);
+  const late = Number(stat(element, "coins")?.replace(",", "."));
+  expect(late).toBeGreaterThan(early);
+  expect(late).toBeLessThan(8);
+  expect(element("#round-clock").dataset.phase).toBe("running");
+  expect(element("#city-action-upgrade-battery").disabled).toBe(false);
+  element("#city-action-upgrade-battery").dispatchEvent(new Event("click"));
+  expect(element("#city-message").textContent).toBe("Mejoraron la batería.");
+
+  element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
+  // The close settles the rest of the round: 8 coins in all, minus the 4 spent.
+  expect(stat(element, "coins")).toBe("4");
+});
