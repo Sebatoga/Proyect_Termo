@@ -201,6 +201,11 @@ resultados validados) y están en `src/application/city/cityRules.ts`.
 - **Mercado:** 0,1 kWh de excedente por 1 moneda. **Investigación** (una vez): bifaciales,
   turbina Kaplan, batería de litio y red inteligente.
 - **Gotita:** narradora en pantalla. Ninguna de estas reglas crea energía.
+- **ECO-115:** tres metas opcionales por partida (estrellas), racha feliz (+5 monedas cada 3
+  rondas seguidas cumplidas) y ofertas sorpresa a los 45 s con 10 s para aceptar (comprar o
+  vender 0,2 kWh por 3 monedas, inversionista +6 monedas y +5 kW no críticos, donación verde
+  +3 monedas y +0,3 m³/s ecológicos). Efectos visuales: números flotantes, sacudida al
+  averiarse la turbina, destello al ganar un reto y ciudad apagada con humo sin energía.
 
 **Balance provisional (2026-12-09):** demanda base por ronda (crítica / no crítica, kW)
 22/10, 22/10, 28/12, 40/25, 30/15 y 40/20; batería inicial 0,8 kWh en Normal y 0,4 kWh en

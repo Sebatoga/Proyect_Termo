@@ -1,6 +1,6 @@
 # ECO-115 — Sensación de juego: efectos visuales y metas
 
-- **Estado:** EN CURSO (2026-12-10). Rama `feat/eco-115-game-feel` (apilada sobre `feat/eco-114-interactive-play`).
+- **Estado:** IMPLEMENTADA EN SOFTWARE (2026-12-10); falta revisión humana y prueba con el módulo. Rama `feat/eco-115-game-feel` (apilada sobre `feat/eco-114-interactive-play`).
 - **Alcance:** consola local; reglas provisionales; sin crear energía en el modelo.
 
 ## Specs (ideas aprobadas por el usuario el 2026-12-10, citadas de la propuesta)
@@ -24,10 +24,11 @@
 | ID | Specs | Ruta | Estado | Evidencia |
 |---|---|---|---|---|
 | T1 dominio: metas, racha, ofertas, estadísticas | S4, S6, S7 | inline | HECHA | tests/cityGameFeel.test.ts |
-| T2 consola: metas, oferta, racha | S4, S6, S7 | inline | PENDIENTE | |
-| T3 visuales: ciudad oscura, números flotantes, sacudida/destello, Gotita en la escena | S1–S3, S5 | inline | PENDIENTE | |
-| T4 manuales, evidencia, navegador | S1–S7 | inline | PENDIENTE | |
+| T2 consola: metas, oferta, racha | S4, S6, S7 | inline | HECHA | 86bcb98 |
+| T3 visuales: ciudad oscura, números flotantes, sacudida/destello, Gotita en la escena | S1–S3, S5 | inline | HECHA | 0260d4b, 4755158, 74c35e1 |
+| T4 manuales, evidencia, navegador | S1–S7 | inline | HECHA | evidencias/ECO-115 |
 
 ## Log
 
 - **L1** (2026-12-10, usuario, literal): «aplica la 3, 4, 5, 8,  6, 11 y 9»
+- **L2** (2026-12-10) T1–T4 hechos; Vitest 507/507 (dos corridas); navegador con números flotantes, metas, racha y ciudad apagada. Evidencia `evidencias/ECO-115/ECO115-1-sensacion-de-juego-2026-12-10.md`.
