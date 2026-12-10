@@ -1,4 +1,3 @@
-import { createHostAdapter } from "../../infrastructure/host-adapter/hostAdapter.mjs";
 import { createRoundLifecycle } from "./roundLifecycle.mjs";
 
 const freezeTree = (value) => {
@@ -9,8 +8,11 @@ const freezeTree = (value) => {
   return value;
 };
 
-export function createRoundHostIntegration(lifecycleOptions) {
-  const adapter = createHostAdapter();
+const isHostAdapter = (value) => value !== null && typeof value === "object"
+  && ["ingest", "disconnect", "snapshot"].every((name) => typeof value[name] === "function");
+
+export function createRoundHostIntegration(lifecycleOptions, adapter) {
+  if (!isHostAdapter(adapter)) throw new TypeError("createRoundHostIntegration requires a host adapter port.");
   const lifecycle = createRoundLifecycle(lifecycleOptions);
   let resetRequired = false;
   let mutating = false;

@@ -5,6 +5,7 @@ import {
   PROVISIONAL_ROUND_MANIFEST,
 } from "../src/application/round-session/provisionalRoundManifest.mjs";
 import { createRoundHostIntegration } from "../src/application/round-session/roundHostIntegration.mjs";
+import { createHostAdapter } from "../src/infrastructure/host-adapter/hostAdapter.mjs";
 import type { RoundResolverInput } from "../src/application/round-session/roundLifecycle.mjs";
 
 const createIntegration = () => createRoundHostIntegration({
@@ -12,7 +13,7 @@ const createIntegration = () => createRoundHostIntegration({
   seed: "session-integration-seed",
   resolverVersion: "session-integration-v1",
   resolve: ({ round }) => ({ roundId: round.id }),
-});
+}, createHostAdapter());
 
 const inputLine = (sequence: number, confirm: boolean) => JSON.stringify({
   type: "inputs",
@@ -32,6 +33,17 @@ const inputLine = (sequence: number, confirm: boolean) => JSON.stringify({
 });
 
 describe("round session application integration", () => {
+  it("requires an injected host adapter port", () => {
+    const options = {
+      manifest: PROVISIONAL_ROUND_MANIFEST,
+      seed: "session-integration-seed",
+      resolverVersion: "session-integration-v1",
+      resolve: () => ({}),
+    };
+    expect(() => createRoundHostIntegration(options, undefined as never)).toThrow(TypeError);
+    expect(() => createRoundHostIntegration(options, { ingest() {} } as never)).toThrow(TypeError);
+  });
+
   it("maps unavailable input, readiness, and advancement without UI dependencies", () => {
     const integration = createIntegration();
     const initial = createRoundSessionSnapshot(integration.snapshot());
@@ -121,7 +133,7 @@ describe("round session application integration", () => {
       seed: "sequence-wrap-seed",
       resolverVersion: "sequence-wrap-v1",
       resolve,
-    });
+    }, createHostAdapter());
     const maximumSequence = 0xffff_ffff;
 
     expect(integration.ingest(inputLine(maximumSequence, true)).ok).toBe(true);
@@ -155,7 +167,7 @@ describe("round session application integration", () => {
       seed: "resolver-handoff-seed",
       resolverVersion: "resolver-handoff-v1",
       resolve,
-    });
+    }, createHostAdapter());
 
     integration.ingest(inputLine(0, true));
     expect(resolve).not.toHaveBeenCalled();

@@ -1,4 +1,4 @@
-import type { HostAdapterSnapshot } from "../../infrastructure/host-adapter/hostAdapter.mjs";
+import type { HostAdapterPort, HostAdapterSnapshot } from "./hostInputPort";
 import type {
   RoundLifecycleOptions,
   RoundLifecycleState,
@@ -26,4 +26,5 @@ export interface RoundHostIntegration {
 
 export function createRoundHostIntegration(
   lifecycleOptions: RoundLifecycleOptions,
+  adapter: HostAdapterPort,
 ): RoundHostIntegration;

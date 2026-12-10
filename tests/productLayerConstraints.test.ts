@@ -16,6 +16,20 @@ describe("product layer constraints", () => {
     expect(nonPresentation).not.toMatch(/phaser|\bdocument\b|\bwindow\b|HTMLElement|Canvas|from\s+["']node:|process\.|\bBuffer\b/i);
   });
 
+  it("keeps application and simulation independent from infrastructure and console adapters", () => {
+    const declarations = import.meta.glob<string>("../src/**/*.d.mts", {
+      eager: true,
+      query: "?raw",
+      import: "default",
+    });
+    const offenders = Object.entries({ ...sources, ...declarations })
+      .filter(([path]) => path.includes("/application/") || path.includes("/simulation/"))
+      .filter(([, source]) => /from\s+["'][^"']*\/(infrastructure|console)\//.test(source))
+      .map(([path]) => path);
+
+    expect(offenders).toEqual([]);
+  });
+
   it("does not import reference tools or excluded product behavior", () => {
     const allSources = Object.values(sources).join("\n");
 

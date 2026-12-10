@@ -1,4 +1,4 @@
-import type { HostAdapterSnapshot } from "../../infrastructure/host-adapter/hostAdapter.mjs";
+import type { HostAdapterSnapshot } from "./hostInputPort";
 import { createPhysicalRoundSession } from "./createPhysicalRoundSession";
 import { applyCityRoundParams } from "./applyCityRoundParams";
 import type { CityRoundParams } from "./applyCityRoundParams";
