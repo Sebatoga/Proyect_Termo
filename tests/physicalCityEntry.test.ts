@@ -215,3 +215,21 @@ it("shows the three side goals and lets the group accept a surprise offer within
   expect(Number(stat(element, "coins")?.replace(",", "."))).toBeGreaterThanOrEqual(before + 6);
   expect(element("#offer").hidden).toBe(true);
 });
+
+it("floats the round's coins over the scene and sends Gotita to a broken turbine (ECO-115 S2, S5)", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(seedWhere((seed) => rollUnit(seed, 1, 0) < 0.8));
+  const element = await mountEntry();
+  expect(element("#scene-gotita").getAttribute("data-anchor")).toBe("river");
+  decide(element, 1.5, "discharge");
+  closeRound(element);
+  const floats = element("#scene-fx").children.map((node) => node.textContent);
+  expect(floats.some((text) => text.includes("🪙") && text.startsWith("+"))).toBe(true);
+
+  nextRound(element);
+  decide(element, 3, "auto");
+  startRound(element);
+  await vi.advanceTimersByTimeAsync(7_000);
+  expect(element("#scene-gotita").getAttribute("data-anchor")).toBe("turbine");
+  expect(element("#scene-gotita").getAttribute("data-mood")).toBe("alarm");
+});

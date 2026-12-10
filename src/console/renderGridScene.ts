@@ -1,4 +1,5 @@
 import type { GridSceneViewModel, SceneBuilding } from "./createGridSceneViewModel";
+import { replayEffect } from "./sceneFx";
 
 export type GridSceneTargets = Readonly<{
   container: HTMLElement;
@@ -80,7 +81,7 @@ function drawBuilding(building: SceneBuilding, index: number, total: number): Bu
   const center = x + width / 2;
   const font = Math.max(8, Math.min(18, width));
   const cols = width >= 18 ? 3 : width >= 10 ? 2 : 1;
-  const group = svg("g", { id: `scene-building-${building.id}`, class: "scene-building", "data-variant": variant % 4 });
+  const group = svg("g", { id: `scene-building-${building.id}`, class: "scene-building", "data-variant": variant % 4, style: `--i:${index}` });
   const title = svg("title", {});
   const parts: Element[] = [svg("rect", { class: "scene-building-body", x, y: top, width, height })];
   if (building.type === "residential") {
@@ -120,6 +121,10 @@ function drawBuilding(building: SceneBuilding, index: number, total: number): Bu
     parts.push(svg("rect", { class: "tree-trunk", x: treeX - 0.5, y: GROUND_Y - 6, width: 1.5, height: 6 }));
     parts.push(svg("rect", { class: "tree-crown city-tree", x: treeX - 3, y: GROUND_Y - 12, width: 6, height: 7 }));
   }
+  // ECO-115 S1: grey smoke rises from a building left without power.
+  const darkSmoke = svg("g", { class: "scene-dark-smoke" });
+  for (let puff = 0; puff < 2; puff += 1) darkSmoke.append(svg("rect", { class: "dark-puff", x: center - 3, y: top - 6, width: 6, height: 5, style: `--puff:${puff * 1.2}s` }));
+  parts.push(darkSmoke);
   const nopower = svg("text", { class: "scene-nopower", x: center, y: top - 16, style: `font-size:${font + 2}px` });
   nopower.textContent = "✕";
   const mark = svg("text", { class: "scene-mark", x: center, y: GROUND_Y + 18, style: `font-size:${font}px` });
@@ -183,6 +188,7 @@ export function renderGridScene(targets: GridSceneTargets, model: GridSceneViewM
   flashOnUpgrade(targets.container, targets.container.querySelector?.("#scene-pv-station") ?? null, "pvLevel", model.upgrades.pv);
   flashOnUpgrade(targets.container, targets.container.querySelector?.("#scene-hydro-station") ?? null, "hydroLevel", model.upgrades.hydro);
   flashOnUpgrade(targets.container, targets.battery, "batteryLevel", model.upgrades.battery);
+  if (targets.container.dataset.damaged === "false" && model.hydroDamaged) replayEffect(targets.container, "is-shaking");
   targets.container.dataset.damaged = String(model.hydroDamaged);
   targets.container.style.setProperty("--gen", String(model.flows.intensity));
   targets.container.style.setProperty("--turbine", String(model.river.turbineFlow));

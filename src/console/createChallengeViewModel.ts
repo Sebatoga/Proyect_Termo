@@ -16,6 +16,7 @@ export const CHALLENGE_TEXT: Readonly<Record<ChallengeKind, Readonly<{ title: st
 
 export type ChallengeViewModel = Readonly<{
   visible: boolean;
+  kind: ChallengeKind | null;
   status: "idle" | "active" | "won" | "lost";
   title: string;
   prompt: string;
@@ -41,7 +42,7 @@ export function createChallengeViewModel(input: Readonly<{ active: ChallengeStat
     const left = Math.max(0, Math.ceil((spec.windowMs - active.elapsedMs) / 1000));
     const extra = active.kind === "emergency" ? ` Pulsaciones: ${active.presses}/3.` : active.kind === "pulse" ? ` En la marca: ${number(active.holdMs / 1000)} s.` : "";
     return {
-      visible: true, status: "active", title: CHALLENGE_TEXT[active.kind].title, prompt: CHALLENGE_TEXT[active.kind].prompt,
+      visible: true, kind: active.kind, status: "active", title: CHALLENGE_TEXT[active.kind].title, prompt: CHALLENGE_TEXT[active.kind].prompt,
       progress: Math.min(1, Math.max(0, active.kind === "emergency" ? active.presses / 3 : goal)), detail: `Quedan ${left} s.${extra}`,
       gauge: active.kind === "pulse" && active.targetM3s !== null ? { target: active.targetM3s, current: requestedM3s } : null,
       pressVisible: active.kind === "emergency" && !device,
@@ -50,9 +51,9 @@ export function createChallengeViewModel(input: Readonly<{ active: ChallengeStat
   if (result !== null) {
     const won = result.status === "won";
     return {
-      visible: true, status: won ? "won" : "lost", title: CHALLENGE_TEXT[result.kind].title,
+      visible: true, kind: result.kind, status: won ? "won" : "lost", title: CHALLENGE_TEXT[result.kind].title,
       prompt: won ? "¡Lo lograron!" : "No se logró esta vez.", progress: won ? 1 : 0, detail: rewardText(result), gauge: null, pressVisible: false,
     };
   }
-  return { visible: false, status: "idle", title: "", prompt: "", progress: 0, detail: "", gauge: null, pressVisible: false };
+  return { visible: false, kind: null, status: "idle", title: "", prompt: "", progress: 0, detail: "", gauge: null, pressVisible: false };
 }

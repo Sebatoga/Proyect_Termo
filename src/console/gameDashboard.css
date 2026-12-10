@@ -574,3 +574,43 @@
 @media (min-width: 64rem) {
   .grid-scene .offer { position: absolute; z-index: 3; left: 2.5rem; right: 2.5rem; bottom: 4.5rem; background: rgb(0 0 0 / 0.88); }
 }
+
+/* ECO-115 S1: a city without power goes dark and smokes; light returns in cascade. */
+.scene-building .scene-windows { transition: fill 240ms steps(2), opacity 240ms steps(2); transition-delay: calc(var(--i, 0) * 110ms); }
+.scene-building[data-lit="false"] .scene-windows { fill: #000000; opacity: 0.9; transition-delay: 0ms; }
+.scene-building[data-lit="false"] .scene-building-body { filter: brightness(0.55); }
+.dark-puff { fill: #5f574f; opacity: 0; transform-box: fill-box; transform-origin: center; }
+@keyframes dark-smoke { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 0.8; } 100% { transform: translate(-4px, -22px) scale(2); opacity: 0; } }
+.scene-building[data-lit="false"]:not([data-fresh="true"]) .dark-puff { animation: dark-smoke 2.4s linear infinite; animation-delay: var(--puff, 0s); }
+
+/* ECO-115 S2: floating numbers */
+.scene-stage { position: relative; }
+.scene-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.fx-float { position: absolute; transform: translate(-50%, 0); font-family: var(--font-mono, monospace); font-weight: 800; font-size: clamp(0.9rem, 1.6vw, 1.3rem);
+  paint-order: stroke; -webkit-text-stroke: 1px #000000; text-shadow: 2px 2px 0 #000000; animation: fx-rise 1.5s steps(10) forwards; white-space: nowrap; }
+.fx-gain { color: #ffec27; } .fx-loss { color: #ff77a8; }
+@keyframes fx-rise { 0% { transform: translate(-50%, 0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(-50%, -2.6rem); opacity: 0; } }
+
+/* ECO-115 S3: shake on turbine damage and flash on a won challenge */
+@keyframes scene-shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-5px, 2px); } 40% { transform: translate(5px, -2px); } 60% { transform: translate(-3px, 1px); } 80% { transform: translate(3px, -1px); } }
+@keyframes scene-flash { 0% { box-shadow: 0 0 0 0 #ffec27; } 30% { box-shadow: 0 0 0 6px #ffec27, inset 0 0 40px #ffec27; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.grid-scene.is-shaking { animation: scene-shake 0.5s steps(5) 1; }
+.grid-scene.is-flashing { animation: scene-flash 0.9s steps(6) 1; }
+
+/* ECO-115 S5: Gotita inside the scene */
+.scene-gotita { transition: transform 900ms steps(9); transform: translate(150px, 268px) scale(0.9); }
+.scene-gotita[data-anchor="turbine"] { transform: translate(332px, 212px) scale(0.9); }
+.scene-gotita[data-anchor="battery"] { transform: translate(442px, 120px) scale(0.9); }
+.scene-gotita[data-anchor="sun"] { transform: translate(104px, 34px) scale(0.9); }
+.scene-gotita[data-anchor="city"] { transform: translate(566px, 112px) scale(0.9); }
+.gotita-body path { fill: #29adff; stroke: #000000; stroke-width: 0.8; }
+.scene-gotita[data-mood="alarm"] .gotita-body path { fill: #ff77a8; }
+.scene-gotita[data-mood="celebrate"] .gotita-body path { fill: #00e436; }
+.gotita-eye { fill: #000000; }
+.gotita-body { transform-box: fill-box; transform-origin: center bottom; }
+@keyframes gotita-swim { 0%, 100% { transform: translate(0, 0) rotate(-8deg); } 50% { transform: translate(14px, -2px) rotate(8deg); } }
+@keyframes gotita-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.grid-scene .scene-gotita[data-anchor="river"] .gotita-body { animation: gotita-swim 2.4s steps(6) infinite; }
+.grid-scene .scene-gotita:not([data-anchor="river"]) .gotita-body { animation: gotita-hop 1s steps(4) infinite; }
+@media (prefers-reduced-motion: reduce) { .grid-scene.is-shaking, .grid-scene.is-flashing, .fx-float { animation: none !important; } .scene-gotita { transition: none; } }
+.grid-scene[data-motion="off"].is-shaking, .grid-scene[data-motion="off"].is-flashing { animation: none !important; }

@@ -6,6 +6,8 @@ import type { ChallengeState } from "../application/city/challenges";
 import { createChallengeViewModel } from "./createChallengeViewModel";
 import { createNarratorViewModel } from "./createNarratorViewModel";
 import { createOfferViewModel } from "./createGameFeelViewModel";
+import { diffFx, replayEffect, spawnFx } from "./sceneFx";
+import type { FxState } from "./sceneFx";
 import { renderChallenge } from "./renderChallenge";
 import type { ChallengeTargets } from "./renderChallenge";
 import { effectiveRoundAt } from "../application/round-session/effectiveRound";
@@ -82,11 +84,20 @@ export function mountRoundTiming(options: Readonly<{
       offerBox.timer.textContent = offer.timer;
     }
     narrator.box.dataset.mood = speech.mood;
+    const mini = document.querySelector<HTMLElement>("#scene-gotita");
+    if (mini !== null) { mini.setAttribute("data-anchor", speech.anchor); mini.setAttribute("data-mood", speech.mood); }
+    // ECO-115 S2: floating numbers from city changes.
+    const now = city.snapshot().city;
+    const state = { coins: now.coins, population: now.population, surplusKWh: now.surplusKWh };
+    const fxLayer = document.querySelector<HTMLElement>("#scene-fx");
+    if (fxLayer !== null) diffFx(lastFx, state).forEach((event, index) => { spawnFx(fxLayer, event, index); });
+    lastFx = state;
     if (narrator.line.textContent !== speech.text) narrator.line.textContent = speech.text;
   };
   options.challenge?.press.addEventListener("click", () => { pendingPresses += 1; });
   // ECO-115 S7: surprise offer.
   let offerDismissed = false;
+  let lastFx: FxState | null = null;
   const offerTargets = (): Readonly<{ box: HTMLElement; text: HTMLElement; timer: HTMLElement }> | null => {
     const box = document.querySelector<HTMLElement>("#offer");
     const text = document.querySelector<HTMLElement>("#offer-text");
@@ -182,6 +193,7 @@ export function mountRoundTiming(options: Readonly<{
       }
       if (done !== null) {
         city.recordChallenge(done.status === "won");
+        if (done.status === "won") replayEffect(scene.container, "is-flashing");
         challengeResult = done;
         resultShownMs = 0;
         if (done.status === "won" && done.reward.emergency === true) city.emergency();

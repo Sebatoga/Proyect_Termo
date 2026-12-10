@@ -8,7 +8,7 @@ import { createNarratorViewModel } from "../src/console/createNarratorViewModel"
 const game = (patch: Partial<CityGameSnapshot> = {}): CityGameSnapshot => ({
   city: createCity(rules), status: "running", crisisRounds: [], plan: null, lastClose: null, closes: [], pendingCard: null, offeredCards: [], stats: { homesBuilt: 0, soldKWh: 0, damages: 0, research: 0, challengesWon: 0, bestStreak: 0, population: 20, finished: false }, goals: [], streak: 0, offer: null, ...patch,
 });
-const idle: ChallengeViewModel = { visible: false, status: "idle", title: "", prompt: "", progress: 0, detail: "", gauge: null, pressVisible: false };
+const idle: ChallengeViewModel = { visible: false, kind: null, status: "idle", title: "", prompt: "", progress: 0, detail: "", gauge: null, pressVisible: false };
 const running = { status: "running", cause: null, roundsResolved: 0 } as const;
 const talk = (patch: Partial<Parameters<typeof createNarratorViewModel>[0]> = {}) => createNarratorViewModel({
   phase: "running", outcome: running, game: game(), rules, challenge: idle, live: { criticalCoverage: 1, totalCoverage: 1, soc: 0.8, objectiveMet: true }, requestedM3s: 1.5, ...patch,
