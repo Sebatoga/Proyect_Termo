@@ -24,8 +24,8 @@
   (puerto `hostInputPort.ts`). Vitest 426/426.
 - **Riesgos abiertos:** montaje sin terminar ni proteger (falsos contactos del DS18B20,
   desconexiones USB, botones sin rotular), análisis de riesgos e inspección de
-  seguridad sin acta, roles del equipo sin completar y bitácora de IA sin las entradas
-  de ECO109-28 a ECO-116. `test:offline-smoke` está obsoleto: usa `/tmp/opencode` fijo
+  seguridad sin acta y roles y aportes del equipo sin completar. Bitácora de IA e
+  integración interdisciplinaria completadas el 2026-12-10. `test:offline-smoke` está obsoleto: usa `/tmp/opencode` fijo
   y espera un `<canvas>` que el juego ya no tiene.
 - Matriz de requisitos actualizada en
   [06_MATRIZ_TRAZABILIDAD.md](06_MATRIZ_TRAZABILIDAD.md).
@@ -1004,8 +1004,7 @@ El usuario reportó inventario real, incluida la unidad `Nano ESP32-C6 V1.0`/`V1
 3. Alcance vigente: híbrido (ADR-015), sin aprobación docente; ADR-014 queda como
    historia. Próximos pasos: terminar y proteger el montaje (fijar el DS18B20, rotular
    botones), documentar el análisis de riesgos y la inspección de seguridad, ejecutar
-   los casos formales HW-SAFE/HW-HIL, completar la bitácora de IA y los roles del
-   equipo, y actualizar o retirar `test:offline-smoke`. Modelos y resultados siguen
+   los casos formales HW-SAFE/HW-HIL, completar los roles y aportes del equipo, y actualizar o retirar `test:offline-smoke`. Modelos y resultados siguen
    provisionales hasta revisión científica humana independiente. Mantener hardware y
    seguridad como gates abiertos.
 
