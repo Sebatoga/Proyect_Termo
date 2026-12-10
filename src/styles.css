@@ -50,109 +50,10 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
   margin-bottom: var(--space-8);
 }
 
-.console-status,
-.session-notice-label {
-  font-weight: 700;
-}
-
 h1 {
   margin-block: var(--space-1) var(--space-5);
   font-size: var(--type-h1);
   line-height: 1.05;
-}
-
-.game-container {
-  width: 100%;
-  max-width: 60rem;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--canvas);
-}
-
-.game-container canvas {
-  display: block;
-  max-width: 100%;
-}
-
-.console-status {
-  max-width: 60rem;
-  padding: var(--space-5) var(--space-7);
-  background: var(--technical);
-}
-
-.round-guide {
-  max-width: 60rem;
-  margin-bottom: var(--space-7);
-  padding: var(--space-7);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--player);
-}
-
-.round-guide[hidden] {
-  display: none;
-}
-
-.round-guide h2,
-.round-guide h3 {
-  margin-block: var(--space-3) var(--space-1);
-}
-
-.round-guide p:last-child {
-  margin-block: var(--space-1) 0;
-  font-size: var(--type-lead);
-}
-
-.round-guide-details {
-  margin-top: var(--space-7);
-}
-
-.round-guide-details summary {
-  cursor: pointer;
-  font-weight: 800;
-}
-
-.round-guide-details summary:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-}
-
-.session-notice {
-  max-width: 60rem;
-  margin-bottom: var(--space-7);
-  padding: var(--space-7);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--notice);
-}
-
-.session-notice[data-level="blocking"] {
-  border-color: var(--error);
-  background: var(--blocking);
-}
-
-.session-notice[hidden] {
-  display: none;
-}
-
-.session-notice-label {
-  margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.session-notice h2 {
-  margin-block: var(--space-3) var(--space-1);
-}
-
-.session-notice p:last-child {
-  margin-block: var(--space-1) 0;
-}
-
-.trace-list {
-  padding-inline-start: var(--space-8);
 }
 
 button {

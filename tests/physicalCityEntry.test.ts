@@ -5,7 +5,6 @@ import { drawOffer } from "../src/application/city/gameExtras";
 import { defaultCityRules } from "../src/application/city/cityRules";
 import { mountEntry, nextRound, setupEntryHarness, startRound } from "./physicalConsoleEntryHarness";
 
-vi.mock("phaser", () => ({ default: { AUTO: 0, Scale: { FIT: 0, CENTER_BOTH: 0 }, Game: class {}, Scene: class {} } }));
 
 setupEntryHarness();
 

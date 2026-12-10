@@ -104,7 +104,7 @@ ADR-013 y G-ACA-01 siguen vigentes.
 
 - Núcleo físico independiente del renderizador: TypeScript puro; es reutilizable y sus valores/salidas siguen provisionales.
 - Existe un encoder C++ v1, un test app ESP-IDF genérico y un sketch Arduino provisional en `firmware/esp32-c6/arduino/ecogrid_c6/`. `npm run build:firmware:arduino` compila con Arduino CLI 1.6.0 y core 3.3.4 para el FQBN genérico, sin cargarlo. Los GPIO son los reportados por el usuario; la portadora y USB no están autenticados. Falta el sensor de luz y el host rechaza snapshots para juego.
-- La app local existente usa TypeScript, Phaser 3, Vite y Vitest según ADR-005. El flujo DOM de seis rondas se observó de inicio a scorecard con decisiones digitales, rechazo, reinicio y replay determinista; la aceptación humana/académica y la ciencia siguen pendientes.
+- La app local usa TypeScript, Vite y Vitest; la escena del juego es SVG y DOM. Phaser 3 (ADR-005) se retiró en ECO-115 junto con el diagnóstico de desarrollo que lo usaba. El flujo DOM de seis rondas se observó de inicio a scorecard con decisiones digitales, rechazo, reinicio y replay determinista; la aceptación humana/académica y la ciencia siguen pendientes.
 - El tablero, controles, LEDs, carcasa y cableado fijo de baja tensión pertenecen al objetivo híbrido vigente; todavía no están verificados como montaje funcional.
 
 **Motivo histórico del alcance híbrido:** cumplir la exigencia específica de Liga 4 con causalidad observable entre entradas reales, modelos científicos y decisiones sobre el tablero. El pivote software-only del 2026-12-03 cambia el producto operativo por instrucción del usuario, pero no cumple ni reemplaza ese requisito académico.

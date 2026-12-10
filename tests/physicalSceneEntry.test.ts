@@ -1,7 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { mountEntry, setupEntryHarness, startRound } from "./physicalConsoleEntryHarness";
 
-vi.mock("phaser", () => ({ default: { AUTO: 0, Scale: { FIT: 0, CENTER_BOTH: 0 }, Game: class {}, Scene: class {} } }));
 
 vi.mock("../src/application/city/cityRules", async (importOriginal) =>
   (await import("./lenientCityRules")).lenient(await importOriginal<typeof import("../src/application/city/cityRules")>()));

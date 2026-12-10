@@ -6,7 +6,6 @@ import {
 } from "../src/application/round-session/provisionalRoundManifest.mjs";
 import { createRoundHostIntegration } from "../src/application/round-session/roundHostIntegration.mjs";
 import type { RoundResolverInput } from "../src/application/round-session/roundLifecycle.mjs";
-import { createRoundConsoleViewModel } from "../src/console/createRoundConsoleViewModel";
 
 const createIntegration = () => createRoundHostIntegration({
   manifest: PROVISIONAL_ROUND_MANIFEST,
@@ -57,7 +56,6 @@ describe("round session application integration", () => {
     const ready = createRoundSessionSnapshot(integration.snapshot());
     expect(ready.status).toBe("ready");
     expect(ready.confirmationAllowed).toBe(true);
-    expect(createRoundConsoleViewModel(ready).status.reasonCode).toBe("SNAPSHOT_READY");
 
     integration.confirm("token-1");
     expect(createRoundSessionSnapshot(integration.snapshot())).toMatchObject({
@@ -230,7 +228,6 @@ describe("round session application integration", () => {
     });
 
     const session = createRoundSessionSnapshot(internal);
-    const viewModel = createRoundConsoleViewModel(session);
 
     expect(Object.keys(session)).toEqual([
       "status",
@@ -240,14 +237,7 @@ describe("round session application integration", () => {
       "reasonCode",
       "confirmationAllowed",
     ]);
-    expect(Object.keys(viewModel)).toEqual([
-      "status",
-      "progress",
-      "scenario",
-      "confirmation",
-      "notice",
-    ]);
-    for (const serialized of [JSON.stringify(session), JSON.stringify(viewModel)]) {
+    for (const serialized of [JSON.stringify(session)]) {
       expect(serialized).not.toContain("private-round-token");
       expect(serialized).not.toContain("calibrationVersion");
       expect(serialized).not.toContain("lightProxy");
