@@ -61,7 +61,7 @@ export function createCityPanelViewModel(input: Readonly<{
     { id: "demand", label: "Demanda añadida", value: `+${number(extra.criticalKW)} kW críticos, +${number(extra.nonCriticalKW)} kW no críticos`, detail: "Sobre la ciudad inicial." },
     { id: "streak", label: "Rondas fallidas seguidas", value: `${city.failureStreak} de ${rules.failureStreakToLose}`, detail: `Objetivo de cada ronda: cobertura crítica ≥ ${number(rules.objective.criticalCoverage * 100)} % y total ≥ ${number(rules.objective.totalCoverage * 100)} %. Dos seguidas sin cumplirlo pierden la partida.` },
     {
-      id: "happy", label: "Racha feliz", value: `${game.streak} ${game.streak === 1 ? "ronda" : "rondas"} seguidas`,
+      id: "happy", label: "Racha feliz", value: `${game.streak} ${game.streak === 1 ? "ronda seguida" : "rondas seguidas"}`,
       detail: `Cada ${rules.streakBonus.every} rondas seguidas cumpliendo el objetivo: +${rules.streakBonus.coins} monedas.`,
     },
     ...(last === null ? [] : [{

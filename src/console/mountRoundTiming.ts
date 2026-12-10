@@ -71,14 +71,15 @@ export function mountRoundTiming(options: Readonly<{
     if (options.challenge) renderChallenge(options.challenge, banner);
     const narrator = narratorTarget();
     if (narrator === null) return;
+    const gameSnapshot = city.snapshot();
     const speech = createNarratorViewModel({
-      phase: clock.snapshot().phase, outcome: city.outcome(), game: city.snapshot(), rules: city.rules, challenge: banner,
+      phase: clock.snapshot().phase, outcome: city.outcome(), game: gameSnapshot, rules: city.rules, challenge: banner,
       live: frame?.projection ? city.liveMetrics(frame.projection.record) : null, requestedM3s,
     });
     const offerBox = offerTargets();
     if (offerBox !== null) {
       const phase = clock.snapshot().phase;
-      const offer = createOfferViewModel({ game: city.snapshot(), elapsedMs: challenges.snapshot().elapsedMs, dismissed: offerDismissed, running: phase === "running" || phase === "paused" });
+      const offer = createOfferViewModel({ game: gameSnapshot, elapsedMs: challenges.snapshot().elapsedMs, dismissed: offerDismissed, running: phase === "running" || phase === "paused" });
       offerBox.box.hidden = !offer.visible;
       if (offerBox.text.textContent !== offer.text) offerBox.text.textContent = offer.text;
       offerBox.timer.textContent = offer.timer;
@@ -87,7 +88,7 @@ export function mountRoundTiming(options: Readonly<{
     const mini = document.querySelector<HTMLElement>("#scene-gotita");
     if (mini !== null) { mini.setAttribute("data-anchor", speech.anchor); mini.setAttribute("data-mood", speech.mood); }
     // ECO-115 S2: floating numbers from city changes.
-    const now = city.snapshot().city;
+    const now = gameSnapshot.city;
     const state = { coins: now.coins, population: now.population, surplusKWh: now.surplusKWh };
     const fxLayer = document.querySelector<HTMLElement>("#scene-fx");
     if (fxLayer !== null) diffFx(lastFx, state).forEach((event, index) => { spawnFx(fxLayer, event, index); });

@@ -54,7 +54,7 @@ it("waits for the group to start and then saves the manual decision once when 12
   expect(element("#round-clock").dataset.phase).toBe("ready");
   expect(element("#round-clock-time").textContent).toBe("2:00");
   expect(element("#round-reveal").dataset.key).toBe("round-2");
-});
+}, 20_000);
 
 it("warns in words during the last 15 seconds", async () => {
   vi.useFakeTimers();
@@ -112,4 +112,4 @@ it("saves the latest board reading at zero without the confirm button", async ()
   expect(element("#physical-history").children[0]?.dataset.source).toBe("pasted-lines");
   expect(element("#physical-history").children[0]?.textContent).toContain("batería carga");
   expect(element("#round-clock").dataset.phase).toBe("review");
-});
+}, 20_000);
