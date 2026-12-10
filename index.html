@@ -189,6 +189,15 @@
               <p id="round-reveal-action" class="round-reveal-action"></p>
               <p class="round-reveal-backup">Si el módulo físico falla: usen el «Respaldo manual» de la consola; con una lectura inválida el reloj se pausa sin penalizar.</p>
             </section>
+            <section id="round-cards" class="round-cards" aria-labelledby="round-cards-title" hidden>
+              <h3 id="round-cards-title">Cartas de la ronda</h3>
+              <p id="round-cards-status" class="dash-detail" role="status"></p>
+              <div class="round-cards-options">
+                <div class="round-card-option"><button type="button" id="round-card-0" class="round-card" aria-pressed="false"></button><span id="round-card-0-detail" class="dash-detail"></span></div>
+                <div class="round-card-option"><button type="button" id="round-card-1" class="round-card" aria-pressed="false"></button><span id="round-card-1-detail" class="dash-detail"></span></div>
+              </div>
+              <button type="button" id="round-card-none" class="round-card-none" aria-pressed="true">Sin carta</button>
+            </section>
               <section id="live-readings" class="dash-card" aria-labelledby="live-title" data-status="none">
                 <h3 id="live-title">Lecturas del tablero</h3>
                 <p id="live-summary"></p>

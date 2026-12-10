@@ -4,13 +4,16 @@ import { rollHydroDamage } from "../application/city/cityRisk";
 import { resolveCityGameOutcome } from "../application/city/resolveCityGameOutcome";
 import type { CityGameOutcome } from "../application/city/resolveCityGameOutcome";
 import type { HydroDamageRoll } from "../application/city/cityRisk";
-import type { BuildingKind, CityRules, UpgradeKind, ResearchKind } from "../application/city/cityRules";
+import type { BuildingKind, CityRules, UpgradeKind, ResearchKind, CardId } from "../application/city/cityRules";
 import type { PhysicalHostBridge } from "../application/round-session/createPhysicalHostBridge";
 import type { PhysicalRoundRecord, PhysicalSessionOptions } from "../application/round-session/createPhysicalRoundSession";
 import type { RoundClockPhase } from "../application/round-session/createRoundClock";
 import { createCityPanelViewModel } from "./createCityPanelViewModel";
 import type { CityActionId } from "./createCityPanelViewModel";
 import { renderCityPanel } from "./renderCityPanel";
+import { createRoundCardsViewModel, CARD_TEXT } from "./createRoundCardsViewModel";
+import { renderRoundCards } from "./renderRoundCards";
+import type { RoundCardsTargets } from "./renderRoundCards";
 import type { SceneCity } from "./createGridSceneViewModel";
 import type { CityPanelTargets } from "./renderCityPanel";
 
@@ -41,6 +44,9 @@ const REASONS = {
   MAX_LEVEL: "Ya está en el nivel máximo.",
   NOT_DAMAGED: "La hidroeléctrica no está dañada.",
   ALREADY_RESEARCHED: "Esa tecnología ya está investigada.",
+  NOT_OFFERED: "Esa carta no está disponible en esta ronda.",
+  NO_CRISIS: "La emergencia solo sirve en una ronda de crisis.",
+  ALREADY_USED: "La emergencia ya se usó en esta ronda.",
   ROUND_IN_PROGRESS: "Solo se construye, mejora o repara entre rondas.",
   GAME_OVER: "La partida terminó; reinicien para jugar otra.",
 } as const;
@@ -62,8 +68,9 @@ export function mountCityGame(options: Readonly<{
   /** Share of the round in progress already played (0..1). */
   elapsed: () => number;
   onChange: () => void;
+  cards?: RoundCardsTargets | null;
 }>): CityMount {
-  const { targets, rules, scenario, bridge, phase, seed, elapsed, onChange } = options;
+  const { targets, rules, scenario, bridge, phase, seed, elapsed, onChange, cards } = options;
   let currentSeed = seed();
   const create = (): CityGame => createCityGame({ rules, seed: currentSeed, scenario: scenario(), bridge, elapsed });
   let game = create();
@@ -79,6 +86,7 @@ export function mountCityGame(options: Readonly<{
     renderCityPanel(targets, createCityPanelViewModel({
       game: game.snapshot(), rules, phase: phase(), roundIndex: bridge().snapshot().physical.roundIndex, outcome: outcome(), seed: currentSeed,
     }));
+    if (cards) renderRoundCards(cards, createRoundCardsViewModel({ game: game.snapshot(), rules, phase: phase() }));
   };
   const act = (id: CityActionId): void => {
     const [kind, name] = id.split("-") as ["build" | "upgrade" | "repair" | "sell" | "research", string];
@@ -90,6 +98,15 @@ export function mountCityGame(options: Readonly<{
     targets.message.textContent = result.ok ? DONE[id] : REASONS[result.reason];
     onChange();
   };
+  const choose = (card: CardId | null): void => {
+    const result = game.chooseCard(card);
+    targets.message.textContent = result.ok
+      ? card === null ? "Jugarán la próxima ronda sin carta." : `Eligieron la carta «${CARD_TEXT[card].title}».`
+      : REASONS[result.reason];
+    onChange();
+  };
+  cards?.options.forEach(({ button }) => { button.addEventListener("click", () => { choose((button.dataset.card ?? null) as CardId | null); }); });
+  cards?.none.addEventListener("click", () => { choose(null); });
   for (const [id, { button }] of Object.entries(targets.actions) as [CityActionId, CityPanelTargets["actions"][CityActionId]][]) {
     button.addEventListener("click", () => { act(id); });
   }

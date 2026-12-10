@@ -503,3 +503,12 @@
   .play-side #city-stats dd { margin-bottom: var(--space-2); }
   .play-side #city-stats dd:not([data-field="last"]) .dash-detail { display: none; }
 }
+
+/* ECO-114 S5: round cards */
+.round-cards { padding: var(--space-5); border: 2px solid var(--warning); background: var(--technical); }
+.round-cards[hidden] { display: none; }
+.round-cards h3 { margin-top: 0; }
+.round-cards-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-3); margin: var(--space-3) 0; }
+.round-card-option { display: grid; gap: var(--space-2); align-content: start; }
+.round-card { min-height: 2.75rem; text-align: left; }
+.round-card[aria-pressed="true"], .round-card-none[aria-pressed="true"] { outline: 3px solid var(--warning); outline-offset: 2px; }
