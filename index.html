@@ -75,6 +75,12 @@
             </div>
             <section id="grid-scene" class="grid-scene" aria-labelledby="grid-scene-title" data-source="none" data-live="false" data-level="none" data-motion="on">
               <h3 id="grid-scene-title">Red eléctrica en vivo</h3>
+              <section id="offer" class="offer" aria-labelledby="offer-title" hidden>
+                <h4 id="offer-title">¡Oferta sorpresa!</h4>
+                <p id="offer-text" role="status" aria-live="polite"></p>
+                <p id="offer-timer" class="dash-detail"></p>
+                <div class="physical-actions"><button type="button" id="offer-accept">Aceptar</button><button type="button" id="offer-reject">Rechazar</button></div>
+              </section>
               <section id="challenge" class="challenge" aria-labelledby="challenge-title" data-status="idle" hidden>
                 <h3 id="challenge-title">Reto</h3>
                 <p id="challenge-prompt" role="status" aria-live="polite"></p>
@@ -218,6 +224,10 @@
                 <div class="round-card-option"><button type="button" id="round-card-1" class="round-card" aria-pressed="false"></button><span id="round-card-1-detail" class="dash-detail"></span></div>
               </div>
               <button type="button" id="round-card-none" class="round-card-none" aria-pressed="true">Sin carta</button>
+            </section>
+            <section id="goals" class="goals" aria-labelledby="goals-title">
+              <h3 id="goals-title">Metas de la partida <span id="goals-summary" class="goals-summary"></span></h3>
+              <ul id="goals-list" class="goals-list"></ul>
             </section>
               <section id="live-readings" class="dash-card" aria-labelledby="live-title" data-status="none">
                 <h3 id="live-title">Lecturas del tablero</h3>

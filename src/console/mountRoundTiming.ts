@@ -5,6 +5,7 @@ import { createChallengeRunner } from "../application/city/challenges";
 import type { ChallengeState } from "../application/city/challenges";
 import { createChallengeViewModel } from "./createChallengeViewModel";
 import { createNarratorViewModel } from "./createNarratorViewModel";
+import { createOfferViewModel } from "./createGameFeelViewModel";
 import { renderChallenge } from "./renderChallenge";
 import type { ChallengeTargets } from "./renderChallenge";
 import { effectiveRoundAt } from "../application/round-session/effectiveRound";
@@ -43,7 +44,7 @@ export function mountRoundTiming(options: Readonly<{
   bridge: () => PhysicalHostBridge;
   scenario: () => PhysicalSessionOptions;
   readManualDecision: () => PhysicalDecision | null;
-  city: Pick<CityMount, "startRound" | "afterRound" | "roll" | "damaged" | "thresholdM3s" | "windowMs" | "objective" | "sceneCity" | "ending" | "accrue" | "render" | "liveMetrics" | "reward" | "emergency" | "crisisNow" | "snapshot" | "outcome" | "rules">;
+  city: Pick<CityMount, "startRound" | "afterRound" | "roll" | "damaged" | "thresholdM3s" | "windowMs" | "objective" | "sceneCity" | "ending" | "accrue" | "render" | "liveMetrics" | "reward" | "emergency" | "crisisNow" | "snapshot" | "outcome" | "rules" | "acceptOffer" | "recordChallenge">;
   challenge?: ChallengeTargets | null;
   seed?: () => number;
   onState: () => void;
@@ -72,10 +73,28 @@ export function mountRoundTiming(options: Readonly<{
       phase: clock.snapshot().phase, outcome: city.outcome(), game: city.snapshot(), rules: city.rules, challenge: banner,
       live: frame?.projection ? city.liveMetrics(frame.projection.record) : null, requestedM3s,
     });
+    const offerBox = offerTargets();
+    if (offerBox !== null) {
+      const phase = clock.snapshot().phase;
+      const offer = createOfferViewModel({ game: city.snapshot(), elapsedMs: challenges.snapshot().elapsedMs, dismissed: offerDismissed, running: phase === "running" || phase === "paused" });
+      offerBox.box.hidden = !offer.visible;
+      if (offerBox.text.textContent !== offer.text) offerBox.text.textContent = offer.text;
+      offerBox.timer.textContent = offer.timer;
+    }
     narrator.box.dataset.mood = speech.mood;
     if (narrator.line.textContent !== speech.text) narrator.line.textContent = speech.text;
   };
   options.challenge?.press.addEventListener("click", () => { pendingPresses += 1; });
+  // ECO-115 S7: surprise offer.
+  let offerDismissed = false;
+  const offerTargets = (): Readonly<{ box: HTMLElement; text: HTMLElement; timer: HTMLElement }> | null => {
+    const box = document.querySelector<HTMLElement>("#offer");
+    const text = document.querySelector<HTMLElement>("#offer-text");
+    const timer = document.querySelector<HTMLElement>("#offer-timer");
+    return box === null || text === null || timer === null ? null : { box, text, timer };
+  };
+  document.querySelector<HTMLButtonElement>("#offer-accept")?.addEventListener("click", () => { city.acceptOffer(); render(); });
+  document.querySelector<HTMLButtonElement>("#offer-reject")?.addEventListener("click", () => { offerDismissed = true; render(); });
   const clock = createRoundClock();
   let timer: number | null = null;
   const deciding = (snapshot: RoundClockSnapshot): boolean => snapshot.phase === "running" || snapshot.phase === "paused";
@@ -162,6 +181,7 @@ export function mountRoundTiming(options: Readonly<{
         if (resultShownMs >= RESULT_MS) challengeResult = null;
       }
       if (done !== null) {
+        city.recordChallenge(done.status === "won");
         challengeResult = done;
         resultShownMs = 0;
         if (done.status === "won" && done.reward.emergency === true) city.emergency();
@@ -182,6 +202,7 @@ export function mountRoundTiming(options: Readonly<{
     city.startRound();
     challenges.startRound(bridge().snapshot().physical.roundIndex, { device: bridge().snapshot().connected, crisis: city.crisisNow() });
     challengeResult = null;
+    offerDismissed = false;
     if (controller.start()) onStart();
   });
   targets.next.addEventListener("click", () => { controller.next(); });

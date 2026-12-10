@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { crisisRounds, rollUnit } from "../src/application/city/cityRisk";
 import { scheduleChallenges } from "../src/application/city/challenges";
+import { drawOffer } from "../src/application/city/gameExtras";
 import { defaultCityRules } from "../src/application/city/cityRules";
 import { mountEntry, nextRound, setupEntryHarness, startRound } from "./physicalConsoleEntryHarness";
 
@@ -193,4 +194,24 @@ it("shows Gotita greeting the group and reacting to a broken turbine (ECO-114 S8
   startRound(element);
   await vi.advanceTimersByTimeAsync(7_000);
   expect(element("#narrator").dataset.mood).toBe("alarm");
+});
+
+it("shows the three side goals and lets the group accept a surprise offer within its 10 s (ECO-115 S4, S7)", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(seedWhere((seed) => drawOffer(seed, 0) === "investor" && rollUnit(seed, 0, 0) >= 0.05));
+  const element = await mountEntry();
+  expect(element("#goals-list").children).toHaveLength(3);
+  expect(element("#goals-summary").textContent).toContain("0 de 3 estrellas");
+  decide(element, 1.5, "discharge");
+  startRound(element);
+  await vi.advanceTimersByTimeAsync(44_000);
+  expect(element("#offer").hidden).toBe(true);
+  await vi.advanceTimersByTimeAsync(2_000);
+  expect(element("#offer").hidden).toBe(false);
+  expect(element("#offer-text").textContent).toContain("inversionista");
+  const before = Number(stat(element, "coins")?.replace(",", "."));
+  element("#offer-accept").dispatchEvent(new Event("click"));
+  expect(element("#city-message").textContent).toBe("Aceptaron la oferta.");
+  expect(Number(stat(element, "coins")?.replace(",", "."))).toBeGreaterThanOrEqual(before + 6);
+  expect(element("#offer").hidden).toBe(true);
 });

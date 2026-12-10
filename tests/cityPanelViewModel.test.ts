@@ -36,7 +36,7 @@ describe("city panel", () => {
   it("shows people, coins, surplus, buildings and the extra demand of the city", () => {
     const model = panel({ coins: 3, surplusKWh: 0.5 });
 
-    expect(model.stats.map(({ id }) => id)).toEqual(["population", "coins", "surplus", "buildings", "demand", "streak"]);
+    expect(model.stats.map(({ id }) => id)).toEqual(["population", "coins", "surplus", "buildings", "demand", "streak", "happy"]);
     expect(model.stats.find(({ id }) => id === "population")?.value).toContain("20");
     expect(model.stats.find(({ id }) => id === "buildings")?.value).toBe("2 viviendas, 1 comercio, 1 industria");
   });

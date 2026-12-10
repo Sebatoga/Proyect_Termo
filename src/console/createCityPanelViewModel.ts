@@ -13,7 +13,7 @@ export const CITY_ACTION_IDS = [
   "sell-surplus", "research-bifacial", "research-kaplan", "research-lithium", "research-smartGrid",
 ] as const;
 export type CityActionId = `build-${BuildingKind}` | `upgrade-${UpgradeKind}` | "repair-hydro" | "sell-surplus" | `research-${ResearchKind}`;
-export type CityStat = Readonly<{ id: "population" | "coins" | "surplus" | "buildings" | "demand" | "streak" | "last" | "seed"; label: string; value: string; detail: string }>;
+export type CityStat = Readonly<{ id: "population" | "coins" | "surplus" | "buildings" | "demand" | "streak" | "happy" | "last" | "seed"; label: string; value: string; detail: string }>;
 export type CityAction = Readonly<{ id: CityActionId; label: string; detail: string; enabled: boolean; reason: string }>;
 export type CityAlert = Readonly<{ level: "crisis" | "damage" | "warning" | "defeat" | "victory" | "incomplete"; text: string }>;
 export type CityPanelViewModel = Readonly<{ stats: readonly CityStat[]; actions: readonly CityAction[]; alert: CityAlert | null }>;
@@ -60,10 +60,14 @@ export function createCityPanelViewModel(input: Readonly<{
     { id: "buildings", label: "Edificios", value: `${plural(city.buildings.residential, "vivienda", "viviendas")}, ${plural(city.buildings.commercial, "comercio", "comercios")}, ${plural(city.buildings.industrial, "industria", "industrias")}`, detail: "Cada edificio nuevo sube la demanda de forma permanente." },
     { id: "demand", label: "Demanda añadida", value: `+${number(extra.criticalKW)} kW críticos, +${number(extra.nonCriticalKW)} kW no críticos`, detail: "Sobre la ciudad inicial." },
     { id: "streak", label: "Rondas fallidas seguidas", value: `${city.failureStreak} de ${rules.failureStreakToLose}`, detail: `Objetivo de cada ronda: cobertura crítica ≥ ${number(rules.objective.criticalCoverage * 100)} % y total ≥ ${number(rules.objective.totalCoverage * 100)} %. Dos seguidas sin cumplirlo pierden la partida.` },
+    {
+      id: "happy", label: "Racha feliz", value: `${game.streak} ${game.streak === 1 ? "ronda" : "rondas"} seguidas`,
+      detail: `Cada ${rules.streakBonus.every} rondas seguidas cumpliendo el objetivo: +${rules.streakBonus.coins} monedas.`,
+    },
     ...(last === null ? [] : [{
       id: "last" as const, label: `Ronda ${last.roundIndex + 1}`,
       value: last.objectiveMet ? "✓ Objetivo cumplido" : "✗ Objetivo no cumplido",
-      detail: `${last.objectiveMet ? `+${number(last.income)} monedas` : "sin monedas"}; +${number(last.surplusKWh)} kWh de excedente; habitantes ${number(last.populationBefore)} → ${number(last.populationAfter)}.`,
+      detail: `${last.objectiveMet ? `+${number(last.income)} monedas` : "sin monedas"}${last.streakBonus > 0 ? ` y +${number(last.streakBonus)} por la racha` : ""}; +${number(last.surplusKWh)} kWh de excedente; habitantes ${number(last.populationBefore)} → ${number(last.populationAfter)}.`,
     }]),
     ...(seed === undefined ? [] : [{
       id: "seed" as const, label: "Semilla de la partida", value: String(seed),
