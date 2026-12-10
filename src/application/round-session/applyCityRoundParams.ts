@@ -9,6 +9,10 @@ export type CityRoundParams = Readonly<{
   hydroEfficiency: number;
   hydroUptimeFraction: number;
   batteryCapacityBonusKWh: number;
+  /** ECO-114: extra ecological flow kept in the river (round card). */
+  ecologicalExtraM3s?: number;
+  /** ECO-114: battery efficiencies after research (lithium). */
+  batteryEfficiency?: Readonly<{ charge: number; discharge: number }>;
 }>;
 
 export function applyCityRoundParams(
@@ -25,9 +29,10 @@ export function applyCityRoundParams(
         criticalDemandKW: city.criticalDemandKW,
         nonCriticalDemandKW: city.nonCriticalDemandKW,
         pv: { ...round.pv, areaM2: city.pvAreaM2, capacityJK: city.pvCapacityJK },
-        hydro: { ...round.hydro, efficiency: city.hydroEfficiency },
+        hydro: { ...round.hydro, efficiency: city.hydroEfficiency, ecologicalMinimumM3s: round.hydro.ecologicalMinimumM3s + (city.ecologicalExtraM3s ?? 0) },
         hydroUptimeFraction: city.hydroUptimeFraction,
         batteryCapacityBonusKWh: city.batteryCapacityBonusKWh,
+        ...(city.batteryEfficiency === undefined ? {} : { batteryEfficiency: city.batteryEfficiency }),
       };
     }),
   };

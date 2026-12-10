@@ -1,4 +1,4 @@
-import type { BuildingKind, CityRules, UpgradeKind } from "./cityRules";
+import type { BuildingKind, CityRules, ResearchKind, UpgradeKind } from "./cityRules";
 
 const round6 = (value: number): number => Math.round(value * 1e6) / 1e6;
 
@@ -8,6 +8,8 @@ export type CityState = Readonly<{
   coins: number;
   surplusKWh: number;
   upgrades: Readonly<Record<UpgradeKind, number>>;
+  /** ECO-114: technologies researched (one-time). */
+  research: Readonly<Record<ResearchKind, boolean>>;
   hydroDamaged: boolean;
   failureStreak: number;
 }>;
@@ -23,6 +25,7 @@ export function createCity(rules: CityRules): CityState {
     coins: rules.initial.coins,
     surplusKWh: rules.initial.surplusKWh,
     upgrades: { pv: 0, hydro: 0, battery: 0 },
+    research: { bifacial: false, kaplan: false, lithium: false, smartGrid: false },
     hydroDamaged: false,
     failureStreak: 0,
   };
@@ -90,5 +93,29 @@ export function closeCityRound(city: CityState, outcome: Readonly<{ objectiveMet
     city: { ...city, surplusKWh, population: Math.floor(city.population * (1 - rules.populationLossFraction)), failureStreak },
     status: failureStreak >= rules.failureStreakToLose ? "defeat" : "running",
     income: 0,
+  };
+}
+
+/** ECO-114 market: sell one lot of surplus energy to the neighbouring city. */
+export function sellSurplus(city: CityState, rules: CityRules): CityResult<"INSUFFICIENT_SURPLUS"> {
+  const { lotKWh, coinsPerLot } = rules.market;
+  if (city.surplusKWh + 1e-9 < lotKWh) return { ok: false, reason: "INSUFFICIENT_SURPLUS" };
+  return { ok: true, city: { ...city, surplusKWh: round6(Math.max(0, city.surplusKWh - lotKWh)), coins: round6(city.coins + coinsPerLot) } };
+}
+
+/** ECO-114 research: unlock a technology once, paid with coins. */
+export function researchTechnology(city: CityState, kind: ResearchKind, rules: CityRules): CityResult<"INSUFFICIENT_COINS" | "ALREADY_RESEARCHED"> {
+  if (city.research[kind]) return { ok: false, reason: "ALREADY_RESEARCHED" };
+  const { cost } = rules.research[kind];
+  if (city.coins < cost) return { ok: false, reason: "INSUFFICIENT_COINS" };
+  return { ok: true, city: { ...city, coins: round6(city.coins - cost), research: { ...city.research, [kind]: true } } };
+}
+
+/** ECO-114 rewards and penalties from challenges and citizen requests (never below zero). */
+export function applyReward(city: CityState, reward: Readonly<{ coins?: number; population?: number }>): CityState {
+  return {
+    ...city,
+    coins: round6(Math.max(0, city.coins + (reward.coins ?? 0))),
+    population: Math.max(0, city.population + (reward.population ?? 0)),
   };
 }

@@ -1,6 +1,12 @@
 import type { PhysicalHostBridge, PhysicalRoundProjection } from "../application/round-session/createPhysicalHostBridge";
 import type { PhysicalDecision, PhysicalRoundScenario, PhysicalSessionOptions } from "../application/round-session/createPhysicalRoundSession";
 import { createRoundClock } from "../application/round-session/createRoundClock";
+import { createChallengeRunner } from "../application/city/challenges";
+import type { ChallengeState } from "../application/city/challenges";
+import { createChallengeViewModel } from "./createChallengeViewModel";
+import { createNarratorViewModel } from "./createNarratorViewModel";
+import { renderChallenge } from "./renderChallenge";
+import type { ChallengeTargets } from "./renderChallenge";
 import { effectiveRoundAt } from "../application/round-session/effectiveRound";
 import type { RoundClockPauseReason, RoundClockPhase, RoundClockSnapshot } from "../application/round-session/createRoundClock";
 import { createGridSceneViewModel } from "./createGridSceneViewModel";
@@ -37,11 +43,39 @@ export function mountRoundTiming(options: Readonly<{
   bridge: () => PhysicalHostBridge;
   scenario: () => PhysicalSessionOptions;
   readManualDecision: () => PhysicalDecision | null;
-  city: Pick<CityMount, "startRound" | "afterRound" | "roll" | "damaged" | "thresholdM3s" | "windowMs" | "objective" | "sceneCity" | "ending" | "accrue" | "render">;
+  city: Pick<CityMount, "startRound" | "afterRound" | "roll" | "damaged" | "thresholdM3s" | "windowMs" | "objective" | "sceneCity" | "ending" | "accrue" | "render" | "liveMetrics" | "reward" | "emergency" | "crisisNow" | "snapshot" | "outcome" | "rules">;
+  challenge?: ChallengeTargets | null;
+  seed?: () => number;
   onState: () => void;
   onStart: () => void;
 }>): RoundTiming {
   const { targets, scene, bridge, scenario, readManualDecision, city, onState, onStart } = options;
+  // ECO-114: live challenges.
+  const challenges = createChallengeRunner(options.seed ?? (() => 0));
+  let challengeResult: ChallengeState | null = null;
+  let resultShownMs = 0;
+  let pendingPresses = 0;
+  const RESULT_MS = 5_000;
+  const narratorTarget = (): Readonly<{ box: HTMLElement; line: HTMLElement }> | null => {
+    const box = document.querySelector<HTMLElement>("#narrator");
+    const line = document.querySelector<HTMLElement>("#narrator-line");
+    return box === null || line === null ? null : { box, line };
+  };
+  const renderChallengeBanner = (frame: DecisionFrame | null): void => {
+    const { active } = challenges.snapshot();
+    const requestedM3s = frame?.projection?.record.decision.requestedM3s ?? null;
+    const banner = createChallengeViewModel({ active, result: challengeResult, requestedM3s, device: bridge().snapshot().connected });
+    if (options.challenge) renderChallenge(options.challenge, banner);
+    const narrator = narratorTarget();
+    if (narrator === null) return;
+    const speech = createNarratorViewModel({
+      phase: clock.snapshot().phase, outcome: city.outcome(), game: city.snapshot(), rules: city.rules, challenge: banner,
+      live: frame?.projection ? city.liveMetrics(frame.projection.record) : null, requestedM3s,
+    });
+    narrator.box.dataset.mood = speech.mood;
+    if (narrator.line.textContent !== speech.text) narrator.line.textContent = speech.text;
+  };
+  options.challenge?.press.addEventListener("click", () => { pendingPresses += 1; });
   const clock = createRoundClock();
   let timer: number | null = null;
   const deciding = (snapshot: RoundClockSnapshot): boolean => snapshot.phase === "running" || snapshot.phase === "paused";
@@ -97,6 +131,7 @@ export function mountRoundTiming(options: Readonly<{
       : createRoundProjectionViewModel({ projection: frame.projection, round: frame.round, reason: frame.reason, city: { objective: city.objective } }));
     const model = sceneModel(frame);
     if (model !== null) renderGridScene(scene, model);
+    renderChallengeBanner(frame);
   };
   const syncTimer = (): void => {
     const active = deciding(clock.snapshot());
@@ -110,11 +145,33 @@ export function mountRoundTiming(options: Readonly<{
     clock, now: () => performance.now(), bridge, readManualDecision, afterRound: city.afterRound,
     hydroWatch: { requestedM3s, thresholdM3s: city.thresholdM3s, windowMs: city.windowMs, evaluate: city.roll, onDamaged: city.damaged },
     onRunningTick(fraction) {
-      const projection = decisionFrame()?.projection;
+      const projection = decisionFrame()?.projection ?? null;
       if (projection) city.accrue(fraction, projection.record);
+      const dtMs = fraction * clock.snapshot().durationMs;
+      const conditions = projection?.conditions ?? null;
+      const reading = {
+        lightHigh: conditions === null ? null : conditions.irradianceWm2 >= 1000,
+        temperatureC: conditions === null ? null : conditions.airC,
+        requestedM3s: projection?.record.decision.requestedM3s ?? null,
+        batteryMode: projection?.record.decision.batteryMode ?? null,
+      };
+      const done = challenges.tick(dtMs, reading, projection === null ? null : city.liveMetrics(projection.record), pendingPresses);
+      pendingPresses = 0;
+      if (challengeResult !== null) {
+        resultShownMs += dtMs;
+        if (resultShownMs >= RESULT_MS) challengeResult = null;
+      }
+      if (done !== null) {
+        challengeResult = done;
+        resultShownMs = 0;
+        if (done.status === "won" && done.reward.emergency === true) city.emergency();
+        else if (done.reward.coins !== undefined || done.reward.population !== undefined) city.reward(done.reward);
+      }
     },
     onChange(kind) {
       syncTimer();
+      const { phase } = clock.snapshot();
+      if (phase !== "running" && phase !== "paused") { challenges.endRound(); if (phase !== "review") challengeResult = null; }
       if (kind === "state") onState();
       else city.render();
       render();
@@ -123,6 +180,8 @@ export function mountRoundTiming(options: Readonly<{
   targets.start.addEventListener("click", () => {
     if (clock.snapshot().phase !== "ready") return;
     city.startRound();
+    challenges.startRound(bridge().snapshot().physical.roundIndex, { device: bridge().snapshot().connected, crisis: city.crisisNow() });
+    challengeResult = null;
     if (controller.start()) onStart();
   });
   targets.next.addEventListener("click", () => { controller.next(); });

@@ -16,7 +16,7 @@ const panel = (patch: Partial<CityState> = {}, options: PanelOptions = {}) =>
   createCityPanelViewModel({
     game: {
       city: { ...createCity(rules), ...patch }, status: options.status ?? "running", crisisRounds: options.crisisRounds ?? [], plan: null,
-      lastClose: options.closes?.at(-1) ?? null, closes: options.closes ?? [],
+      lastClose: options.closes?.at(-1) ?? null, closes: options.closes ?? [], pendingCard: null, offeredCards: [],
     },
     rules, phase: options.phase ?? "ready", roundIndex: options.roundIndex ?? 0,
     ...(options.outcome === undefined ? {} : { outcome: options.outcome }),

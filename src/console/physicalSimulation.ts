@@ -17,6 +17,8 @@ import type { PhysicalDecision } from "../application/round-session/createPhysic
 import { defaultCityRules } from "../application/city/cityRules";
 import { mountCityGame } from "./mountCityGame";
 import { chooseSeed } from "./gameSeed";
+import { collectRoundCardsTargets } from "./renderRoundCards";
+import { collectChallengeTargets } from "./renderChallenge";
 import { mountRoundTiming } from "./mountRoundTiming";
 import { collectCityPanelTargets } from "./renderCityPanel";
 import { collectGridSceneTargets } from "./renderGridScene";
@@ -161,13 +163,16 @@ export function mountPhysicalSimulation(root: HTMLElement): PrimaryGame {
     city.reset();
     render(bridge.snapshot());
   });
+  const cardTargets = collectRoundCardsTargets(root);
   const city = mountCityGame({
     targets: cityTargets, rules: defaultCityRules, scenario: () => difficulty.scenario(), bridge: () => bridge,
-    phase: () => timing.phase(), elapsed: () => timing.elapsedFraction(), seed: () => chooseSeed(typeof location === "undefined" ? "" : location.search, Date.now()), onChange: () => render(bridge.snapshot()),
+    phase: () => timing.phase(), elapsed: () => timing.elapsedFraction(), cards: cardTargets, seed: () => chooseSeed(typeof location === "undefined" ? "" : location.search, Date.now()), onChange: () => render(bridge.snapshot()),
   });
+  const challengeTargets = collectChallengeTargets(root);
   const timing = mountRoundTiming({
     targets: timingTargets, scene: sceneTargets, bridge: () => bridge, scenario: () => difficulty.scenario(), readManualDecision,
     city, onState: () => render(bridge.snapshot()), onStart: () => difficulty.lock(),
+    challenge: challengeTargets, seed: () => city.seed(),
   });
   const restart = (): void => {
     clearFormError();

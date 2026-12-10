@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { crisisRounds } from "../src/application/city/cityRisk";
+import { crisisRounds, drawCards } from "../src/application/city/cityRisk";
 import { defaultCityRules } from "../src/application/city/cityRules";
 import { getPhysicalScenario } from "../src/console/physicalScenario";
 import { mountEntry, nextRound, setupEntryHarness, startRound } from "./physicalConsoleEntryHarness";
@@ -115,4 +115,20 @@ it("shows a better solar array once it is upgraded and pops in a home built mid-
   element("#city-action-build-residential").dispatchEvent(new Event("click"));
   const homes = element("#scene-city").children.filter((group) => group.getAttribute("data-type") === "residential");
   expect(homes.at(-1)?.getAttribute("data-new")).toBe("true");
+});
+
+it("lets the group choose a round card before starting and applies it to the round (ECO-114 S5)", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(seedWhere((seed) => drawCards(seed, 0).includes("protected-river")));
+  const element = await mountEntry();
+  expect(element("#round-cards").hidden).toBe(false);
+  const index = element("#round-card-0").dataset.card === "protected-river" ? 0 : 1;
+  element(`#round-card-${index}`).dispatchEvent(new Event("click"));
+  expect(element("#city-message").textContent).toBe("Eligieron la carta «Río protegido».");
+  expect(element(`#round-card-${index}`).getAttribute("aria-pressed")).toBe("true");
+
+  decide(element, 3, "auto");
+  startRound(element);
+  expect(element("#round-cards").hidden).toBe(true);
+  expect(projectionRow(element, "flow")?.textContent).toContain("cauce 1,5 m³/s");
 });

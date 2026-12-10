@@ -18,6 +18,8 @@ export type PhysicalRoundScenario = Readonly<{
   nonCriticalServiceFraction?: number;
   hydroUptimeFraction?: number;
   batteryCapacityBonusKWh?: number;
+  /** Battery efficiencies for this round (research), replacing the scenario values. */
+  batteryEfficiency?: Readonly<{ charge: number; discharge: number }>;
   dtS: number;
 }>;
 export type PhysicalDecision = Readonly<{ requestedM3s: number; batteryMode: BatteryDispatchInput["mode"] }>;
@@ -99,7 +101,10 @@ export function createPhysicalRoundSession(options: PhysicalSessionOptions): Phy
       const dispatch = dispatchBattery({
         generationKW: generation.hydro.powerKW + generation.pv.powerKW,
         criticalDemandKW: round.criticalDemandKW, nonCriticalDemandKW: round.nonCriticalDemandKW * (round.nonCriticalServiceFraction ?? 1),
-        dtS: round.dtS, mode: decision.batteryMode, battery: { ...battery, capacityKWh: battery.capacityKWh + (round.batteryCapacityBonusKWh ?? 0), energyKWh: state.batteryEnergyKWh },
+        dtS: round.dtS, mode: decision.batteryMode, battery: {
+          ...battery, capacityKWh: battery.capacityKWh + (round.batteryCapacityBonusKWh ?? 0), energyKWh: state.batteryEnergyKWh,
+          ...(round.batteryEfficiency === undefined ? {} : { chargeEfficiency: round.batteryEfficiency.charge, dischargeEfficiency: round.batteryEfficiency.discharge }),
+        },
       });
       if (!dispatch.ok) return reject("battery", dispatch.reason);
       const dtH = round.dtS / 3600;
