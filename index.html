@@ -60,6 +60,14 @@
                 <button type="button" id="round-next" hidden>Siguiente ronda</button>
               </div>
             </section>
+            <section id="challenge" class="challenge" aria-labelledby="challenge-title" data-status="idle" hidden>
+              <h3 id="challenge-title">Reto</h3>
+              <p id="challenge-prompt" role="status" aria-live="polite"></p>
+              <div class="challenge-bar" aria-hidden="true"><span id="challenge-progress"></span></div>
+              <div id="challenge-gauge" class="challenge-gauge" aria-hidden="true" hidden><span id="challenge-target" class="gauge-target"></span><span id="challenge-current" class="gauge-current"></span></div>
+              <p id="challenge-detail" class="dash-detail"></p>
+              <button type="button" id="challenge-press" hidden>🚨 Arrancar reserva</button>
+            </section>
             <section id="grid-scene" class="grid-scene" aria-labelledby="grid-scene-title" data-source="none" data-live="false" data-level="none" data-motion="on">
               <h3 id="grid-scene-title">Red eléctrica en vivo</h3>
               <svg viewBox="0 0 720 320" role="img" aria-labelledby="grid-scene-title scene-caption" focusable="false">

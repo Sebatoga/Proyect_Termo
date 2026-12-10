@@ -4,6 +4,7 @@ import { rollHydroDamage } from "../application/city/cityRisk";
 import { resolveCityGameOutcome } from "../application/city/resolveCityGameOutcome";
 import type { CityGameOutcome } from "../application/city/resolveCityGameOutcome";
 import type { HydroDamageRoll } from "../application/city/cityRisk";
+import type { ChallengeLive } from "../application/city/challenges";
 import type { BuildingKind, CityRules, UpgradeKind, ResearchKind, CardId } from "../application/city/cityRules";
 import type { PhysicalHostBridge } from "../application/round-session/createPhysicalHostBridge";
 import type { PhysicalRoundRecord, PhysicalSessionOptions } from "../application/round-session/createPhysicalRoundSession";
@@ -32,6 +33,11 @@ export type CityMount = Readonly<{
   seed: () => number;
   snapshot: () => CityGameSnapshot;
   outcome: () => CityGameOutcome;
+  /** ECO-114: live metrics for challenges, rewards and the crisis emergency. */
+  liveMetrics: (record: PhysicalRoundRecord) => ChallengeLive | null;
+  reward: (reward: Readonly<{ coins?: number; population?: number }>) => void;
+  emergency: () => boolean;
+  crisisNow: () => boolean;
   /** Live earnings for this share of the round, from the live projection. */
   accrue: (fraction: number, record: PhysicalRoundRecord) => void;
   render: () => void;
@@ -143,6 +149,22 @@ export function mountCityGame(options: Readonly<{
     snapshot: () => game.snapshot(),
     outcome,
     accrue: (fraction, record) => { game.accrue(fraction, record); },
+    liveMetrics(record) {
+      const plan = game.snapshot().plan;
+      if (plan === null) return null;
+      const { criticalDemandKW, nonCriticalDemandKW } = plan.params;
+      const { criticalServedKW, nonCriticalServedKW, soc } = record.dispatch;
+      const total = criticalDemandKW + nonCriticalDemandKW;
+      const criticalCoverage = criticalDemandKW > 0 ? criticalServedKW / criticalDemandKW : 1;
+      const totalCoverage = total > 0 ? (criticalServedKW + nonCriticalServedKW) / total : 1;
+      return {
+        criticalCoverage, totalCoverage, soc,
+        objectiveMet: criticalCoverage >= rules.objective.criticalCoverage - 1e-9 && totalCoverage >= rules.objective.totalCoverage - 1e-9,
+      };
+    },
+    reward(reward) { game.reward(reward); onChange(); },
+    emergency() { const ok = game.emergency().ok; onChange(); return ok; },
+    crisisNow: () => game.snapshot().plan?.crisis === true,
     render,
     reset() {
       currentSeed = seed();

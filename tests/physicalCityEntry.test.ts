@@ -1,5 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { crisisRounds, rollUnit } from "../src/application/city/cityRisk";
+import { scheduleChallenges } from "../src/application/city/challenges";
 import { defaultCityRules } from "../src/application/city/cityRules";
 import { mountEntry, nextRound, setupEntryHarness, startRound } from "./physicalConsoleEntryHarness";
 
@@ -116,15 +117,15 @@ it("earns coins while the clock runs and lets the group act mid-round (ECO-113 S
   await vi.advanceTimersByTimeAsync(70_000);
   const late = Number(stat(element, "coins")?.replace(",", "."));
   expect(late).toBeGreaterThan(early);
-  expect(late).toBeLessThan(8);
   expect(element("#round-clock").dataset.phase).toBe("running");
   expect(element("#city-action-upgrade-battery").disabled).toBe(false);
   element("#city-action-upgrade-battery").dispatchEvent(new Event("click"));
   expect(element("#city-message").textContent).toBe("Mejoraron la batería.");
 
+  const afterUpgrade = Number(stat(element, "coins")?.replace(",", "."));
   element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
-  // The close settles the rest of the round: 8 coins in all, minus the 4 spent.
-  expect(stat(element, "coins")).toBe("4");
+  // The close settles the rest of the round (exact totals are pinned in cityRealtime.test.ts).
+  expect(Number(stat(element, "coins")?.replace(",", "."))).toBeGreaterThan(afterUpgrade);
 });
 
 it("sells surplus to the neighbour city and shows a researched technology on the scene (ECO-114 S6, S7)", async () => {
@@ -143,4 +144,41 @@ it("sells surplus to the neighbour city and shows a researched technology on the
   expect(stat(element, "coins")).toBe("1");
   expect(element("#grid-scene").dataset.researchBifacial).toBe("true");
   expect(element("#city-action-research-bifacial").disabled).toBe(true);
+});
+
+it("runs a live citizen request during the round and pays its reward (ECO-114 S4)", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(seedWhere((seed) => scheduleChallenges(seed, 0, { device: false, crisis: false })[0]?.kind === "factory" && rollUnit(seed, 0, 0) >= 0.05));
+  const element = await mountEntry();
+  decide(element, 1.5, "discharge");
+  startRound(element);
+  await vi.advanceTimersByTimeAsync(10_000);
+  expect(element("#challenge").hidden).toBe(true);
+
+  await vi.advanceTimersByTimeAsync(11_000);
+  expect(element("#challenge").hidden).toBe(false);
+  expect(element("#challenge-title").textContent).toBe("🏭 Pedido de la fábrica");
+  const before = Number(stat(element, "coins")?.replace(",", "."));
+
+  await vi.advanceTimersByTimeAsync(16_000);
+  expect(element("#challenge").dataset.status).toBe("won");
+  expect(element("#challenge-detail").textContent).toContain("+4 monedas");
+  expect(Number(stat(element, "coins")?.replace(",", "."))).toBeGreaterThan(before + 3.9);
+});
+
+it("lets the group launch the crisis emergency with the on-screen button (ECO-114 S3)", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(seedWhere((seed) => crisisRounds(seed, defaultCityRules).includes(1) && rollUnit(seed, 0, 0) >= 0.05 && rollUnit(seed, 1, 0) >= 0.05));
+  const element = await mountEntry();
+  decide(element, 1.5, "discharge");
+  closeRound(element);
+  nextRound(element);
+  startRound(element);
+  await vi.advanceTimersByTimeAsync(66_000);
+  expect(element("#challenge-title").textContent).toBe("🚨 ¡Emergencia de crisis!");
+  expect(element("#challenge-press").hidden).toBe(false);
+  for (let press = 0; press < 3; press += 1) element("#challenge-press").dispatchEvent(new Event("click"));
+  await vi.advanceTimersByTimeAsync(500);
+  expect(element("#challenge").dataset.status).toBe("won");
+  expect(element("#challenge-detail").textContent).toContain("Reserva activada");
 });
