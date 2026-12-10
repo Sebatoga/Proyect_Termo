@@ -91,7 +91,7 @@ export function mountCityGame(options: Readonly<{
   return {
     startRound() { game.planRound(); },
     afterRound() { return game.closeRound().status === "defeat"; },
-    roll: (input) => rollHydroDamage({ seed: currentSeed, roundIndex: bridge().snapshot().physical.roundIndex, ...input }, rules),
+    roll: (input) => rollHydroDamage({ seed: currentSeed, roundIndex: bridge().snapshot().physical.roundIndex, riskFactor: game.riskFactor(), ...input }, rules),
     damaged(uptimeFraction) {
       game.damageHydro(uptimeFraction);
       onChange();

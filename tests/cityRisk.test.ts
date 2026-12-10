@@ -100,3 +100,11 @@ describe("round energy objective", () => {
     expect(roundObjectiveMet({ criticalServedKW: 0, criticalDemandKW: 0, totalServedKW: 0, totalDemandKW: 0 }, rules)).toBe(true);
   });
 });
+
+describe("damage risk factor (ECO-114 cards and research)", () => {
+  it("halves the turbine damage risk with a factor of 0.5", () => {
+    const full = rollHydroDamage({ seed: 1, roundIndex: 0, requestedM3s: 3, sustainedMs: 6_000 }, rules);
+    const half = rollHydroDamage({ seed: 1, roundIndex: 0, requestedM3s: 3, sustainedMs: 6_000, riskFactor: 0.5 }, rules);
+    expect(half.risk).toBeCloseTo(full.risk / 2, 12);
+  });
+});

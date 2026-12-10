@@ -1,4 +1,5 @@
-import type { CityRules } from "./cityRules";
+import { CARD_IDS } from "./cityRules";
+import type { CardId, CityRules } from "./cityRules";
 
 const TOLERANCE = 1e-9;
 
@@ -31,10 +32,10 @@ export function hydroDamageRisk(load: number, rules: CityRules): number {
 export type HydroDamageRoll = Readonly<{ rolled: boolean; damaged: boolean; risk: number; roll: number | null }>;
 
 export function rollHydroDamage(
-  input: Readonly<{ seed: number; roundIndex: number; requestedM3s: number; sustainedMs: number; survivedRisk?: number; escalation?: number }>,
+  input: Readonly<{ seed: number; roundIndex: number; requestedM3s: number; sustainedMs: number; survivedRisk?: number; escalation?: number; riskFactor?: number }>,
   rules: CityRules,
 ): HydroDamageRoll {
-  const risk = hydroDamageRisk(input.requestedM3s / rules.damage.nominalM3s, rules);
+  const risk = hydroDamageRisk(input.requestedM3s / rules.damage.nominalM3s, rules) * Math.min(1, Math.max(0, input.riskFactor ?? 1));
   const survived = input.survivedRisk ?? 0;
   if (input.sustainedMs < rules.damage.sustainedMs || risk <= survived + TOLERANCE) return { rolled: false, damaged: false, risk, roll: null };
   const roll = rollUnit(input.seed, input.roundIndex, input.escalation ?? 0);
@@ -61,4 +62,12 @@ export function roundObjectiveMet(
     demandKW <= 0 || servedKW / demandKW >= threshold - TOLERANCE;
   return covers(served.criticalServedKW, served.criticalDemandKW, rules.objective.criticalCoverage)
     && covers(served.totalServedKW, served.totalDemandKW, rules.objective.totalCoverage);
+}
+
+/** ECO-114: the two different round cards offered before a round, reproducible from the seed. */
+export function drawCards(seed: number, roundIndex: number): readonly CardId[] {
+  const pool = [...CARD_IDS];
+  const first = pool.splice(Math.floor(rollUnit(seed, roundIndex, 50) * pool.length), 1);
+  const second = pool.splice(Math.floor(rollUnit(seed, roundIndex, 51) * pool.length), 1);
+  return [...first, ...second];
 }
