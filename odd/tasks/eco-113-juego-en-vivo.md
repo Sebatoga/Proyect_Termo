@@ -1,6 +1,6 @@
 # ECO-113 — Juego en vivo: distribución, economía en tiempo real y escena animada
 
-- **Estado:** EN CURSO (2026-12-09). Rama `feat/eco-113-live-play` (apilada sobre `docs/game-manual-print`, PR #6). Runner: Vitest + `tsc`.
+- **Estado:** IMPLEMENTADA EN SOFTWARE (2026-12-09); falta revisión humana de UX/juego. Rama `feat/eco-113-live-play` (apilada sobre `docs/game-manual-print`, PR #6). Runner: Vitest + `tsc`.
 - **Alcance:** consola local; valores de juego provisionales; sin cambios en valores impresos del póster.
 
 ## Specs (pedido del usuario, 2026-12-09, citado)
@@ -20,11 +20,12 @@
 
 | ID | Specs | Ruta | Estado | Evidencia |
 |---|---|---|---|---|
-| T1 distribución de juego en dos columnas | S1 | inline | PENDIENTE | |
-| T2 economía y acciones en tiempo real | S2 | inline | PENDIENTE | |
-| T3 escena animada con mejoras visibles | S3, S4 | inline | PENDIENTE | |
-| T4 pruebas, balance, navegador, docs | S1–S4 | inline | PENDIENTE | |
+| T1 distribución de juego en dos columnas | S1 | inline | HECHA | 68c4e9c |
+| T2 economía y acciones en tiempo real | S2 | inline | HECHA | 3299781 |
+| T3 escena animada con mejoras visibles | S3, S4 | inline | HECHA | ce55073 |
+| T4 pruebas, balance, navegador, docs | S1–S4 | inline | HECHA | evidencias/ECO-113 |
 
 ## Log
 
 - **L1** (2026-12-09, usuario, literal): «esta bien la ultima implementación que se le hizo al proyecto uno de los primcipales problemas que veo es la distribución de la pagina porque la parte donde esta la red electrica en vivo si yo quiero contruir una casa o alguna mejora tengo que bajar y pierdo de vista la red electrica en vivo, aparte las lecturas del tablero tambien quedan muy lejores, la idea es que a la hora de jugar pueda ver todo con una mejor distribución de la imagen. Una de las mejoras que puedes implementar al juego es que la ganancia de dinero y las mejoras se puedan realizar en tiempo real, no que toque esperar hasta el final de cada ronda. Tambien necesito que la animación sea un poco mas desarrollada y que cuando se haga una mejora por ejemplo de los paneles solares la animación cambie y se vea un panel solar mejor. Aparte que la annimación no sean cubos estaticos sino que tenga movimiento la animación que se vea mas vivo como si estuviera en un juego»
+- **L2** (2026-12-09) T1–T4 hechos; typecheck, Vitest 453/453, build, smoke y contraste PASS; balance intacto; navegador: monedas en vivo 0 → 0,53 en 8 s, cierre en 8, mejora FV visible. Evidencia `evidencias/ECO-113/ECO113-1-juego-en-vivo-2026-12-09.md`.

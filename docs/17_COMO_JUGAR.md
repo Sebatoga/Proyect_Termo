@@ -166,12 +166,14 @@ resultados validados) y están en `src/application/city/cityRules.ts`.
 
 - **Objetivo energético de cada ronda:** cobertura crítica ≥ 80 % y total ≥ 70 % de la
   demanda efectiva de esa ronda; lo recortado por la prioridad cuenta como no atendido.
-- **Ronda fallida:** la población baja un 25 % y la ronda no paga monedas. **Dos rondas
+- **Ronda fallida:** la población baja un 25 % y no se paga el resto de la ronda. **Dos rondas
   fallidas seguidas** terminan la partida en derrota en ese momento.
-- **Ronda cumplida:** comercio (3) e industria (5) pagan monedas en proporción a los
-  trabajadores (6 y 8 empleos); la población crece 4 hasta la capacidad de las viviendas
-  (10 por vivienda).
-- **Construir** (solo entre rondas) cuesta energía excedente: la energía de la ronda que no
+- **Monedas en vivo (ECO-113):** comercio (3) e industria (5) pagan por ronda en proporción a
+  los trabajadores (6 y 8 empleos). Mientras corre el reloj se ganan segundo a segundo si la
+  proyección cumple el objetivo, igual que el excedente; al cerrar se liquida el resto de la
+  ronda con el resultado guardado. Una ronda cumplida hace crecer la población 4 hasta la
+  capacidad de las viviendas (10 por vivienda).
+- **Construir** (en cualquier momento; con el reloj corriendo, la demanda nueva cuenta para esa ronda) cuesta energía excedente: la energía de la ronda que no
   se atendió ni se guardó en la batería. Vivienda 0,3 kWh (+3 kW críticos), comercio 0,5 kWh
   (+5 kW no críticos), industria 0,8 kWh (+8 kW no críticos); la demanda añadida es permanente.
 - **Mejoras** (monedas, nivel máximo 3): fotovoltaica +25 % de área (5), hidroeléctrica +5
