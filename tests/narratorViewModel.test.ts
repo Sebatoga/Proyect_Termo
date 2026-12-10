@@ -34,4 +34,11 @@ describe("Gotita the narrator (ECO-114 S8)", () => {
     expect(talk({ outcome: { status: "victory", cause: "scorecard", roundsResolved: 6 } })).toMatchObject({ mood: "celebrate" });
     expect(talk({ outcome: { status: "defeat", cause: "exodus", roundsResolved: 2 } })).toMatchObject({ mood: "sad" });
   });
+
+  it("sends the small Gotita to the place it talks about", () => {
+    expect(talk({ requestedM3s: 3 }).anchor).toBe("turbine");
+    expect(talk({ live: { criticalCoverage: 0.5, totalCoverage: 0.4, soc: 0.8, objectiveMet: false } }).anchor).toBe("city");
+    expect(talk({ live: { criticalCoverage: 1, totalCoverage: 1, soc: 0.1, objectiveMet: true } }).anchor).toBe("battery");
+    expect(talk({ phase: "ready" }).anchor).toBe("river");
+  });
 });

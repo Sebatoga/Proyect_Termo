@@ -577,11 +577,12 @@
 
 /* ECO-115 S1: a city without power goes dark and smokes; light returns in cascade. */
 .scene-building .scene-windows { transition: fill 240ms steps(2), opacity 240ms steps(2); transition-delay: calc(var(--i, 0) * 110ms); }
-.scene-building[data-lit="false"] .scene-windows { fill: #000000; opacity: 0.9; transition-delay: 0ms; }
-.scene-building[data-lit="false"] .scene-building-body { filter: brightness(0.55); }
+.grid-scene:not([data-source="none"]) .scene-building[data-lit="false"] .scene-windows { fill: #000000; opacity: 0.9; transition-delay: 0ms; }
+.grid-scene:not([data-source="none"]) .scene-building[data-lit="false"] .scene-building-body { filter: brightness(0.55); }
+.grid-scene[data-source="none"] .scene-nopower { display: none; }
 .dark-puff { fill: #5f574f; opacity: 0; transform-box: fill-box; transform-origin: center; }
 @keyframes dark-smoke { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 0.8; } 100% { transform: translate(-4px, -22px) scale(2); opacity: 0; } }
-.scene-building[data-lit="false"]:not([data-fresh="true"]) .dark-puff { animation: dark-smoke 2.4s linear infinite; animation-delay: var(--puff, 0s); }
+.grid-scene:not([data-source="none"]) .scene-building[data-lit="false"]:not([data-fresh="true"]) .dark-puff { animation: dark-smoke 2.4s linear infinite; animation-delay: var(--puff, 0s); }
 
 /* ECO-115 S2: floating numbers */
 .scene-stage { position: relative; }

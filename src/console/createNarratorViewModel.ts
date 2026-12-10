@@ -31,9 +31,10 @@ const CHALLENGE_ANCHOR = { cloud: "sun", sun: "sun", heat: "city", pulse: "turbi
 function anchorFor(input: Parameters<typeof createNarratorViewModel>[0], text: string): NarratorAnchor {
   if (input.challenge.kind !== null) return CHALLENGE_ANCHOR[input.challenge.kind];
   if (/turbina/.test(text)) return "turbine";
+  if (/objetivo|Crisis|gente|misión/.test(text)) return "city";
   if (/batería/.test(text)) return "battery";
   if (/investigar/.test(text)) return "sun";
-  if (/ciudad|Crisis|gente|objetivo|excedente/.test(text)) return "city";
+  if (/ciudad|excedente/.test(text)) return "city";
   return "river";
 }
 
