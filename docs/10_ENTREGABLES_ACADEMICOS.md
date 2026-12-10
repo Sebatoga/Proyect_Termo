@@ -26,6 +26,8 @@ realizan en el cierre del MVP, antes de presentar.
 ## Póster — estructura propuesta
 Título + integrantes + objetivos → contexto ambiental → arquitectura en bloques → 3–4 modelos y unidades → escenarios → gráficos comparación referencia/programa/error → evidencia de validación final del MVP → conclusiones y limitaciones → QR al repositorio/demo **si está disponible**. No sustituirla por checks de desarrollo.
 
+Evidencias de la sustentación final (comparación esperado/obtenido, operación y seguridad del stand, aportes individuales): [24_EVIDENCIAS_SUSTENTACION.md](24_EVIDENCIAS_SUSTENTACION.md).
+
 ## Asignación del equipo (rellenar)
 | Rol | Responsable | Entregables |
 |---|---|---|
