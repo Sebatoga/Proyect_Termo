@@ -6,9 +6,9 @@ import type { ChallengeViewModel } from "../src/console/createChallengeViewModel
 import { createNarratorViewModel } from "../src/console/createNarratorViewModel";
 
 const game = (patch: Partial<CityGameSnapshot> = {}): CityGameSnapshot => ({
-  city: createCity(rules), status: "running", crisisRounds: [], plan: null, lastClose: null, closes: [], pendingCard: null, offeredCards: [], ...patch,
+  city: createCity(rules), status: "running", crisisRounds: [], plan: null, lastClose: null, closes: [], pendingCard: null, offeredCards: [], stats: { homesBuilt: 0, soldKWh: 0, damages: 0, research: 0, challengesWon: 0, bestStreak: 0, population: 20, finished: false }, goals: [], streak: 0, offer: null, battery: { sellableKWh: 0, soldKWh: 0 }, ...patch,
 });
-const idle: ChallengeViewModel = { visible: false, status: "idle", title: "", prompt: "", progress: 0, detail: "", gauge: null, pressVisible: false };
+const idle: ChallengeViewModel = { visible: false, kind: null, status: "idle", title: "", prompt: "", progress: 0, detail: "", gauge: null, pressVisible: false };
 const running = { status: "running", cause: null, roundsResolved: 0 } as const;
 const talk = (patch: Partial<Parameters<typeof createNarratorViewModel>[0]> = {}) => createNarratorViewModel({
   phase: "running", outcome: running, game: game(), rules, challenge: idle, live: { criticalCoverage: 1, totalCoverage: 1, soc: 0.8, objectiveMet: true }, requestedM3s: 1.5, ...patch,
@@ -33,5 +33,12 @@ describe("Gotita the narrator (ECO-114 S8)", () => {
     expect(talk({ phase: "review", game: game({ city: { ...createCity(rules), surplusKWh: 0.4 } }) }).text).toContain("excedente");
     expect(talk({ outcome: { status: "victory", cause: "scorecard", roundsResolved: 6 } })).toMatchObject({ mood: "celebrate" });
     expect(talk({ outcome: { status: "defeat", cause: "exodus", roundsResolved: 2 } })).toMatchObject({ mood: "sad" });
+  });
+
+  it("sends the small Gotita to the place it talks about", () => {
+    expect(talk({ requestedM3s: 3 }).anchor).toBe("turbine");
+    expect(talk({ live: { criticalCoverage: 0.5, totalCoverage: 0.4, soc: 0.8, objectiveMet: false } }).anchor).toBe("city");
+    expect(talk({ live: { criticalCoverage: 1, totalCoverage: 1, soc: 0.1, objectiveMet: true } }).anchor).toBe("battery");
+    expect(talk({ phase: "ready" }).anchor).toBe("river");
   });
 });

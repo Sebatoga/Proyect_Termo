@@ -4,7 +4,6 @@ import { defaultCityRules } from "../src/application/city/cityRules";
 import { getPhysicalScenario } from "../src/console/physicalScenario";
 import { mountEntry, nextRound, setupEntryHarness, startRound } from "./physicalConsoleEntryHarness";
 
-vi.mock("phaser", () => ({ default: { AUTO: 0, Scale: { FIT: 0, CENTER_BOTH: 0 }, Game: class {}, Scene: class {} } }));
 
 setupEntryHarness();
 

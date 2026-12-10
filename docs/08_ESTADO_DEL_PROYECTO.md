@@ -24,6 +24,16 @@
   ambas caras de placa y cableado con la alimentación desconectada. No compartir
   contraseñas. Después se podrá completar identificación y G1; eso precede al flash.
 
+## ECO-115 — sensación de juego, 2026-12-10 (EN REVISIÓN)
+
+- Ciudad que se apaga con humo y se enciende en cascada, números flotantes, sacudida al
+  averiarse la turbina y destello al ganar un reto, Gotita moviéndose en la escena, tres
+  metas por partida, racha feliz (+5 cada 3 rondas) y ofertas sorpresa a los 45 s.
+  Evidencia: [ECO115-1](../evidencias/ECO-115/ECO115-1-sensacion-de-juego-2026-12-10.md).
+- La pantalla de juego ya no muestra las secciones de desarrollo (diagnósticos opcionales,
+  guía y prueba técnica simulada, observación técnica). La conexión USB es una tarjeta
+  «Módulo físico» junto al respaldo manual; las lecturas pegadas quedan plegadas en ella.
+
 ## ECO-114 — juego interactivo, 2026-12-10 (EN REVISIÓN)
 
 - Retos en vivo (sensores con el módulo, pulso de la turbina, pedidos del hospital, la

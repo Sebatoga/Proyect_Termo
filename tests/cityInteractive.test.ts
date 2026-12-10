@@ -28,14 +28,41 @@ describe("energy market (S6)", () => {
   });
 });
 
+describe("battery market (ECO-116)", () => {
+  it("sells stored battery energy above the reserve and takes it out of the battery for the round", () => {
+    const { game, cityGame } = setup();
+    const stored = game.snapshot().physical.batteryEnergyKWh;
+    expect(cityGame.snapshot().battery.sellableKWh).toBeCloseTo(stored - rules.batteryMarket.reserveKWh, 6);
+    expect(cityGame.sellBattery()).toMatchObject({ ok: true });
+    expect(cityGame.snapshot().city.coins).toBe(1);
+    expect(cityGame.snapshot().battery).toMatchObject({ soldKWh: 0.1 });
+    const { params } = cityGame.planRound();
+    expect(params.batterySaleKWh).toBeCloseTo(0.1, 9);
+    const decision = { requestedM3s: 0, batteryMode: "idle" } as const;
+    expect(game.projectManual(decision)?.record.dispatch.energyKWh).toBeCloseTo(stored - 0.1, 9);
+    expect(cityGame.snapshot().stats.soldKWh).toBeCloseTo(0.1, 9);
+  });
+
+  it("keeps the reserve in the battery and refuses to sell below it", () => {
+    const { cityGame } = setup();
+    let sold = 0;
+    while (cityGame.sellBattery().ok) sold += 1;
+    expect(sold).toBe(6);
+    expect(cityGame.sellBattery()).toEqual({ ok: false, reason: "INSUFFICIENT_BATTERY" });
+    expect(cityGame.snapshot().battery.sellableKWh).toBeLessThan(0.1);
+  });
+});
+
 describe("research (S7)", () => {
   it("unlocks each technology once and applies it to the round plan", () => {
-    const { cityGame } = setup({ coins: 40 });
-    for (const kind of ["bifacial", "kaplan", "lithium", "smartGrid"] as const) expect(cityGame.research(kind)).toMatchObject({ ok: true });
+    const { cityGame } = setup({ happiness: 40 });
+    for (const kind of ["bifacial", "kaplan", "lithium", "smartGrid", "insulation", "solarTracker"] as const) expect(cityGame.research(kind)).toMatchObject({ ok: true });
     expect(cityGame.research("kaplan")).toEqual({ ok: false, reason: "ALREADY_RESEARCHED" });
     const { params } = cityGame.planRound();
 
-    expect(params.pvAreaM2).toBeCloseTo(round0.pv.areaM2 * 1.15, 9);
+    expect(params.pvAreaM2).toBeCloseTo(round0.pv.areaM2 * 1.15 * 1.1, 9);
+    expect(params.criticalDemandKW).toBeCloseTo(round0.criticalDemandKW * 0.92, 9);
+    expect(cityGame.snapshot().city.happiness).toBe(40 - 25);
     expect(params.pvCapacityJK / params.pvAreaM2).toBeCloseTo(round0.pv.capacityJK / round0.pv.areaM2, 6);
     expect(params.hydroEfficiency).toBeCloseTo(round0.hydro.efficiency + 0.05, 9);
     expect(params.batteryEfficiency).toEqual({ charge: 0.95, discharge: 0.9 });
@@ -45,10 +72,10 @@ describe("research (S7)", () => {
 
   it("makes the lithium battery lose less energy over a round", () => {
     const decision = { requestedM3s: 3, batteryMode: "auto" } as const;
-    const plain = setup({ coins: 40 });
+    const plain = setup({ happiness: 40 });
     plain.cityGame.planRound();
     const before = plain.game.projectManual(decision)?.record.dispatch.batteryLossKWh ?? Number.NaN;
-    const upgraded = setup({ coins: 40 });
+    const upgraded = setup({ happiness: 40 });
     upgraded.cityGame.research("lithium");
     upgraded.cityGame.planRound();
     const after = upgraded.game.projectManual(decision)?.record.dispatch.batteryLossKWh ?? Number.NaN;
@@ -76,7 +103,7 @@ describe("round cards (S5)", () => {
     game.confirmManual({ requestedM3s: 1.5, batteryMode: "discharge" });
     const closed = cityGame.closeRound();
     expect(closed.lastClose?.objectiveMet).toBe(true);
-    expect(closed.city.coins).toBe(8 + 5);
+    expect(closed.city.coins).toBe(10 + 5);
   });
 
   it("charges a card's cost when it is chosen and refunds it when the choice changes before the round", () => {

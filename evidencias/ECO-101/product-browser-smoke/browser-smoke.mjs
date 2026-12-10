@@ -4,7 +4,6 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-import { PROVISIONAL_EVENT_KEYS } from "../../../src/application/round-session/provisionalRoundManifest.mjs";
 
 const evidenceDir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(evidenceDir, "../../..");
@@ -14,37 +13,11 @@ const screenshotPath = process.env.ECOGRID_BROWSER_SMOKE_SCREENSHOT
 const url = "http://127.0.0.1:4173/";
 const marker = "<title>EcoGrid | Consola local</title>";
 const children = new Set();
-const EXPECTED_ROUND_GUIDES = Object.freeze([
-  Object.freeze({
-    eventKey: "base-demand",
-    title: "Condición base",
-    question: "¿Entendemos el tablero y qué cargas debemos priorizar?",
-  }),
-  Object.freeze({
-    eventKey: "high-temperature",
-    title: "Temperatura alta",
-    question: "¿Cómo cambia la estrategia cuando el panel trabaja más caliente?",
-  }),
-  Object.freeze({
-    eventKey: "low-river",
-    title: "Río bajo",
-    question: "¿Qué consigna hidro es posible sin vulnerar el caudal ecológico?",
-  }),
-  Object.freeze({
-    eventKey: "demand-peak",
-    title: "Pico de demanda",
-    question: "¿Qué cargas protegemos y cuándo usamos la batería?",
-  }),
-  Object.freeze({
-    eventKey: "reduced-light",
-    title: "Luz reducida",
-    question: "¿Cómo administramos la reserva sin inventar generación?",
-  }),
-  Object.freeze({
-    eventKey: "seeded-combination",
-    title: "Combinación final",
-    question: "¿Podemos sostener la ciudad y justificar todas las decisiones?",
-  }),
+const REMOVED_SECTION_TITLES = Object.freeze([
+  "Diagnósticos opcionales para desarrollo",
+  "Guía de la prueba técnica",
+  "Prueba técnica local opcional",
+  "Observación técnica simulada opcional",
 ]);
 
 function start(command, args, options = {}) {
@@ -232,7 +205,7 @@ async function run() {
     while (!observed?.ready && Date.now() < deadline) {
       try {
         const evaluation = await cdp.send("Runtime.evaluate", {
-          expression: `(() => { const host = document.querySelector('#game-container'); const canvas = host?.querySelector('canvas'); const text = document.body?.innerText ?? ''; const guide = document.querySelector('#round-scenario'); const notice = document.querySelector('#session-notice'); return { ready: document.readyState === 'complete' && Boolean(canvas), shell: text.includes('EcoGrid: Ciudad al Límite'), secondary: text.includes('Diagnósticos opcionales para desarrollo'), simulated: text.includes('Prueba técnica local opcional'), waiting: text.includes('Esperando una entrada validada.'), confirmationUnavailable: text.includes('Confirmación disponible: no.'), initialGuide: guide?.hidden === false && guide?.dataset.eventKey === 'base-demand' && document.querySelector('#round-guide-title')?.textContent === 'Condición base' && document.querySelector('#round-guide-question')?.textContent?.trim() === '¿Entendemos el tablero y qué cargas debemos priorizar?', initialNotice: notice?.hidden === false && notice?.dataset.level === 'attention' && document.querySelector('#session-notice-label')?.textContent === 'Atención' && document.querySelector('#session-notice-title')?.textContent === 'Entrada desconectada', canvasWidth: canvas?.width ?? 0, canvasHeight: canvas?.height ?? 0, rectWidth: canvas?.getBoundingClientRect().width ?? 0, rectHeight: canvas?.getBoundingClientRect().height ?? 0 }; })()`,
+          expression: `(() => { const text = document.body?.innerText ?? ''; const removedTitles = ${JSON.stringify(REMOVED_SECTION_TITLES)}; return { ready: document.readyState === 'complete' && Boolean(document.querySelector('#physical-simulation')) && document.querySelector('#console-title')?.textContent === 'EcoGrid: Ciudad al Límite', shell: text.includes('EcoGrid: Ciudad al Límite'), removedSectionsAbsent: removedTitles.every((title) => !text.includes(title)), devicePanel: Boolean(document.querySelector('#device-panel details.device-advanced')) }; })()`,
           returnByValue: true,
         }, sessionId);
         observed = evaluation.result.value;
@@ -243,125 +216,13 @@ async function run() {
     }
     const interaction = (await cdp.send("Runtime.evaluate", {
       expression: `(() => {
-        const load = document.querySelector('#load-simulated-input');
-        const confirm = document.querySelector('#confirm-simulated-round');
-        const reset = document.querySelector('#reset-simulated-session');
         const deviceLines = document.querySelector('#device-lines');
         const processDevice = document.querySelector('#process-device-lines');
         const disconnectDevice = document.querySelector('#disconnect-device');
         const resetDevice = document.querySelector('#reset-device-reading');
-        const diagnostic = document.querySelector('#run-malformed-input-diagnostic');
-        const diagnosticDetails = document.querySelector('.simulation-diagnostic');
-        const diagnosticSummary = diagnosticDetails?.querySelector('summary');
-        const actionGroup = document.querySelector('.simulation-actions');
-        const actionLegend = actionGroup?.querySelector('legend');
-        const actionHelp = document.querySelector('#simulation-actions-help');
+        const deviceAdvanced = document.querySelector('details.device-advanced');
         const skipLink = document.querySelector('.skip-link');
         const mainContent = document.querySelector('#main-content');
-        const originalCanvas = document.querySelector('#game-container canvas');
-        const introduction = document.querySelector('#round-guide-introduction');
-        const guideDetails = document.querySelector('#round-guide-details');
-        const guideSummary = guideDetails?.querySelector('summary');
-        const introductionVisible = () => Boolean(introduction?.getClientRects().length && introduction.innerText.trim());
-        const guideInitiallyVisible = introductionVisible();
-        const guideInitiallyClosed = guideDetails instanceof HTMLDetailsElement && !guideDetails.open;
-        guideSummary?.click();
-        const guideOpened = guideDetails?.open === true;
-        guideSummary?.click();
-        const guideClosed = guideDetails?.open === false;
-        guideSummary?.click();
-        const readOutput = () => {
-          const acceptedEntries = [...document.querySelectorAll('#accepted-input-values dd')];
-          return {
-            acceptedFields: Object.fromEntries(acceptedEntries.map((value) => [value.dataset.field, value.textContent ?? ''])),
-            acceptedFieldCount: acceptedEntries.length,
-            traceRows: [...document.querySelectorAll('#simulated-trace li')].map((row) => row.textContent ?? ''),
-          };
-        };
-        const readNotice = () => {
-          const container = document.querySelector('#session-notice');
-          const rect = container?.getBoundingClientRect();
-          return {
-            hidden: container?.hidden !== false,
-            level: container?.dataset.level ?? '',
-            label: document.querySelector('#session-notice-label')?.textContent ?? '',
-            title: document.querySelector('#session-notice-title')?.textContent ?? '',
-            message: document.querySelector('#session-notice-message')?.textContent ?? '',
-            visible: container?.hidden === false
-              && (rect?.width ?? 0) > 0
-              && (rect?.height ?? 0) > 0
-              && (rect?.left ?? -1) >= 0
-              && (rect?.right ?? Infinity) <= window.innerWidth,
-          };
-        };
-        const expectedRoundGuides = ${JSON.stringify(EXPECTED_ROUND_GUIDES)};
-        const run = (firstInputAlreadyLoaded = false, diagnoseAfterFirstConfirmation = false) => {
-          const snapshots = [];
-          const transitions = [];
-          const roundGuides = [];
-          let midSessionDiagnostic = !diagnoseAfterFirstConfirmation;
-          for (let round = 0; round < 6; round += 1) {
-            if (!firstInputAlreadyLoaded || round > 0) load?.click();
-            const readyText = document.querySelector('#console-status')?.textContent ?? '';
-            const expectedGuide = expectedRoundGuides[round];
-            const guideContainer = document.querySelector('#round-scenario');
-            const guideTitle = document.querySelector('#round-guide-title')?.textContent ?? '';
-            const guideQuestion = document.querySelector('#round-guide-question')?.textContent ?? '';
-            const guideRect = guideContainer?.getBoundingClientRect();
-            snapshots.push(readyText);
-            roundGuides.push({
-              eventKey: guideContainer?.dataset.eventKey ?? '',
-              disclosureStable: guideDetails?.open === true && introductionVisible(),
-              title: guideTitle,
-              question: guideQuestion,
-              visible: guideContainer?.hidden === false
-                && (guideRect?.width ?? 0) > 0
-                && (guideRect?.height ?? 0) > 0
-                && (guideRect?.left ?? -1) >= 0
-                && (guideRect?.right ?? Infinity) <= window.innerWidth,
-            });
-            const ready = readyText.includes('Entrada validada lista para confirmar.')
-              && readyText.includes('ronda ' + (round + 1) + ' de 6')
-              && roundGuides[round].visible
-              && readNotice().hidden
-              && readyText.includes('Confirmación disponible: sí.')
-              && load?.disabled === true && confirm?.disabled === false && reset?.disabled === true
-              && document.activeElement === confirm;
-            confirm?.click();
-            const advancedText = document.querySelector('#console-status')?.textContent ?? '';
-            const advancedNotice = readNotice();
-            snapshots.push(advancedText);
-            const advanced = round === 5
-              ? advancedText.includes('Sesión completada.')
-                && advancedNotice.hidden
-                && reset?.disabled === false
-                && document.activeElement === reset
-              : advancedText.includes('ronda ' + (round + 2) + ' de 6')
-                && advancedText.includes('NEW_INPUT_REQUIRED')
-                && advancedNotice.visible
-                && advancedNotice.label === 'Siguiente paso'
-                && advancedNotice.title === 'Nueva entrada requerida'
-                && reset?.disabled === true
-                && document.activeElement === load;
-            transitions.push({ ready, advanced });
-            if (diagnoseAfterFirstConfirmation && round === 0) {
-              diagnostic?.click();
-              const diagnosticText = document.querySelector('#console-status')?.textContent ?? '';
-              const diagnosticOutput = readOutput();
-              const diagnosticNotice = readNotice();
-              midSessionDiagnostic = diagnosticText.includes('MALFORMED_JSON')
-                && diagnosticNotice.visible
-                && diagnosticNotice.title === 'Entrada rechazada o pendiente'
-                && diagnosticText.includes('ronda 2 de 6')
-                && document.activeElement === load
-                && diagnosticOutput.acceptedFieldCount === 0
-                && diagnosticOutput.traceRows.length === 1
-                && (document.querySelector('#observation-announcement')?.textContent ?? '')
-                  === 'Sin entrada simulada aceptada. Rondas confirmadas: 1.';
-            }
-          }
-          return { snapshots, transitions, roundGuides, midSessionDiagnostic, output: readOutput() };
-        };
         skipLink?.focus();
         const skipRect = skipLink?.getBoundingClientRect();
         const skipVisibleOnFocus = document.activeElement === skipLink
@@ -374,71 +235,8 @@ async function run() {
         const skipNavigation = skipVisibleOnFocus
           && location.hash === '#main-content'
           && document.activeElement === mainContent;
-        const resetDisabledInitially = reset?.disabled === true;
-        diagnosticSummary?.click();
-        const detailsOpened = diagnosticDetails?.open === true;
-        const traceBeforeDiagnostic = readOutput().traceRows;
-        const diagnosticEnabledInitially = diagnostic?.disabled === false;
-        diagnostic?.click();
-        const diagnosticText = document.querySelector('#console-status')?.textContent ?? '';
-        const diagnosticOutput = readOutput();
-        const diagnosticNotice = readNotice();
-        const diagnosticAnnouncement = document.querySelector('#observation-announcement')?.textContent ?? '';
-        const malformedRejected = diagnosticText.includes('Esperando una entrada validada.')
-          && diagnosticText.includes('ronda 1 de 6') && diagnosticText.includes('MALFORMED_JSON')
-          && diagnosticText.includes('Confirmación disponible: no.')
-          && diagnosticNotice.visible
-          && diagnosticNotice.level === 'attention'
-          && diagnosticNotice.label === 'Atención'
-          && diagnosticNotice.title === 'Entrada rechazada o pendiente'
-          && document.activeElement === load
-          && diagnosticOutput.acceptedFieldCount === 0
-          && JSON.stringify(diagnosticOutput.traceRows) === JSON.stringify(traceBeforeDiagnostic)
-          && load?.disabled === false && confirm?.disabled === true && reset?.disabled === true
-          && diagnostic?.disabled === false
-          && diagnosticAnnouncement === 'Sin entrada simulada aceptada. Rondas confirmadas: 0.';
-        load?.click();
-        const recoveredReadyText = document.querySelector('#console-status')?.textContent ?? '';
-        const recoveredReady = recoveredReadyText.includes('Entrada validada lista para confirmar.')
-          && recoveredReadyText.includes('ronda 1 de 6')
-          && readNotice().hidden
-          && document.activeElement === confirm
-          && load?.disabled === true && confirm?.disabled === false && reset?.disabled === true
-          && diagnostic?.disabled === true;
-        const first = run(true, true);
-        const completedGuide = introductionVisible() && guideDetails?.open === true
-          && document.querySelector('#round-scenario')?.hidden === true
-          && !document.querySelector('#round-scenario')?.dataset.eventKey
-          && document.querySelector('#round-guide-title')?.textContent === ''
-          && document.querySelector('#round-guide-question')?.textContent === '';
-        const resetEnabledAfterCompletion = reset?.disabled === false;
-        reset?.click();
-        const resetGuide = introductionVisible() && guideDetails?.open === true
-          && document.querySelector('#round-scenario')?.hidden === false;
-        const freshText = document.querySelector('#console-status')?.textContent ?? '';
-        const freshOutput = readOutput();
-        const freshNotice = readNotice();
-        const fresh = freshText.includes('Esperando una entrada validada.')
-          && freshText.includes('ronda 1 de 6')
-          && freshText.includes('DEVICE_DISCONNECTED')
-          && freshText.includes('Confirmación disponible: no.')
-          && freshNotice.visible
-          && freshNotice.level === 'attention'
-          && freshNotice.title === 'Entrada desconectada'
-          && freshOutput.acceptedFieldCount === 0 && freshOutput.traceRows.length === 0
-          && load?.disabled === false && confirm?.disabled === true && reset?.disabled === true
-          && document.activeElement === load;
-        const second = run();
-        const finalText = document.querySelector('#console-status')?.textContent ?? '';
-        const terminalControls = load?.disabled === true
-          && confirm?.disabled === true
-          && reset?.disabled === false
-          && document.activeElement === reset;
-        const gameStateBeforeDevice = {
-          status: finalText,
-          traceRows: readOutput().traceRows,
-          acceptedFields: readOutput().acceptedFields,
-        };
+        const deviceAdvancedInitiallyClosed = deviceAdvanced instanceof HTMLDetailsElement && !deviceAdvanced.open;
+        if (deviceAdvanced) deviceAdvanced.open = true;
         const nominalDeviceLines = [
           {
             type: 'hello', protocolVersion: 1, sequence: 0, uptimeMs: 0,
@@ -577,31 +375,23 @@ async function run() {
           && [...document.querySelectorAll('#device-values dd')].every((row) => row.textContent === 'sin valor');
         const deviceResetAfterDisconnect = resetDevice?.disabled === false;
         resetDevice?.click();
-        const gameUnchangedByDevice = document.querySelector('#console-status')?.textContent === gameStateBeforeDevice.status
-          && JSON.stringify(readOutput().traceRows) === JSON.stringify(gameStateBeforeDevice.traceRows)
-          && JSON.stringify(readOutput().acceptedFields) === JSON.stringify(gameStateBeforeDevice.acceptedFields);
-        const traceItems = [...document.querySelectorAll('#simulated-trace li')];
-        const panel = document.querySelector('.observation-panel');
-        const panelRect = panel?.getBoundingClientRect();
-        const panelStyle = panel ? getComputedStyle(panel) : null;
-        const controlCopyRect = document.querySelector('.simulated-controls > div:first-child')?.getBoundingClientRect();
-        const controlRects = [load, confirm, reset].map((control) => control?.getBoundingClientRect());
-        const diagnosticRects = [diagnosticSummary, diagnostic].map((control) => control?.getBoundingClientRect());
-        const interactiveRects = [...controlRects, ...diagnosticRects];
-        const controlsContained = controlRects.every((rect) => (rect?.width ?? 0) > 0
-          && (rect?.height ?? 0) > 0 && (rect?.left ?? -1) >= 0 && (rect?.right ?? Infinity) <= window.innerWidth);
-        const controlsDoNotOverlap = controlRects.every((rect, index) => controlRects.slice(index + 1)
-          .every((other) => !rect || !other || rect.right <= other.left || other.right <= rect.left || rect.bottom <= other.top || other.bottom <= rect.top));
+        const devicePanelRect = document.querySelector('#device-panel')?.getBoundingClientRect();
+        const deviceControlRects = [deviceLines, processDevice, disconnectDevice, resetDevice].map((control) => control?.getBoundingClientRect());
+        const deviceGeometry = (devicePanelRect?.width ?? 0) > 0 && (devicePanelRect?.height ?? 0) > 0
+          && (devicePanelRect?.left ?? -1) >= 0 && (devicePanelRect?.right ?? Infinity) <= window.innerWidth
+          && deviceControlRects.every((rect) => (rect?.width ?? 0) > 0
+            && (rect?.height ?? 0) > 0 && (rect?.left ?? -1) >= 0 && (rect?.right ?? Infinity) <= window.innerWidth)
+          && deviceControlRects.every((rect, index) => deviceControlRects.slice(index + 1)
+            .every((other) => !rect || !other || rect.right <= other.left || other.right <= rect.left || rect.bottom <= other.top || other.bottom <= rect.top));
         return {
-          roundsPerRun: first.transitions.length,
-          guideInitiallyVisible, guideInitiallyClosed, guideOpened, guideClosed, completedGuide, resetGuide,
           skipNavigation,
-            deviceValid,
-            devicePhysicalRangeRejected,
-           deviceMarkupLiteral,
-           deviceIssueMarkupLiteral,
-           deviceIssueAnnouncementMarkupLiteral,
-           deviceInvalid,
+          deviceAdvancedInitiallyClosed,
+          deviceValid,
+          devicePhysicalRangeRejected,
+          deviceMarkupLiteral,
+          deviceIssueMarkupLiteral,
+          deviceIssueAnnouncementMarkupLiteral,
+          deviceInvalid,
           deviceRecoveredWithoutReset,
           deviceReset,
           deviceResetClearsInput,
@@ -609,48 +399,7 @@ async function run() {
           deviceHelloResetClean,
           deviceDisconnected,
           deviceResetAfterDisconnect,
-          gameUnchangedByDevice,
-          actionSemantics: actionGroup instanceof HTMLFieldSetElement
-            && actionGroup.getAttribute('aria-describedby') === 'simulation-actions-help'
-            && actionLegend?.textContent?.trim() === 'Acciones de la prueba simulada'
-            && (actionHelp?.textContent ?? '').includes('el foco avanzará al siguiente paso')
-            && [load, confirm, reset].every((control) => control instanceof HTMLButtonElement
-              && control.type === 'button'),
-          detailsOpened,
-          diagnosticEnabledInitially,
-          malformedRejected,
-          recoveredReady,
-          midSessionDiagnostic: first.midSessionDiagnostic,
-          allReady: [...first.transitions, ...second.transitions].every(({ ready }) => ready),
-          allAdvanced: [...first.transitions, ...second.transitions].every(({ advanced }) => advanced),
-          resetDisabledInitially,
-          resetEnabledAfterCompletion,
-          fresh,
-          replaySnapshotsEqual: JSON.stringify(second.snapshots) === JSON.stringify(first.snapshots),
-          replayRoundGuidesEqual: JSON.stringify(second.roundGuides) === JSON.stringify(first.roundGuides),
-          roundGuides: second.roundGuides,
-          replayAcceptedFieldsEqual: JSON.stringify(second.output.acceptedFields) === JSON.stringify(first.output.acceptedFields),
-          replayTraceEqual: JSON.stringify(second.output.traceRows) === JSON.stringify(first.output.traceRows),
-          sameCanvas: document.querySelectorAll('#game-container canvas').length === 1
-            && document.querySelector('#game-container canvas') === originalCanvas,
-          completed: finalText.includes('Sesión completada.')
-            && finalText.includes('ronda 6 de 6')
-            && finalText.includes('Confirmación disponible: no.')
-            && readNotice().hidden,
-          terminalControls,
-          acceptedFields: second.output.acceptedFields,
-          acceptedFieldCount: second.output.acceptedFieldCount,
-          panelRendered: (panelRect?.width ?? 0) > 0 && (panelRect?.height ?? 0) > 0
-            && (panelRect?.left ?? -1) >= 0 && (panelRect?.right ?? Infinity) <= window.innerWidth
-            && panelStyle?.display !== 'none' && panelStyle?.visibility !== 'hidden',
-          controlsReadable: (controlCopyRect?.width ?? 0) >= 240 && controlsContained && controlsDoNotOverlap,
-          diagnosticGeometry: diagnosticRects.every((rect) => (rect?.width ?? 0) > 0
-             && (rect?.height ?? 0) > 0 && (rect?.left ?? -1) >= 0 && (rect?.right ?? Infinity) <= window.innerWidth)
-             && interactiveRects.every((rect, index) => interactiveRects.slice(index + 1)
-               .every((other) => !rect || !other || rect.right <= other.left || other.right <= rect.left || rect.bottom <= other.top || other.bottom <= rect.top)),
-          traceRendered: traceItems.length === 6
-            && traceItems.every((row) => { const rect = row.getBoundingClientRect(); return rect.width > 0 && rect.height > 0 && rect.left >= 0 && rect.right <= window.innerWidth; }),
-          traceRows: second.output.traceRows,
+          deviceGeometry,
         };
       })()`,
       returnByValue: true,
@@ -660,45 +409,26 @@ async function run() {
     const screenshot = Buffer.from(capture.data, "base64");
     const dimensions = pngDimensions(screenshot);
     const responsiveExpression = `(() => {
-      const load = document.querySelector('#load-simulated-input')?.getBoundingClientRect();
-      const confirm = document.querySelector('#confirm-simulated-round')?.getBoundingClientRect();
-      const reset = document.querySelector('#reset-simulated-session')?.getBoundingClientRect();
-      const diagnosticSummary = document.querySelector('.simulation-diagnostic summary')?.getBoundingClientRect();
-      const diagnostic = document.querySelector('#run-malformed-input-diagnostic')?.getBoundingClientRect();
-      const canvas = document.querySelector('#game-container canvas')?.getBoundingClientRect();
-      const status = document.querySelector('#console-status')?.getBoundingClientRect();
-      const actions = document.querySelector('.simulation-actions')?.getBoundingClientRect();
-      const actionHelp = document.querySelector('#simulation-actions-help')?.getBoundingClientRect();
-      const guide = document.querySelector('#round-guide')?.getBoundingClientRect();
-      const guideIntroduction = document.querySelector('#round-guide-introduction')?.getBoundingClientRect();
-      const guideSummary = document.querySelector('#round-guide-details summary')?.getBoundingClientRect();
-      const guideDetails = document.querySelector('#round-guide-details');
-      const panel = document.querySelector('.observation-panel')?.getBoundingClientRect();
-        const devicePanel = document.querySelector('.device-panel')?.getBoundingClientRect();
-        const hostSimulation = document.querySelector('#physical-source')?.getBoundingClientRect();
+      const deviceAdvanced = document.querySelector('details.device-advanced');
+      if (deviceAdvanced) deviceAdvanced.open = true;
+      const devicePanel = document.querySelector('#device-panel')?.getBoundingClientRect();
+      const hostSimulation = document.querySelector('#physical-source')?.getBoundingClientRect();
       const deviceInput = document.querySelector('#device-lines')?.getBoundingClientRect();
       const deviceActions = document.querySelector('.device-actions')?.getBoundingClientRect();
+      const serialButtons = [...document.querySelectorAll('#connect-serial, #disconnect-serial')].map((element) => element.getBoundingClientRect());
       const deviceActionButtons = [...document.querySelectorAll('#process-device-lines, #disconnect-device, #reset-device-reading')].map((element) => element.getBoundingClientRect());
-      const traceRows = [...document.querySelectorAll('#simulated-trace li')].map((row) => row.getBoundingClientRect());
       const contained = (rect) => (rect?.width ?? 0) > 0 && (rect?.height ?? 0) > 0
         && rect.left >= 0 && rect.right <= window.innerWidth;
-      const interactive = [load, confirm, reset, diagnosticSummary, diagnostic];
+      const interactive = [...serialButtons, ...deviceActionButtons];
       const separate = interactive.every((rect, index) => interactive.slice(index + 1)
         .every((other) => !rect || !other || rect.right <= other.left || other.right <= rect.left
           || rect.bottom <= other.top || other.bottom <= rect.top));
       return {
         width: window.innerWidth,
         noOverflow: document.documentElement.scrollWidth <= window.innerWidth,
-        controlsVisible: [load, confirm, reset].every(contained),
-        diagnosticVisible: [diagnosticSummary, diagnostic].every(contained) && separate,
-        canvasVisible: contained(canvas),
-        statusVisible: contained(status),
-        actionsVisible: contained(actions) && contained(actionHelp),
-        guideVisible: contained(guide) && contained(guideIntroduction) && contained(guideSummary),
-        guideDetailsOpen: guideDetails?.open === true,
-        observationVisible: contained(panel) && traceRows.length === 6 && traceRows.every(contained),
         devicePanelVisible: contained(devicePanel) && contained(deviceInput) && contained(deviceActions)
-          && deviceActionButtons.length === 3 && deviceActionButtons.every(contained),
+          && serialButtons.length === 2 && serialButtons.every(contained)
+          && deviceActionButtons.length === 3 && deviceActionButtons.every(contained) && separate,
         hostSimulationVisible: contained(hostSimulation)
           && [...document.querySelectorAll('#physical-history li')].every((row) => contained(row.getBoundingClientRect())),
       };
@@ -715,27 +445,20 @@ async function run() {
       expression: responsiveExpression,
       returnByValue: true,
     }, sessionId)).result.value;
-    const expectedAcceptedFields = { sourceMode: 'Simulación local', sequence: '5', calibrationLabel: 'simulated-not-calibrated-v1', lightProxy: '0.5', temperature: '20', hydroSetpoint: '0.4', batteryMode: 'idle', loadPriority: 'balanced', confirm: 'sí' };
-    const acceptedValues = interaction.acceptedFieldCount === Object.keys(expectedAcceptedFields).length
-      && Object.keys(interaction.acceptedFields).length === Object.keys(expectedAcceptedFields).length
-      && Object.entries(expectedAcceptedFields).every(([field, value]) => interaction.acceptedFields[field] === value);
-    const expectedTrace = PROVISIONAL_EVENT_KEYS.map((eventKey, index) => `round-${index + 1} · evento provisional: ${eventKey} · secuencia: ${index}`);
-    const orderedTrace = JSON.stringify(interaction.traceRows) === JSON.stringify(expectedTrace);
-    const orderedRoundGuides = interaction.roundGuides.length === EXPECTED_ROUND_GUIDES.length
-      && interaction.roundGuides.every((guide, index) => guide.visible && guide.disclosureStable
-        && guide.eventKey === EXPECTED_ROUND_GUIDES[index].eventKey
-        && guide.title === EXPECTED_ROUND_GUIDES[index].title
-        && guide.question === EXPECTED_ROUND_GUIDES[index].question);
     const responsivePass = (result, expectedWidth) => result.width === expectedWidth
-      && result.noOverflow && result.controlsVisible && result.diagnosticVisible
-      && result.canvasVisible && result.statusVisible && result.actionsVisible
-      && result.guideVisible && result.guideDetailsOpen
-      && result.observationVisible && result.devicePanelVisible && result.hostSimulationVisible;
-      const passed = observed?.ready && observed.shell && observed.secondary && observed.simulated && observed.waiting && observed.confirmationUnavailable && observed.initialGuide && observed.initialNotice && interaction.roundsPerRun === 6 && interaction.skipNavigation && interaction.deviceValid && interaction.devicePhysicalRangeRejected && interaction.deviceMarkupLiteral && interaction.deviceIssueMarkupLiteral && interaction.deviceIssueAnnouncementMarkupLiteral && interaction.deviceInvalid && interaction.deviceRecoveredWithoutReset && interaction.deviceReset && interaction.deviceResetClearsInput && interaction.deviceAwaitingInput && interaction.deviceHelloResetClean && interaction.deviceDisconnected && interaction.deviceResetAfterDisconnect && interaction.gameUnchangedByDevice && interaction.actionSemantics && interaction.detailsOpened && interaction.diagnosticEnabledInitially && interaction.malformedRejected && interaction.recoveredReady && interaction.midSessionDiagnostic && interaction.allReady && interaction.allAdvanced && interaction.resetDisabledInitially && interaction.resetEnabledAfterCompletion && interaction.fresh && interaction.replaySnapshotsEqual && interaction.replayRoundGuidesEqual && interaction.replayAcceptedFieldsEqual && interaction.replayTraceEqual && interaction.sameCanvas && interaction.completed && interaction.terminalControls && acceptedValues && orderedRoundGuides && interaction.panelRendered && interaction.controlsReadable && interaction.diagnosticGeometry && interaction.traceRendered && orderedTrace && responsivePass(mobile, 390) && responsivePass(narrow, 320) && observed.canvasWidth > 0 && observed.canvasHeight > 0 && observed.rectWidth > 0 && observed.rectHeight > 0 && errors.length === 0 && screenshot.length > 0 && dimensions?.width === 800 && dimensions?.height === 450;
-    if (!passed || !interaction.guideInitiallyVisible || !interaction.guideInitiallyClosed || !interaction.guideOpened || !interaction.guideClosed || !interaction.completedGuide || !interaction.resetGuide) throw new Error(`Browser assertions failed: ${JSON.stringify({ observed, interaction, mobile, narrow, errors: errors.length, screenshotBytes: screenshot.length, dimensions })}`);
+      && result.noOverflow && result.devicePanelVisible && result.hostSimulationVisible;
+    const deviceChecks = ["skipNavigation", "deviceAdvancedInitiallyClosed", "deviceValid", "devicePhysicalRangeRejected", "deviceMarkupLiteral", "deviceIssueMarkupLiteral", "deviceIssueAnnouncementMarkupLiteral", "deviceInvalid", "deviceRecoveredWithoutReset", "deviceReset", "deviceResetClearsInput", "deviceAwaitingInput", "deviceHelloResetClean", "deviceDisconnected", "deviceResetAfterDisconnect", "deviceGeometry"];
+    const passed = observed?.ready && observed.shell && observed.removedSectionsAbsent && observed.devicePanel
+      && deviceChecks.every((key) => interaction?.[key] === true)
+      && responsivePass(mobile, 390) && responsivePass(narrow, 320)
+      && errors.length === 0 && screenshot.length > 0 && dimensions?.width === 800 && dimensions?.height === 450;
+    if (!passed) {
+      console.log(`PRODUCT_BROWSER_SMOKE=FAIL javascript_errors=${errors.length}`);
+      throw new Error(`Browser assertions failed: ${JSON.stringify({ observed, interaction, mobile, narrow, errors: errors.length, screenshotBytes: screenshot.length, dimensions })}`);
+    }
     await writeFile(screenshotPath, screenshot);
     console.log(`CHROME_VERSION=${browser.version}`);
-      console.log(`PRODUCT_BROWSER_SMOKE=PASS marker=true shell=true secondary=true mode=simulated-device-manual-jsonl initial_status=waiting-input skip_navigation=focus-visible-target-main device_snapshot=hello-awaiting-input-valid-invalid-recovered-without-reset-disconnected-reset-buffer-cleared-focus-returned physical_host_bridge=valid-primary-round-out-of-range-rejected-manual-form-locked-provisional calibration_markup=rendered-as-text-no-elements-or-event-execution error_detail_markup=issue-and-live-announcement-rendered-as-text-no-elements-or-event-execution game_state=unchanged notices=disconnected-invalid-next-step-visible-ready-completed-hidden keyboard_focus=load-confirm-load-reset-cycle action_semantics=fieldset-legend-help-native-buttons diagnostic=malformed-rejected-recovered-counts-0-and-1 observation_panel=rendered accepted_values=exact round_guides=6-ordered-visible-replayed trace_rows=6-ordered interaction=two-six-round-runs-identical reset=fresh-focused-load canvas_instance=preserved terminal_controls=load-confirm-disabled-reset-enabled reflow=390px-and-320px-contained-no-overflow canvas=${observed.canvasWidth}x${observed.canvasHeight} displayed=${observed.rectWidth}x${observed.rectHeight} screenshot=${dimensions.width}x${dimensions.height} screenshot_bytes=${screenshot.length} javascript_errors=${errors.length}`);
+    console.log(`PRODUCT_BROWSER_SMOKE=PASS marker=true shell=true removed_dev_sections=absent skip_navigation=focus-visible-target-main device_panel=advanced-details-collapsed-then-opened device_snapshot=hello-awaiting-input-valid-invalid-recovered-without-reset-disconnected-reset-buffer-cleared-focus-returned physical_host_bridge=valid-primary-round-out-of-range-rejected-manual-form-locked-provisional calibration_markup=rendered-as-text-no-elements-or-event-execution error_detail_markup=issue-and-live-announcement-rendered-as-text-no-elements-or-event-execution device_geometry=contained-no-overlap reflow=390px-and-320px-contained-no-overflow screenshot=${dimensions.width}x${dimensions.height} screenshot_bytes=${screenshot.length} javascript_errors=${errors.length}`);
   } catch (error) {
     primaryError = error;
   } finally {

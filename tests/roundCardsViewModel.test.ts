@@ -6,7 +6,7 @@ import { createRoundCardsViewModel } from "../src/console/createRoundCardsViewMo
 
 const snapshot = (patch: Partial<CityGameSnapshot> = {}): CityGameSnapshot => ({
   city: createCity(rules), status: "running", crisisRounds: [], plan: null, lastClose: null, closes: [],
-  pendingCard: null, offeredCards: ["saving-campaign", "protected-river"], ...patch,
+  pendingCard: null, offeredCards: ["saving-campaign", "protected-river"], stats: { homesBuilt: 0, soldKWh: 0, damages: 0, research: 0, challengesWon: 0, bestStreak: 0, population: 20, finished: false }, goals: [], streak: 0, offer: null, battery: { sellableKWh: 0, soldKWh: 0 }, ...patch,
 });
 
 describe("round cards view (ECO-114 S5)", () => {

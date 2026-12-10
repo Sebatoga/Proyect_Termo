@@ -1,10 +1,10 @@
 import { expect, it, vi } from "vitest";
 import { crisisRounds, rollUnit } from "../src/application/city/cityRisk";
 import { scheduleChallenges } from "../src/application/city/challenges";
+import { drawOffer } from "../src/application/city/gameExtras";
 import { defaultCityRules } from "../src/application/city/cityRules";
 import { mountEntry, nextRound, setupEntryHarness, startRound } from "./physicalConsoleEntryHarness";
 
-vi.mock("phaser", () => ({ default: { AUTO: 0, Scale: { FIT: 0, CENTER_BOTH: 0 }, Game: class {}, Scene: class {} } }));
 
 setupEntryHarness();
 
@@ -43,11 +43,11 @@ it("pays coins for a round that meets the objective and lets the group upgrade a
   expect(element("#city-action-upgrade-pv").disabled).toBe(true);
   element("#physical-form").dispatchEvent(new Event("submit", { cancelable: true }));
 
-  expect(stat(element, "coins")).toBe("8");
+  expect(stat(element, "coins")).toBe("10");
   expect(element("#city-action-upgrade-pv").disabled).toBe(false);
   element("#city-action-upgrade-pv").dispatchEvent(new Event("click"));
 
-  expect(stat(element, "coins")).toBe("3");
+  expect(stat(element, "coins")).toBe("5");
   expect(element("#city-message").textContent).toBe("Mejoraron la fotovoltaica.");
   expect(element("#city-action-upgrade-pv").disabled).toBe(true);
 });
@@ -132,16 +132,26 @@ it("sells surplus to the neighbour city and shows a researched technology on the
   const element = await mountEntry();
   decide(element, 1.5, "discharge");
   closeRound(element);
-  expect(stat(element, "coins")).toBe("8");
+  expect(stat(element, "coins")).toBe("10");
   expect(element("#city-action-sell-surplus").disabled).toBe(false);
   element("#city-action-sell-surplus").dispatchEvent(new Event("click"));
   expect(element("#city-message").textContent).toBe("Vendieron excedente a la ciudad vecina.");
-  expect(stat(element, "coins")).toBe("9");
+  expect(stat(element, "coins")).toBe("11");
 
+  // ECO-116: battery energy above the reserve can be sold too.
+  expect(element("#city-action-sell-battery").disabled).toBe(false);
+  element("#city-action-sell-battery").dispatchEvent(new Event("click"));
+  expect(element("#city-message").textContent).toBe("Vendieron energía de la batería al pueblo vecino.");
+  expect(stat(element, "coins")).toBe("12");
+
+  // ECO-116: research is paid with the happiness earned in the round, not with coins.
+  const happiness = Number.parseInt(stat(element, "happiness") ?? "0", 10);
+  expect(happiness).toBeGreaterThanOrEqual(defaultCityRules.research.bifacial.happiness);
   expect(element("#grid-scene").dataset.researchBifacial).toBe("false");
   element("#city-action-research-bifacial").dispatchEvent(new Event("click"));
   expect(element("#city-message").textContent).toBe("Investigaron paneles bifaciales.");
-  expect(stat(element, "coins")).toBe("1");
+  expect(stat(element, "coins")).toBe("12");
+  expect(Number.parseInt(stat(element, "happiness") ?? "0", 10)).toBe(happiness - defaultCityRules.research.bifacial.happiness);
   expect(element("#grid-scene").dataset.researchBifacial).toBe("true");
   expect(element("#city-action-research-bifacial").disabled).toBe(true);
 });
@@ -193,4 +203,42 @@ it("shows Gotita greeting the group and reacting to a broken turbine (ECO-114 S8
   startRound(element);
   await vi.advanceTimersByTimeAsync(7_000);
   expect(element("#narrator").dataset.mood).toBe("alarm");
+});
+
+it("shows the three side goals and lets the group accept a surprise offer within its 10 s (ECO-115 S4, S7)", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(seedWhere((seed) => drawOffer(seed, 0) === "investor" && rollUnit(seed, 0, 0) >= 0.05));
+  const element = await mountEntry();
+  expect(element("#goals-list").children).toHaveLength(3);
+  expect(element("#goals-summary").textContent).toContain("0 de 3 estrellas");
+  decide(element, 1.5, "discharge");
+  startRound(element);
+  await vi.advanceTimersByTimeAsync(44_000);
+  expect(element("#offer").hidden).toBe(true);
+  await vi.advanceTimersByTimeAsync(2_000);
+  expect(element("#offer").hidden).toBe(false);
+  expect(element("#offer-text").textContent).toContain("inversionista");
+  const before = Number(stat(element, "coins")?.replace(",", "."));
+  element("#offer-accept").dispatchEvent(new Event("click"));
+  expect(element("#city-message").textContent).toBe("Aceptaron la oferta.");
+  expect(Number(stat(element, "coins")?.replace(",", "."))).toBeGreaterThanOrEqual(before + 6);
+  expect(element("#offer").hidden).toBe(true);
+});
+
+it("floats the round's coins over the scene and sends Gotita to a broken turbine (ECO-115 S2, S5)", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(seedWhere((seed) => rollUnit(seed, 1, 0) < 0.8));
+  const element = await mountEntry();
+  expect(element("#scene-gotita").getAttribute("data-anchor")).toBe("river");
+  decide(element, 1.5, "discharge");
+  closeRound(element);
+  const floats = element("#scene-fx").children.map((node) => node.textContent);
+  expect(floats.some((text) => text.includes("🪙") && text.startsWith("+"))).toBe(true);
+
+  nextRound(element);
+  decide(element, 3, "auto");
+  startRound(element);
+  await vi.advanceTimersByTimeAsync(7_000);
+  expect(element("#scene-gotita").getAttribute("data-anchor")).toBe("turbine");
+  expect(element("#scene-gotita").getAttribute("data-mood")).toBe("alarm");
 });

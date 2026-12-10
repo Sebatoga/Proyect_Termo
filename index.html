@@ -75,6 +75,12 @@
             </div>
             <section id="grid-scene" class="grid-scene" aria-labelledby="grid-scene-title" data-source="none" data-live="false" data-level="none" data-motion="on">
               <h3 id="grid-scene-title">Red eléctrica en vivo</h3>
+              <section id="offer" class="offer" aria-labelledby="offer-title" hidden>
+                <h4 id="offer-title">¡Oferta sorpresa!</h4>
+                <p id="offer-text" role="status" aria-live="polite"></p>
+                <p id="offer-timer" class="dash-detail"></p>
+                <div class="physical-actions"><button type="button" id="offer-accept">Aceptar</button><button type="button" id="offer-reject">Rechazar</button></div>
+              </section>
               <section id="challenge" class="challenge" aria-labelledby="challenge-title" data-status="idle" hidden>
                 <h3 id="challenge-title">Reto</h3>
                 <p id="challenge-prompt" role="status" aria-live="polite"></p>
@@ -83,6 +89,7 @@
                 <p id="challenge-detail" class="dash-detail"></p>
                 <button type="button" id="challenge-press" hidden>🚨 Arrancar reserva</button>
               </section>
+              <div class="scene-stage">
               <svg viewBox="0 0 720 320" role="img" aria-labelledby="grid-scene-title scene-caption" focusable="false">
                 <rect class="scene-sky" x="0" y="0" width="720" height="250"/>
                 <rect class="scene-night" x="0" y="0" width="720" height="250"/>
@@ -185,7 +192,10 @@
                 <text class="scene-crisis" x="610" y="94">⚡ CRISIS</text>
                 <text id="scene-chip-city" class="scene-chip" x="610" y="132">–</text>
                 <g id="scene-city" class="scene-city"></g>
+                <g id="scene-gotita" class="scene-gotita" data-anchor="river" aria-hidden="true"><g class="gotita-body"><path d="M7 0h2v2h1v2h1v2h1v2h1v2h1v6h-1v2h-1v1h-2v1h-4v-1h-2v-1h-1v-2h-1v-6h1v-2h1v-2h1v-2h1v-2h1z"/><rect class="gotita-eye" x="5" y="12" width="2" height="2"/><rect class="gotita-eye" x="9" y="12" width="2" height="2"/></g></g>
               </svg>
+                <div id="scene-fx" class="scene-fx" aria-hidden="true"></div>
+              </div>
               <details class="scene-help">
                 <summary>Cómo leer la escena</summary>
                 <p class="dash-detail scene-howto">Cómo leerla: el sol y el río generan; la energía viaja por los cables hacia la batería y la ciudad; ● edificio con energía, ○ sin energía (✕), + recién construido; con casas, comercios e industrias de su ciudad. La turbina tachada está averiada.</p>
@@ -219,6 +229,10 @@
               </div>
               <button type="button" id="round-card-none" class="round-card-none" aria-pressed="true">Sin carta</button>
             </section>
+            <section id="goals" class="goals" aria-labelledby="goals-title">
+              <h3 id="goals-title">Metas de la partida <span id="goals-summary" class="goals-summary"></span></h3>
+              <ul id="goals-list" class="goals-list"></ul>
+            </section>
               <section id="live-readings" class="dash-card" aria-labelledby="live-title" data-status="none">
                 <h3 id="live-title">Lecturas del tablero</h3>
                 <p id="live-summary"></p>
@@ -233,25 +247,65 @@
             <section id="city-panel" class="city-panel" aria-labelledby="city-panel-title">
               <h3 id="city-panel-title">Tu ciudad</h3>
               <p id="city-alert" class="city-alert" role="status" hidden></p>
-              <ul class="city-actions" aria-label="Acciones de la ciudad">
+              <h4 class="city-subtitle">🏗️ Construir <span class="city-pay">con energía excedente</span></h4>
+              <ul class="city-actions" aria-label="Construir">
                 <li><button type="button" id="city-action-build-residential">Construir vivienda</button><span id="city-detail-build-residential" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-build-commercial">Construir zona comercial</button><span id="city-detail-build-commercial" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-build-industrial">Construir zona industrial</button><span id="city-detail-build-industrial" class="dash-detail"></span></li>
+              </ul>
+              <h4 class="city-subtitle">🏘️ Mejorar edificios <span class="city-pay">con monedas</span></h4>
+              <ul class="city-actions" aria-label="Mejorar edificios">
+                <li><button type="button" id="city-action-improve-residential">Mejorar las viviendas</button><span id="city-detail-improve-residential" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-improve-commercial">Mejorar los comercios</button><span id="city-detail-improve-commercial" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-improve-industrial">Mejorar las industrias</button><span id="city-detail-improve-industrial" class="dash-detail"></span></li>
+              </ul>
+              <h4 class="city-subtitle">⚙️ Mejorar centrales <span class="city-pay">con monedas</span></h4>
+              <ul class="city-actions" aria-label="Mejorar centrales">
                 <li><button type="button" id="city-action-upgrade-pv">Mejorar la fotovoltaica</button><span id="city-detail-upgrade-pv" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-upgrade-hydro">Mejorar la hidroeléctrica</button><span id="city-detail-upgrade-hydro" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-upgrade-battery">Mejorar la batería</button><span id="city-detail-upgrade-battery" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-repair-hydro">Reparar la hidroeléctrica</button><span id="city-detail-repair-hydro" class="dash-detail"></span></li>
-                <li><button type="button" id="city-action-sell-surplus">Vender excedente a la ciudad vecina</button><span id="city-detail-sell-surplus" class="dash-detail"></span></li>
               </ul>
-              <h4 class="city-subtitle">Investigación</h4>
+              <h4 class="city-subtitle">🤝 Vender al pueblo vecino <span class="city-pay">por monedas</span></h4>
+              <ul class="city-actions" aria-label="Vender energía">
+                <li><button type="button" id="city-action-sell-surplus">Vender excedente a la ciudad vecina</button><span id="city-detail-sell-surplus" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-sell-battery">Vender energía de la batería</button><span id="city-detail-sell-battery" class="dash-detail"></span></li>
+              </ul>
+              <h4 class="city-subtitle">🔬 Investigación <span class="city-pay">con felicidad</span></h4>
               <ul class="city-actions city-research" aria-label="Investigación">
                 <li><button type="button" id="city-action-research-bifacial">Investigar: paneles bifaciales</button><span id="city-detail-research-bifacial" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-research-kaplan">Investigar: turbina Kaplan</button><span id="city-detail-research-kaplan" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-research-lithium">Investigar: batería de litio</button><span id="city-detail-research-lithium" class="dash-detail"></span></li>
                 <li><button type="button" id="city-action-research-smartGrid">Investigar: red inteligente</button><span id="city-detail-research-smartGrid" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-research-insulation">Investigar: aislamiento de viviendas</button><span id="city-detail-research-insulation" class="dash-detail"></span></li>
+                <li><button type="button" id="city-action-research-solarTracker">Investigar: seguidores solares</button><span id="city-detail-research-solarTracker" class="dash-detail"></span></li>
               </ul>
               <p id="city-message" class="dash-detail" role="status"></p>
               <dl id="city-stats" class="live-values"></dl>
+            </section>
+            <section id="device-panel" class="manual-controls device-panel game-module" aria-labelledby="device-panel-title">
+              <h3 id="device-panel-title">🔌 Módulo físico</h3>
+              <p>Conecten el módulo de sensores por USB (Chrome o Edge) y jueguen con la perilla, la luz y los botones. Sin módulo, usen el respaldo manual.</p>
+              <div class="physical-actions">
+                <button id="connect-serial" type="button">Conectar por USB</button>
+                <button id="disconnect-serial" type="button" disabled>Desconectar USB</button>
+              </div>
+              <p id="serial-connection-status" class="device-status" data-level="empty" role="status" aria-live="polite">Módulo sin conectar. Pulsen «Conectar por USB».</p>
+              <details class="device-advanced">
+                <summary>Lecturas del módulo</summary>
+                <p id="device-status" class="device-status" data-level="empty">Sin líneas procesadas</p>
+                <p id="device-summary" class="device-summary">Aún no llegó ninguna lectura.</p>
+                <p id="device-issue" class="device-issue" hidden></p>
+                <dl id="device-values" class="accepted-values"></dl>
+                <p id="device-announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+                <label for="device-lines">Pegar lecturas del módulo (una por línea)</label>
+                <textarea id="device-lines" name="device-lines" rows="3" spellcheck="false"></textarea>
+                <div class="physical-actions device-actions">
+                  <button id="process-device-lines" type="button">Leer</button>
+                  <button id="disconnect-device" type="button" disabled>Marcar desconexión</button>
+                  <button id="reset-device-reading" type="button" disabled>Reiniciar lectura</button>
+                </div>
+              </details>
             </section>
             <section id="manual-controls" class="manual-controls" aria-labelledby="manual-controls-title">
               <h3 id="manual-controls-title">Respaldo manual</h3>
@@ -261,14 +315,21 @@
                 <input id="physical-hydro" type="number" inputmode="decimal" min="0" max="3" step="0.1" value="1" aria-describedby="physical-hydro-help" required>
                 <p id="physical-hydro-help" class="physical-help">Pidan agua para generar y dejen una parte en el río.</p>
                 <p id="physical-error" role="alert" hidden></p>
-                <label for="physical-battery">Modo de batería</label>
-                <select id="physical-battery" aria-describedby="physical-battery-help">
-                  <option value="idle">Inactiva</option>
+                <p id="battery-modes-title" class="battery-modes-title">🔋 ¿Qué hace la batería esta ronda? Toquen un modo:</p>
+                <div id="battery-modes" class="battery-modes" role="group" aria-labelledby="battery-modes-title">
+                  <button type="button" class="battery-mode" data-mode="auto" aria-pressed="false"><span class="battery-mode-name">🔄 Automático</span><span class="battery-mode-does">Guarda lo que sobra y lo entrega cuando falta.</span></button>
+                  <button type="button" class="battery-mode" data-mode="reserve" aria-pressed="false"><span class="battery-mode-name">⬆️ Solo cargar</span><span class="battery-mode-does">Guarda lo que sobra; no entrega nada.</span></button>
+                  <button type="button" class="battery-mode" data-mode="discharge" aria-pressed="false"><span class="battery-mode-name">⬇️ Solo entregar</span><span class="battery-mode-does">Usa lo guardado cuando falta; no guarda.</span></button>
+                  <button type="button" class="battery-mode" data-mode="idle" aria-pressed="false"><span class="battery-mode-name">⏸️ Apagada</span><span class="battery-mode-does">Ni guarda ni entrega.</span></button>
+                </div>
+                <label for="physical-battery" class="visually-hidden">Modo de batería</label>
+                <select id="physical-battery" class="visually-hidden" aria-describedby="physical-battery-help">
+                  <option value="idle">Apagada</option>
                   <option value="auto">Automático</option>
-                  <option value="reserve">Reserva</option>
-                  <option value="discharge">Descarga</option>
+                  <option value="reserve">Solo cargar</option>
+                  <option value="discharge">Solo entregar</option>
                 </select>
-                <p id="physical-battery-help" class="physical-help">No carga ni descarga.</p>
+                <p id="physical-battery-help" class="physical-help battery-mode-now" role="status" aria-live="polite">No carga ni descarga.</p>
                 <p id="physical-battery-error" role="alert" hidden></p>
                 <p id="physical-form-error" role="alert" hidden></p>
                 <div class="physical-actions">
@@ -317,150 +378,6 @@
         </section>
       </section>
 
-      <section aria-labelledby="canvas-title">
-        <h2 id="canvas-title">Diagnósticos opcionales para desarrollo</h2>
-        <p>El proyecto híbrido está en desarrollo. Este diagnóstico es independiente y no afecta la partida anterior.</p>
-        <div
-          id="game-container"
-          class="game-container"
-          role="img"
-          aria-label="Área visual del bootstrap de la consola local EcoGrid"
-        ></div>
-        <p id="console-status" class="console-status" role="status">
-          Esperando una entrada validada. Progreso: ronda 1 de 6. Código técnico:
-          DEVICE_DISCONNECTED. Confirmación disponible: no.
-        </p>
-        <section id="round-guide" class="round-guide" aria-labelledby="round-guide-heading">
-          <h2 id="round-guide-heading">Guía de la prueba técnica</h2>
-          <div id="round-guide-introduction">
-            <p>Esta guía corresponde a la prueba técnica simulada, no a la partida local de arriba.</p>
-            <p>Las condiciones y preguntas siguientes son ejemplos para observar la prueba.</p>
-            <p>Los ensayos son provisionales y no representan resultados científicamente validados.</p>
-          </div>
-          <div id="round-scenario">
-            <h3 id="round-guide-title">Condición base</h3>
-            <p id="round-guide-question">
-              ¿Entendemos el tablero y qué cargas debemos priorizar?
-            </p>
-          </div>
-          <details id="round-guide-details" class="round-guide-details">
-            <summary>Información avanzada</summary>
-            <p>En la prueba técnica, carguen la entrada simulada y confirmen cada ronda. Si una entrada falla, reintenten tras recuperarla.</p>
-            <p>Los escenarios y reglas siguen en desarrollo; la consola no predice una instalación real.</p>
-          </details>
-        </section>
-        <aside
-          id="session-notice"
-          class="session-notice"
-          aria-labelledby="session-notice-title"
-          aria-live="polite"
-          aria-atomic="true"
-          data-level="attention"
-        >
-          <h2 id="session-notice-title">Entrada desconectada</h2>
-          <p id="session-notice-label" class="session-notice-label">Atención</p>
-          <p id="session-notice-message">
-            La ronda permanece detenida hasta recibir una entrada validada.
-          </p>
-        </aside>
-        <div class="simulated-controls" aria-labelledby="simulated-mode-title">
-          <div>
-            <h2 id="simulated-mode-title">Prueba técnica local opcional</h2>
-            <p>
-              Usa valores fijos no calibrados y un resolver sin efectos de energía,
-              puntuación ni ciencia. Cada acción es manual y determinista.
-            </p>
-            <details class="simulation-diagnostic">
-              <summary>Diagnóstico de entrada simulada</summary>
-              <p>
-                Genera localmente un mensaje simulado malformado para verificar su
-                rechazo y la recuperación posterior. No prueba sensores, conexión ni
-                hardware.
-              </p>
-              <button id="run-malformed-input-diagnostic" type="button" disabled>
-                Probar rechazo local
-              </button>
-            </details>
-          </div>
-          <fieldset
-            class="simulation-actions"
-            aria-describedby="simulation-actions-help"
-          >
-            <legend>Acciones de la prueba simulada</legend>
-            <p id="simulation-actions-help">
-              Completa la acción habilitada; el foco avanzará al siguiente paso.
-            </p>
-            <button id="load-simulated-input" type="button">Cargar entrada simulada</button>
-            <button id="confirm-simulated-round" type="button" disabled>Confirmar ronda simulada</button>
-            <button id="reset-simulated-session" type="button" disabled>Reiniciar prueba simulada</button>
-          </fieldset>
-        </div>
-        <section class="observation-panel" aria-labelledby="observation-title">
-          <h2 id="observation-title">Observación técnica simulada opcional</h2>
-          <p>
-            Estos valores son simulados y no calibrados; no tienen unidades ni
-            interpretación física. Los eventos son sólo trazas provisionales, sin
-            efectos en el juego ni científicos.
-          </p>
-          <p id="observation-announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
-          <h3>Entrada aceptada</h3>
-          <p id="accepted-input-summary">Aún no hay una entrada simulada aceptada.</p>
-          <dl id="accepted-input-values" class="accepted-values"></dl>
-          <h3>Traza de rondas confirmadas</h3>
-          <ol id="simulated-trace" class="trace-list"></ol>
-        </section>
-        <section id="device-panel" class="device-panel" aria-labelledby="device-panel-title">
-          <h2 id="device-panel-title">Lectura opcional de líneas del dispositivo</h2>
-          <p class="device-intro">
-            Procesa mensajes JSON Lines v1 con el adaptador canónico. Son valores de
-            transporte sin unidades ni interpretación física, no provienen de hardware
-            real en esta sesión. Un snapshot válido con confirmación activa resuelve la
-            ronda actual de la partida de arriba con su política provisional; no acredita
-            calibración ni ciencia (ECO-002).
-          </p>
-          <fieldset class="device-actions" aria-describedby="device-serial-help">
-            <legend>Conexión USB serial</legend>
-            <p id="device-serial-help">
-              Web Serial requiere navegador compatible y localhost.<br>
-              Pulsa Conectar para elegir el puerto.<br>
-              LEDs: GPIO7 conexión, GPIO3 lectura inválida, GPIO18 carga crítica atendida,<br>
-              GPIO20 alerta (lectura inválida, carga crítica sin servicio o reserva baja).
-            </p>
-            <button id="connect-serial" type="button">Conectar por USB</button>
-            <button id="disconnect-serial" type="button" disabled>Desconectar USB</button>
-          </fieldset>
-          <p id="serial-connection-status" class="device-status" data-level="empty" role="status" aria-live="polite">
-            Web Serial aún no está conectado. La entrada manual permanece disponible.
-          </p>
-          <label for="device-lines">Líneas JSON del dispositivo, una por línea</label>
-          <textarea
-            id="device-lines"
-            name="device-lines"
-            rows="4"
-            spellcheck="false"
-            aria-describedby="device-actions-help"
-          ></textarea>
-          <fieldset class="device-actions" aria-describedby="device-actions-help">
-            <legend>Acciones de lectura del dispositivo</legend>
-            <p id="device-actions-help">
-              Procesa las líneas en orden; la última línea decide el estado visible.
-              Reiniciar lectura borra el búfer y reinicia la partida; la secuencia debe
-              comenzar desde cero.
-            </p>
-            <button id="process-device-lines" type="button">Procesar líneas</button>
-            <button id="disconnect-device" type="button" disabled>Marcar desconexión</button>
-            <button id="reset-device-reading" type="button" disabled>Reiniciar lectura</button>
-          </fieldset>
-          <p id="device-announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
-          <p id="device-status" class="device-status" data-level="empty">Sin líneas procesadas</p>
-          <p id="device-summary" class="device-summary">
-            Aún no se procesó ninguna línea; los seis valores están vacíos.
-          </p>
-          <p id="device-issue" class="device-issue" hidden></p>
-          <h3>Valores reportados</h3>
-          <dl id="device-values" class="accepted-values"></dl>
-        </section>
-      </section>
       <dialog id="game-manual" class="game-manual game-theme" aria-labelledby="game-manual-title">
         <div class="game-manual-header">
           <h2 id="game-manual-title">Manual del juego</h2>
@@ -473,8 +390,10 @@
           <ul>
             <li><strong>Construir</strong> (antes, durante o entre rondas; durante la ronda la demanda nueva cuenta de inmediato) cuesta <strong>energía excedente</strong>: la que sobró sin atenderse ni guardarse en la batería. Vivienda 0,3 kWh, comercio 0,5 kWh, industria 0,8 kWh. Cada edificio sube la demanda para siempre: vivienda +3 kW críticos, comercio +5 kW e industria +8 kW no críticos.</li>
             <li><strong>Población:</strong> cada vivienda da lugar a 10 habitantes; la población crece 4 por ronda cumplida hasta llenar las viviendas y baja un 25 % en cada ronda fallida.</li>
-            <li><strong>Monedas:</strong> por ronda, cada comercio da 3 y cada industria 5, en proporción a los trabajadores disponibles (6 empleos por comercio, 8 por industria); mientras corre el reloj se ganan en vivo, segundo a segundo, si la proyección cumple el objetivo, y al cerrar se paga el resto de la ronda si se cumplió. El excedente para construir también se acumula en vivo.</li>
-            <li><strong>Mejoras</strong> (en cualquier momento de la partida, hasta nivel 3; se ven en la escena): fotovoltaica +25 % de área (5 monedas), hidroeléctrica +5 puntos de eficiencia (6), batería +0,5 kWh (4).</li>
+            <li><strong>Monedas:</strong> por ronda, cada comercio da 4 y cada industria 6, en proporción a los trabajadores disponibles (6 empleos por comercio, 8 por industria); mientras corre el reloj se ganan en vivo, segundo a segundo, si la proyección cumple el objetivo, y al cerrar se paga el resto de la ronda si se cumplió. El excedente para construir también se acumula en vivo. También se ganan vendiendo energía al pueblo vecino.</li>
+            <li><strong>Mejorar centrales</strong> (en cualquier momento de la partida, hasta nivel 5; se ven en la escena): fotovoltaica +25 % de área (5 monedas), hidroeléctrica +5 puntos de eficiencia (6), batería +0,5 kWh (4). Cada nivel siguiente cuesta 2 monedas más que el anterior.</li>
+            <li><strong>Mejorar edificios</strong> (con monedas, hasta nivel 3; mejora todos los edificios de ese tipo): viviendas +3 habitantes por casa (4 monedas), comercios +1 moneda por ronda cada uno (5) e industrias +2 monedas por ronda cada una (6). Cada nivel siguiente cuesta 2 monedas más (3 en las industrias).</li>
+            <li><strong>Felicidad:</strong> al cerrar cada ronda la ciudad gana +2 si se cumple el objetivo de energía (+1 más si ningún servicio crítico se queda sin luz) y pierde 1 si no; además gana +1 por cuidar el río, con la turbina en 1,5 m³/s o menos. La felicidad paga la investigación.</li>
             <li><strong>Crisis:</strong> dos de las rondas 2 a 6, fijadas por la semilla de la partida, suben toda la demanda ×1,35. La consola avisa al revelar esa ronda.</li>
             <li><strong>Avería de la hidroeléctrica:</strong> si piden mucha agua de forma sostenida, la turbina se puede romper. Con el potenciómetro al máximo (200 % de la carga nominal de 1,5 m³/s) durante 6 segundos la probabilidad es 80 %; a la mitad (100 %) ronda el 5 %; por debajo de 0,75 m³/s no hay riesgo. Si se rompe, deja de generar el resto de la ronda y las siguientes hasta pagar la reparación (6 monedas).</li>
             <li><strong>Semilla:</strong> el panel «Tu ciudad» muestra la semilla que fija crisis y averías. Abriendo la consola con <code>?semilla=</code> y ese número, las mismas decisiones repiten la misma partida.</li>
@@ -491,7 +410,7 @@
             <thead><tr><th scope="col">Control</th><th scope="col">Qué decide</th></tr></thead>
             <tbody>
               <tr><td>Potenciómetro</td><td>Cuánta agua piden a la turbina. Más agua da más energía hidro; el caudal ecológico del río se respeta siempre y limita lo que se acepta.</td></tr>
-              <tr><td>Botón de batería</td><td>Rota inactiva → carga → descarga. «Carga» guarda excedentes; «descarga» cubre déficits.</td></tr>
+              <tr><td>Botón de batería</td><td>Cada pulsación pasa al modo siguiente: apagada → cargar → entregar → apagada. «Cargar» guarda lo que sobra; «entregar» usa lo guardado cuando falta. La pantalla dice en qué modo quedó y qué hace.</td></tr>
               <tr><td>Botón de prioridad</td><td>Rota solo críticas → equilibrada → confort: cuánta carga no crítica se atiende. Lo recortado cuenta como no atendido.</td></tr>
               <tr><td>Botón de confirmar</td><td>Cierra la ronda antes de tiempo con lo que marca el tablero; si no se pulsa, la ronda se guarda sola al llegar el reloj a cero.</td></tr>
               <tr><td>Fotorresistencia</td><td>Representa el sol: linterna cerca = sol pleno; tapada o luz del cuarto = luz reducida.</td></tr>
@@ -515,9 +434,13 @@
             <li><strong>Pulso de la turbina:</strong> seguir con la perilla la marca amarilla durante 20 s; paga hasta 4 monedas según el tiempo dentro de ±0,25 m³/s.</li>
             <li><strong>Pedidos ciudadanos:</strong> hospital (cobertura crítica al 100 % durante 20 s seguidos, +3; si falla, −2 habitantes), fábrica (cobertura total ≥ 90 % durante 15 s, +4) y escuela (batería al 50 % o más a los 20 s, +2).</li>
             <li><strong>Emergencia de crisis:</strong> en una ronda de crisis, pulsar 3 veces el botón de batería en 6 s (o «Arrancar reserva» en pantalla): la demanda de la crisis baja de ×1,35 a ×1,15 esa ronda.</li>
-            <li><strong>Mercado de energía:</strong> vender 0,1 kWh de excedente a la ciudad vecina por 1 moneda, o guardarlo para construir.</li>
-            <li><strong>Investigación</strong> (una sola vez): paneles bifaciales (8 monedas, +15 % solar), turbina Kaplan (10, +5 puntos de eficiencia y mitad de riesgo de avería), batería de litio (9, carga al 95 % y descarga al 90 %) y red inteligente (7, −8 % de demanda no crítica). Cada tecnología se ve en la escena.</li>
-            <li><strong>Gotita:</strong> la gota de agua comenta lo más importante en cada momento: retos, averías, crisis, si la proyección no cumple o si conviene gastar.</li>
+            <li><strong>Mercado de energía:</strong> vender 0,1 kWh de excedente a la ciudad vecina por 1 moneda, o guardarlo para construir. También pueden vender 0,1 kWh guardados en la batería por 1 moneda; la batería siempre conserva 0,2 kWh de reserva y lo vendido sale de ella al empezar la ronda.</li>
+            <li><strong>Investigación</strong> (una sola vez, se paga con felicidad): paneles bifaciales (4 de felicidad, +15 % solar), turbina Kaplan (5, +5 puntos de eficiencia y mitad de riesgo de avería), batería de litio (4, carga al 95 % y descarga al 90 %), red inteligente (3, −8 % de demanda no crítica), aislamiento de viviendas (4, −8 % de demanda crítica) y seguidores solares (5, +10 % solar).</li>
+            <li><strong>Gotita:</strong> la gota de agua comenta lo más importante en cada momento: retos, averías, crisis, si la proyección no cumple o si conviene gastar. Una Gotita pequeña se mueve dentro de la escena hacia lo que comenta.</li>
+            <li><strong>Metas de la partida:</strong> tres metas opcionales al inicio (por ejemplo, 3 viviendas, sin averías o vender 0,5 kWh); cada una cumplida da una estrella.</li>
+            <li><strong>Racha:</strong> cada 3 rondas seguidas cumpliendo el objetivo, +5 monedas.</li>
+            <li><strong>Ofertas sorpresa:</strong> en muchas rondas, a los 45 s llega una oferta (comprar o vender 0,2 kWh por 3 monedas, un inversionista que da 6 monedas a cambio de +5 kW de demanda no crítica, o una donación verde de 3 monedas por dejar 0,3 m³/s más en el río). Tienen 10 s para aceptar; si no responden, se rechaza.</li>
+            <li><strong>Señales en la escena:</strong> números que suben al ganar o gastar, la escena tiembla si se rompe la turbina y destella al ganar un reto; los edificios sin energía se apagan y echan humo, y se vuelven a encender en cascada.</li>
           </ul>
           <h3>5. Cómo se juega una ronda</h3>
           <ol>
@@ -549,8 +472,9 @@
           <ul>
             <li>Pedir agua da energía, pero mantener el potenciómetro muy alto arriesga la turbina; en los ríos bajos el juego limita la turbina automáticamente.</li>
             <li>Construir sube la demanda para siempre: antes de crecer, piensen si podrán cumplir las rondas difíciles.</li>
-            <li>La energía que entra en la batería no cuenta como excedente: «descarga» o «inactiva» en una ronda holgada deja más energía para construir.</li>
-            <li>Carguen la batería en las rondas tranquilas y úsenla en las difíciles; dejarla inactiva casi siempre lleva a perder.</li>
+            <li>Modos de batería en pantalla: «Automático» guarda lo que sobra y lo entrega cuando falta (la opción segura); «Solo cargar» guarda sin entregar; «Solo entregar» usa lo guardado sin cargar; «Apagada» ni guarda ni entrega.</li>
+            <li>La energía que entra en la batería no cuenta como excedente: «Solo entregar» o «Apagada» en una ronda holgada deja más energía para construir.</li>
+            <li>Carguen la batería en las rondas tranquilas y úsenla en las difíciles; dejarla apagada casi siempre lleva a perder.</li>
             <li>«Solo críticas» protege lo esencial pero baja la cobertura total; una prioridad intermedia suele equilibrar ambas.</li>
             <li>Lean la explicación de cada ronda: dice qué limitó la energía y por qué.</li>
           </ul>
@@ -565,7 +489,7 @@
           <ul>
             <li><strong>La ronda no avanza:</strong> revisen el LED de entradas y el cableado, sobre todo el sensor de temperatura.</li>
             <li><strong>Se desconectó el USB:</strong> reconecten y pulsen «Conectar por USB»; la partida se conserva.</li>
-            <li><strong>El módulo no funciona:</strong> usen el «Respaldo manual»: escriban la consigna hidro y el modo de batería, inicien la ronda y pulsen «Cerrar ronda ahora».</li>
+            <li><strong>El módulo no funciona:</strong> usen el «Respaldo manual»: escriban la consigna hidro, toquen un modo de batería, inicien la ronda y pulsen «Cerrar ronda ahora».</li>
             <li><strong>Quieren repetir:</strong> pulsen «Reiniciar partida». Para repetir la misma partida, abran la consola con <code>?semilla=</code> y la semilla mostrada.</li>
           </ul>
         </div>

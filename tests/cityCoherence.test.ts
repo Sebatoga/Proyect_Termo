@@ -65,7 +65,7 @@ describe("closing a round once (S9)", () => {
     const again = cityGame.closeRound();
 
     expect(again).toEqual(first);
-    expect(again.city.coins).toBe(8);
+    expect(again.city.coins).toBe(10);
   });
 
   it("refuses to settle a round the city never planned instead of inventing parameters", () => {
