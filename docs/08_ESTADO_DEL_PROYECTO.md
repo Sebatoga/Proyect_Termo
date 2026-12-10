@@ -24,6 +24,14 @@
   ambas caras de placa y cableado con la alimentación desconectada. No compartir
   contraseñas. Después se podrá completar identificación y G1; eso precede al flash.
 
+## ECO-114 — juego interactivo, 2026-12-10 (EN REVISIÓN)
+
+- Retos en vivo (sensores con el módulo, pulso de la turbina, pedidos del hospital, la
+  fábrica y la escuela), emergencia de crisis con el botón de batería, cartas de ronda,
+  mercado de energía, investigación visible en la escena y Gotita como narradora.
+  Evidencia: [ECO114-1](../evidencias/ECO-114/ECO114-1-juego-interactivo-2026-12-10.md).
+  Falta probar los retos de sensores con el módulo y la revisión humana.
+
 ## ECO-113 — juego en vivo, 2026-12-09 (EN REVISIÓN)
 
 - Escena y reloj fijos junto a tarjeta de ronda, lecturas, proyección y «Tu ciudad» en

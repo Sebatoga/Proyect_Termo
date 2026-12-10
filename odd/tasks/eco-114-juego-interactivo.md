@@ -1,6 +1,6 @@
 # ECO-114 — Juego más interactivo y divertido
 
-- **Estado:** EN CURSO (2026-12-10). Rama `feat/eco-114-interactive-play` (apilada sobre `feat/eco-113-live-play`, PR #7). Runner: Vitest + `tsc`.
+- **Estado:** IMPLEMENTADA EN SOFTWARE (2026-12-10); falta prueba con el módulo y revisión humana. Rama `feat/eco-114-interactive-play` (apilada sobre `feat/eco-113-live-play`, PR #7). Runner: Vitest + `tsc`.
 - **Alcance:** consola local; valores de juego provisionales; el modelo físico no crea energía (cartas e investigación solo cambian demanda, eficiencias, caudal ecológico y riesgo).
 
 ## Specs (ideas aprobadas por el usuario el 2026-12-10, citadas de la propuesta)
@@ -25,13 +25,14 @@
 
 | ID | Specs | Ruta | Estado | Evidencia |
 |---|---|---|---|---|
-| T1 dominio: mercado, investigación, cartas, recompensas | S5–S7 | inline | EN CURSO | |
-| T2 mercado e investigación en consola y escena | S6, S7 | inline | PENDIENTE | |
-| T3 cartas de ronda en consola | S5 | inline | PENDIENTE | |
-| T4 motor de retos y UI | S1–S4 | inline | PENDIENTE | |
-| T5 narrador Gotita | S8 | inline | PENDIENTE | |
-| T6 manuales, pruebas, navegador | S1–S8 | inline | PENDIENTE | |
+| T1 dominio: mercado, investigación, cartas, recompensas | S5–S7 | inline | HECHA | 949496f |
+| T2 mercado e investigación en consola y escena | S6, S7 | inline | HECHA | b5e3bd1 |
+| T3 cartas de ronda en consola | S5 | inline | HECHA | bec4875 |
+| T4 motor de retos y UI | S1–S4 | inline | HECHA | 2b5b72e |
+| T5 narrador Gotita | S8 | inline | HECHA | b7f559c, cd6c50c |
+| T6 manuales, pruebas, navegador | S1–S8 | inline | HECHA | evidencias/ECO-114 |
 
 ## Log
 
 - **L1** (2026-12-10, usuario, literal): «las siguientes recomendaciones me parecen buenas para que las apliques: 1,3,4, 5,6,7, 8 y 12»
+- **L2** (2026-12-10) T1–T6 hechos; Vitest 489/489, build, smoke; navegador con carta, reto de pulso y Gotita. Evidencia `evidencias/ECO-114/ECO114-1-juego-interactivo-2026-12-10.md`.

@@ -189,6 +189,19 @@ resultados validados) y están en `src/application/city/cityRules.ts`.
 - **Resultado final único:** derrota anticipada por éxodo; si la ciudad aguanta las seis
   rondas decide la scorecard de la misión (victoria, derrota o no verificable).
 
+### Juego interactivo (ECO-114, reglas provisionales)
+
+- **Cartas de ronda** (opcionales, dos ofrecidas por semilla antes de cada ronda): solo
+  cambian demanda, caudal ecológico, energía solar o riesgo de avería; algunas cuestan
+  monedas y otras pagan si se cumple el objetivo.
+- **Retos en vivo** (dos por ronda, a los 20 s y 65 s): de sensores con el módulo (nube,
+  sol pleno, calor), pulso de la turbina y pedidos del hospital, la fábrica y la escuela.
+- **Emergencia de crisis:** botón de batería 3 veces en 6 s (o botón en pantalla); la
+  demanda de crisis baja de ×1,35 a ×1,15 esa ronda.
+- **Mercado:** 0,1 kWh de excedente por 1 moneda. **Investigación** (una vez): bifaciales,
+  turbina Kaplan, batería de litio y red inteligente.
+- **Gotita:** narradora en pantalla. Ninguna de estas reglas crea energía.
+
 **Balance provisional (2026-12-09):** demanda base por ronda (crítica / no crítica, kW)
 22/10, 22/10, 28/12, 40/25, 30/15 y 40/20; batería inicial 0,8 kWh en Normal y 0,4 kWh en
 Difícil. En una simulación con semilla y jugadores simulados (evidencia ECO-112), un grupo
