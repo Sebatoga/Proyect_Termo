@@ -6,6 +6,12 @@
 **Fuente académica:** `referencias/Proyecto Termodinamica y MF 2026-2.pdf` (4 páginas, documento de la asignatura).
 **Idioma:** español (documentos, menú, tutorial, pruebas explicadas); código TypeScript con nombres consistentes.
 
+## Cómo abrir el juego
+
+Con Docker: `docker compose up --build -d` y abre <http://localhost:8080> en Chrome o Edge.
+Sin Docker: `npm ci` y `npm run dev`. Instrucciones completas, conexión del tablero y
+problemas frecuentes en [`docs/26_COMO_ABRIR_EL_JUEGO.md`](docs/26_COMO_ABRIR_EL_JUEGO.md).
+
 ## Cómo empezar
 
 1. Descomprime la carpeta completa en tu equipo, por ejemplo `C:\Proyectos\EcoGrid`.

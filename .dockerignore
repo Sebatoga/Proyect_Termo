@@ -1,0 +1,18 @@
+# Only package files, index.html, configs and src/ are needed to build.
+.git
+node_modules
+dist
+.atl
+.codegraph
+.claude
+docs
+entregables
+evidencias
+firmware
+odd
+openspec
+plantillas
+referencias
+datos
+tests
+tools

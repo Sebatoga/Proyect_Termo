@@ -1,0 +1,8 @@
+services:
+  ecogrid:
+    build: .
+    image: ecogrid-consola
+    # Bound to localhost: Web Serial only works on a secure context (localhost or HTTPS).
+    ports:
+      - "127.0.0.1:8080:80"
+    restart: unless-stopped
