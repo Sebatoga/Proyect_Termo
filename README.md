@@ -1,12 +1,20 @@
 # EcoGrid: Ciudad al Límite
 
+## Jugar ahora
+
+**Abre <https://sebatoga.github.io/Proyect_Termo/> en Google Chrome o Microsoft Edge.** No hace falta instalar nada.
+Sin tablero, la partida se juega completa desde la pantalla: en cada ronda elijan el
+agua para la turbina y el modo de batería en el panel «Respaldo manual» y pulsen
+«Iniciar ronda». Reglas en [Cómo jugar](docs/17_COMO_JUGAR.md); para abrirlo sin
+internet o conectar el tablero, ver [Cómo abrir el juego](docs/26_COMO_ABRIR_EL_JUEGO.md).
+
 **Objetivo operativo vigente (ADR-015, dirección seleccionada por el usuario el 2026-12-08):** EcoGrid será un juego cooperativo híbrido de mesa y electrónica donde variables reales verificadas afecten las decisiones y resultados de seis rondas. El tablero es la superficie principal; la consola local offline es secundaria.
 **Estado actual:** existe un prototipo digital local de seis rondas observado en navegador, un test app ESP-IDF genérico y un sketch Arduino CDC compilado para ESP32-C6 genérico. **No se ha flasheado ni leído firmware en placa, no hay sensor de luz conectado/calibrado y no existe integración híbrida, tablero protegido ni HIL verificados.** Los valores, modelos, umbrales y resultados digitales son provisionales.
 **Gates académicos:** Liga 4 exige la integración híbrida indicada; G-ACA-01 sigue abierto y no consta aprobación docente. La selección del usuario no es permiso del profesor. ADR-014 y la rebanada software-only del 2026-12-03 se conservan como historia reutilizable.
 **Fuente académica:** `referencias/Proyecto Termodinamica y MF 2026-2.pdf` (4 páginas, documento de la asignatura).
 **Idioma:** español (documentos, menú, tutorial, pruebas explicadas); código TypeScript con nombres consistentes.
 
-## Cómo abrir el juego
+## Cómo abrir el juego en tu equipo
 
 Con Docker: `docker compose up --build -d` y abre <http://localhost:8080> en Chrome o Edge.
 Sin Docker: `npm ci` y `npm run dev`. Instrucciones completas, conexión del tablero y

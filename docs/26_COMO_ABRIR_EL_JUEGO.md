@@ -1,6 +1,9 @@
 # Cómo abrir EcoGrid
 
-Instrucciones para abrir el juego en un equipo nuevo, con o sin el tablero.
+**La forma más fácil:** abre <https://sebatoga.github.io/Proyect_Termo/> en Chrome o Edge. No hace falta instalar
+nada y el tablero también se puede conectar desde ahí.
+
+Esta guía es para abrir el juego en tu propio equipo, por ejemplo sin internet en la feria.
 Hay dos caminos: **Docker** (no hace falta instalar Node.js) o **Node.js**.
 Los dos sirven la misma consola en el navegador.
 
@@ -89,3 +92,15 @@ pantalla. Las reglas y el flujo de cada ronda están en
 | Se elige el puerto pero no conecta | Cierra el monitor serie de Arduino IDE u otra pestaña con la consola: solo un programa puede usar el puerto a la vez. |
 | El puerto 8080, 5173 o 4174 está ocupado | En Docker, cambia `8080` en `compose.yaml`. Con el servidor estático, usa `--port 4180` como indica el README. |
 | `npm ci` falla | Revisa que tengas Node.js 22.12 o superior con `node --version`. |
+
+## Actualizar la versión publicada
+
+El enlace público se sirve desde la rama `gh-pages`, que solo contiene la build.
+Después de cambiar el juego, publícalo de nuevo desde la raíz del repositorio:
+
+```bash
+bash tools/publish-gh-pages.sh
+```
+
+El script corre las pruebas, construye el juego y reemplaza el contenido de
+`gh-pages`. El sitio se actualiza en un minuto aproximadamente.
