@@ -1,14 +1,17 @@
 # Host-to-round integration harness
 
-The canonical dependency-free composition now lives in
-`src/application/round-session/roundHostIntegration.mjs`. This directory keeps
-its Node tests, operator documentation and compatibility facade; it remains
-isolated integration evidence, not runtime wiring.
+The canonical composition logic lives in
+`src/application/round-session/roundHostIntegration.mjs` and receives the host
+adapter through the application port `hostInputPort.ts`; it never imports
+infrastructure. This directory is the Node composition root: its facade wires
+`src/infrastructure/host-adapter/hostAdapter.mjs` into that port. It also keeps
+the Node tests and operator documentation, and remains isolated integration
+evidence, not runtime wiring.
 
 ## API and behavior
 
-`createRoundHostIntegration(lifecycleOptions)` composes the infrastructure-owned
-host adapter with the application-owned browser-neutral lifecycle and exposes four operations:
+`createRoundHostIntegration(lifecycleOptions)` (facade) composes a fresh
+infrastructure-owned host adapter with the application-owned browser-neutral lifecycle and exposes four operations:
 
 - `ingest(line)` sends one device-to-host JSON Line only through the host
   adapter. It never calls the resolver or advances a round.

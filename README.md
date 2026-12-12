@@ -1,10 +1,24 @@
 # EcoGrid: Ciudad al Límite
 
+## Jugar ahora
+
+**Abre <https://sebatoga.github.io/Proyect_Termo/> en Google Chrome o Microsoft Edge.** No hace falta instalar nada.
+Sin tablero, la partida se juega completa desde la pantalla: en cada ronda elijan el
+agua para la turbina y el modo de batería en el panel «Respaldo manual» y pulsen
+«Iniciar ronda». Reglas en [Cómo jugar](docs/17_COMO_JUGAR.md); para abrirlo sin
+internet o conectar el tablero, ver [Cómo abrir el juego](docs/26_COMO_ABRIR_EL_JUEGO.md).
+
 **Objetivo operativo vigente (ADR-015, dirección seleccionada por el usuario el 2026-12-08):** EcoGrid será un juego cooperativo híbrido de mesa y electrónica donde variables reales verificadas afecten las decisiones y resultados de seis rondas. El tablero es la superficie principal; la consola local offline es secundaria.
 **Estado actual:** existe un prototipo digital local de seis rondas observado en navegador, un test app ESP-IDF genérico y un sketch Arduino CDC compilado para ESP32-C6 genérico. **No se ha flasheado ni leído firmware en placa, no hay sensor de luz conectado/calibrado y no existe integración híbrida, tablero protegido ni HIL verificados.** Los valores, modelos, umbrales y resultados digitales son provisionales.
 **Gates académicos:** Liga 4 exige la integración híbrida indicada; G-ACA-01 sigue abierto y no consta aprobación docente. La selección del usuario no es permiso del profesor. ADR-014 y la rebanada software-only del 2026-12-03 se conservan como historia reutilizable.
 **Fuente académica:** `referencias/Proyecto Termodinamica y MF 2026-2.pdf` (4 páginas, documento de la asignatura).
 **Idioma:** español (documentos, menú, tutorial, pruebas explicadas); código TypeScript con nombres consistentes.
+
+## Cómo abrir el juego en tu equipo
+
+Con Docker: `docker compose up --build -d` y abre <http://localhost:8080> en Chrome o Edge.
+Sin Docker: `npm ci` y `npm run dev`. Instrucciones completas, conexión del tablero y
+problemas frecuentes en [`docs/26_COMO_ABRIR_EL_JUEGO.md`](docs/26_COMO_ABRIR_EL_JUEGO.md).
 
 ## Cómo empezar
 
@@ -104,7 +118,7 @@ ADR-013 y G-ACA-01 siguen vigentes.
 
 - Núcleo físico independiente del renderizador: TypeScript puro; es reutilizable y sus valores/salidas siguen provisionales.
 - Existe un encoder C++ v1, un test app ESP-IDF genérico y un sketch Arduino provisional en `firmware/esp32-c6/arduino/ecogrid_c6/`. `npm run build:firmware:arduino` compila con Arduino CLI 1.6.0 y core 3.3.4 para el FQBN genérico, sin cargarlo. Los GPIO son los reportados por el usuario; la portadora y USB no están autenticados. Falta el sensor de luz y el host rechaza snapshots para juego.
-- La app local existente usa TypeScript, Phaser 3, Vite y Vitest según ADR-005. El flujo DOM de seis rondas se observó de inicio a scorecard con decisiones digitales, rechazo, reinicio y replay determinista; la aceptación humana/académica y la ciencia siguen pendientes.
+- La app local usa TypeScript, Vite y Vitest; la escena del juego es SVG y DOM. Phaser 3 (ADR-005) se retiró en ECO-115 junto con el diagnóstico de desarrollo que lo usaba. El flujo DOM de seis rondas se observó de inicio a scorecard con decisiones digitales, rechazo, reinicio y replay determinista; la aceptación humana/académica y la ciencia siguen pendientes.
 - El tablero, controles, LEDs, carcasa y cableado fijo de baja tensión pertenecen al objetivo híbrido vigente; todavía no están verificados como montaje funcional.
 
 **Motivo histórico del alcance híbrido:** cumplir la exigencia específica de Liga 4 con causalidad observable entre entradas reales, modelos científicos y decisiones sobre el tablero. El pivote software-only del 2026-12-03 cambia el producto operativo por instrucción del usuario, pero no cumple ni reemplaza ese requisito académico.

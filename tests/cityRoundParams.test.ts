@@ -61,3 +61,16 @@ describe("city round parameters", () => {
     expect(upgraded.dispatch.soc).toBeCloseTo(baseline.dispatch.energyKWh / 2, 9);
   });
 });
+
+describe("battery sale to the neighbouring town (ECO-116)", () => {
+  const idle: PhysicalDecision = { requestedM3s: 0, batteryMode: "idle" };
+  it("takes the sold energy out of the battery at the start of the round", () => {
+    const stored = physicalScenario.battery.energyKWh;
+    expect(firstRound(baseParams, idle).dispatch.energyKWh).toBeCloseTo(stored, 9);
+    expect(firstRound({ ...baseParams, batterySaleKWh: 0.3 }, idle).dispatch.energyKWh).toBeCloseTo(stored - 0.3, 9);
+  });
+
+  it("never leaves the battery below empty when more is sold than stored", () => {
+    expect(firstRound({ ...baseParams, batterySaleKWh: 5 }, idle).dispatch.energyKWh).toBe(0);
+  });
+});

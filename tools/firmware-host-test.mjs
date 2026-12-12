@@ -6,7 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { INPUT_FIELDS, parseLine } from "../src/infrastructure/device-protocol/protocol.mjs";
-import { createRoundHostIntegration } from "../src/application/round-session/roundHostIntegration.mjs";
+import { createRoundHostIntegration } from "./round-host-integration/round-host-integration.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixturePath = join(root, "tools/device-simulator/fixtures/v1-device-disconnected.jsonl");

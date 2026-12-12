@@ -1,7 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { mountEntry, setupEntryHarness, startRound } from "./physicalConsoleEntryHarness";
 
-vi.mock("phaser", () => ({ default: { AUTO: 0, Scale: { FIT: 0, CENTER_BOTH: 0 }, Game: class {}, Scene: class {} } }));
 
 vi.mock("../src/application/city/cityRules", async (importOriginal) =>
   (await import("./lenientCityRules")).lenient(await importOriginal<typeof import("../src/application/city/cityRules")>()));
@@ -12,7 +11,7 @@ type Entry = Awaited<ReturnType<typeof mountEntry>>;
 /** Drawn skyline: one SVG group per building (title, body, windows, deco, ✕, mark). */
 const skyline = (element: Entry) => element("#scene-city").children.map((group) => ({
   id: group.getAttribute("id"), type: group.getAttribute("data-type"), kind: group.getAttribute("data-kind"),
-  lit: group.getAttribute("data-lit"), mark: group.children[5]?.textContent,
+  lit: group.getAttribute("data-lit"), mark: group.children.find((child) => child.getAttribute("class") === "scene-mark")?.textContent,
 }));
 
 it("shows only the known conditions before the round starts", async () => {

@@ -166,12 +166,14 @@ resultados validados) y están en `src/application/city/cityRules.ts`.
 
 - **Objetivo energético de cada ronda:** cobertura crítica ≥ 80 % y total ≥ 70 % de la
   demanda efectiva de esa ronda; lo recortado por la prioridad cuenta como no atendido.
-- **Ronda fallida:** la población baja un 25 % y la ronda no paga monedas. **Dos rondas
+- **Ronda fallida:** la población baja un 25 % y no se paga el resto de la ronda. **Dos rondas
   fallidas seguidas** terminan la partida en derrota en ese momento.
-- **Ronda cumplida:** comercio (3) e industria (5) pagan monedas en proporción a los
-  trabajadores (6 y 8 empleos); la población crece 4 hasta la capacidad de las viviendas
-  (10 por vivienda).
-- **Construir** (solo entre rondas) cuesta energía excedente: la energía de la ronda que no
+- **Monedas en vivo (ECO-113):** comercio (3) e industria (5) pagan por ronda en proporción a
+  los trabajadores (6 y 8 empleos). Mientras corre el reloj se ganan segundo a segundo si la
+  proyección cumple el objetivo, igual que el excedente; al cerrar se liquida el resto de la
+  ronda con el resultado guardado. Una ronda cumplida hace crecer la población 4 hasta la
+  capacidad de las viviendas (10 por vivienda).
+- **Construir** (en cualquier momento; con el reloj corriendo, la demanda nueva cuenta para esa ronda) cuesta energía excedente: la energía de la ronda que no
   se atendió ni se guardó en la batería. Vivienda 0,3 kWh (+3 kW críticos), comercio 0,5 kWh
   (+5 kW no críticos), industria 0,8 kWh (+8 kW no críticos); la demanda añadida es permanente.
 - **Mejoras** (monedas, nivel máximo 3): fotovoltaica +25 % de área (5), hidroeléctrica +5
@@ -186,6 +188,24 @@ resultados validados) y están en `src/application/city/cityRules.ts`.
   sorteos para las mismas decisiones.
 - **Resultado final único:** derrota anticipada por éxodo; si la ciudad aguanta las seis
   rondas decide la scorecard de la misión (victoria, derrota o no verificable).
+
+### Juego interactivo (ECO-114, reglas provisionales)
+
+- **Cartas de ronda** (opcionales, dos ofrecidas por semilla antes de cada ronda): solo
+  cambian demanda, caudal ecológico, energía solar o riesgo de avería; algunas cuestan
+  monedas y otras pagan si se cumple el objetivo.
+- **Retos en vivo** (dos por ronda, a los 20 s y 65 s): de sensores con el módulo (nube,
+  sol pleno, calor), pulso de la turbina y pedidos del hospital, la fábrica y la escuela.
+- **Emergencia de crisis:** botón de batería 3 veces en 6 s (o botón en pantalla); la
+  demanda de crisis baja de ×1,35 a ×1,15 esa ronda.
+- **Mercado:** 0,1 kWh de excedente por 1 moneda. **Investigación** (una vez): bifaciales,
+  turbina Kaplan, batería de litio y red inteligente.
+- **Gotita:** narradora en pantalla. Ninguna de estas reglas crea energía.
+- **ECO-115:** tres metas opcionales por partida (estrellas), racha feliz (+5 monedas cada 3
+  rondas seguidas cumplidas) y ofertas sorpresa a los 45 s con 10 s para aceptar (comprar o
+  vender 0,2 kWh por 3 monedas, inversionista +6 monedas y +5 kW no críticos, donación verde
+  +3 monedas y +0,3 m³/s ecológicos). Efectos visuales: números flotantes, sacudida al
+  averiarse la turbina, destello al ganar un reto y ciudad apagada con humo sin energía.
 
 **Balance provisional (2026-12-09):** demanda base por ronda (crítica / no crítica, kW)
 22/10, 22/10, 28/12, 40/25, 30/15 y 40/20; batería inicial 0,8 kWh en Normal y 0,4 kWh en

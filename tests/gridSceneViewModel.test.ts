@@ -155,3 +155,21 @@ describe("skyline from the city (S7)", () => {
     expect(scene.caption).toContain("se averió en esa ronda");
   });
 });
+
+describe("station upgrades on the scene (ECO-113 S3)", () => {
+  const round = physicalScenario.rounds[0];
+  if (round === undefined) throw new Error("no round");
+
+  it("carries the solar, hydro and battery upgrade levels so the scene can draw better stations", () => {
+    const city: SceneCity = { ...startCity, upgrades: { pv: 2, hydro: 1, battery: 3 } };
+    const scene = createGridSceneViewModel({ record: null, round, irradianceWm2: 1000, source: "none", live: false, city });
+
+    expect(scene.upgrades).toEqual({ pv: 2, hydro: 1, battery: 3 });
+  });
+
+  it("defaults to the basic stations when the city has no upgrades", () => {
+    const scene = createGridSceneViewModel({ record: null, round, irradianceWm2: 1000, source: "none", live: false, city: startCity });
+
+    expect(scene.upgrades).toEqual({ pv: 0, hydro: 0, battery: 0 });
+  });
+});

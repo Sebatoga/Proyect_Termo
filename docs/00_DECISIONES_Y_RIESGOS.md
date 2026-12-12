@@ -132,7 +132,7 @@ Registrar: ADR, fecha, decisión anterior, nueva, fundamento, impacto en física
 
 ## Spike de compatibilidad ECO-101 — 2026-10-22/23
 
-- El spike descartable `spikes/runtime-smoke/` verificó instalación, tipado, test, build y entrega HTTP local con Phaser `3.90.0`, Vite `8.3.5`, TypeScript `7.0.2` y Vitest `5.0.5`.
+- El spike descartable `spikes/runtime-smoke/` (retirado del repositorio en ECO-115; sigue en el historial de git) verificó instalación, tipado, test, build y entrega HTTP local con Phaser `3.90.0`, Vite `8.3.5`, TypeScript `7.0.2` y Vitest `5.0.5`.
 - La instalación sin versión resolvió inicialmente Phaser `4.2.1`; se corrigió a la línea `3.x` porque ADR-005 propone Phaser 3. El lockfile final conserva `3.90.0`.
 - Esta evidencia fue la base técnica para adoptar ADR-005 el 2026-11-04 y crear el bootstrap productivo raíz. No verifica tablero, electrónica, gameplay ni modelos científicos; por tanto, no es el producto final.
 - El build emitió una advertencia no bloqueante por un chunk minificado mayor a 500 kB. Si el stack se ratifica, el bootstrap de producción deberá evaluar carga diferida o justificar el tamaño.

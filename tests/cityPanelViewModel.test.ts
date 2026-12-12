@@ -16,7 +16,7 @@ const panel = (patch: Partial<CityState> = {}, options: PanelOptions = {}) =>
   createCityPanelViewModel({
     game: {
       city: { ...createCity(rules), ...patch }, status: options.status ?? "running", crisisRounds: options.crisisRounds ?? [], plan: null,
-      lastClose: options.closes?.at(-1) ?? null, closes: options.closes ?? [],
+      lastClose: options.closes?.at(-1) ?? null, closes: options.closes ?? [], pendingCard: null, offeredCards: [], stats: { homesBuilt: 0, soldKWh: 0, damages: 0, research: 0, challengesWon: 0, bestStreak: 0, population: 20, finished: false }, goals: [], streak: 0, offer: null, battery: { sellableKWh: 0, soldKWh: 0 },
     },
     rules, phase: options.phase ?? "ready", roundIndex: options.roundIndex ?? 0,
     ...(options.outcome === undefined ? {} : { outcome: options.outcome }),
@@ -24,7 +24,7 @@ const panel = (patch: Partial<CityState> = {}, options: PanelOptions = {}) =>
   });
 const close: CityRoundClose = {
   roundIndex: 0, objectiveMet: true, income: 8, surplusKWh: 0.12, buildings: { residential: 2, commercial: 1, industrial: 1 },
-  crisis: false, hydroDamaged: false, populationBefore: 20, populationAfter: 24,
+  crisis: false, hydroDamaged: false, populationBefore: 20, populationAfter: 24, streakBonus: 0, happiness: 3,
 };
 const action = (model: ReturnType<typeof panel>, id: string) => {
   const found = model.actions.find((item) => item.id === id);
@@ -36,27 +36,47 @@ describe("city panel", () => {
   it("shows people, coins, surplus, buildings and the extra demand of the city", () => {
     const model = panel({ coins: 3, surplusKWh: 0.5 });
 
-    expect(model.stats.map(({ id }) => id)).toEqual(["population", "coins", "surplus", "buildings", "demand", "streak"]);
+    expect(model.stats.map(({ id }) => id)).toEqual(["population", "coins", "happiness", "surplus", "buildings", "demand", "streak", "happy"]);
     expect(model.stats.find(({ id }) => id === "population")?.value).toContain("20");
     expect(model.stats.find(({ id }) => id === "buildings")?.value).toBe("2 viviendas, 1 comercio, 1 industria");
   });
 
-  it("lets the group build only between rounds and only with enough surplus energy", () => {
+  it("lets the group build before, during and between rounds, only with enough surplus energy (ECO-113 S2)", () => {
     expect(action(panel({ surplusKWh: 0.3 }), "build-residential")).toMatchObject({ enabled: true });
     expect(action(panel({ surplusKWh: 0.29 }), "build-residential")).toMatchObject({ enabled: false });
     expect(action(panel({ surplusKWh: 0.29 }), "build-residential").reason).toContain("excedente");
-    const running = action(panel({ surplusKWh: 5 }, { phase: "running" }), "build-industrial");
-    expect(running.enabled).toBe(false);
-    expect(running.reason).toContain("entre rondas");
+    expect(action(panel({ surplusKWh: 5 }, { phase: "running" }), "build-industrial").enabled).toBe(true);
+    expect(action(panel({ surplusKWh: 5 }, { phase: "paused" }), "build-industrial").enabled).toBe(true);
     expect(action(panel({ surplusKWh: 5 }, { phase: "review" }), "build-industrial").enabled).toBe(true);
+    const over = action(panel({ surplusKWh: 5 }, { phase: "completed" }), "build-industrial");
+    expect(over.enabled).toBe(false);
+    expect(over.reason).toContain("terminó");
   });
 
   it("explains each upgrade with its level, cost and limit", () => {
     expect(action(panel({ coins: 5 }), "upgrade-pv")).toMatchObject({ enabled: true });
     expect(action(panel({ coins: 4 }), "upgrade-pv").reason).toContain("monedas");
-    const maxed = action(panel({ coins: 99, upgrades: { pv: 3, hydro: 0, battery: 0 } }), "upgrade-pv");
+    const maxed = action(panel({ coins: 99, upgrades: { pv: 5, hydro: 0, battery: 0 } }), "upgrade-pv");
     expect(maxed.enabled).toBe(false);
-    expect(maxed.detail).toContain("3/3");
+    expect(maxed.detail).toContain("5/5");
+    expect(action(panel({ coins: 99, upgrades: { pv: 2, hydro: 0, battery: 0 } }), "upgrade-pv").detail).toContain("cuesta 9 monedas");
+  });
+
+  it("offers district upgrades paid with coins and says what each level gives (ECO-116)", () => {
+    const homes = action(panel({ coins: 4 }), "improve-residential");
+    expect(homes).toMatchObject({ enabled: true });
+    expect(homes.detail).toContain("cuesta 4 monedas");
+    expect(homes.detail).toContain("10 → 13 personas");
+    expect(action(panel({ coins: 5 }), "improve-commercial").detail).toContain("4 → 5 monedas por ronda");
+    expect(action(panel({ coins: 3 }), "improve-residential").reason).toContain("monedas");
+  });
+
+  it("pays research with happiness and explains how to earn it (ECO-116)", () => {
+    expect(action(panel({ coins: 99, happiness: 2 }), "research-smartGrid")).toMatchObject({ enabled: false, reason: "Falta felicidad." });
+    expect(action(panel({ happiness: 3 }), "research-smartGrid")).toMatchObject({ enabled: true });
+    expect(action(panel({ happiness: 3 }), "research-smartGrid").detail).toContain("3 de felicidad");
+    expect(panel({ happiness: 7 }).stats.find(({ id }) => id === "happiness")?.value).toContain("7");
+    expect(panel().stats.find(({ id }) => id === "happiness")?.detail).toContain("cuidar el río");
   });
 
   it("offers the repair only for a damaged hydro and warns until it is paid", () => {

@@ -1,3 +1,4 @@
+import { BATTERY_MODE_COPY, nextBoardBatteryMode } from "./batteryModeCopy";
 import { effectiveRoundAt } from "../application/round-session/effectiveRound";
 import type { PhysicalHostBridgeSnapshot } from "../application/round-session/createPhysicalHostBridge";
 import type { PhysicalSessionOptions } from "../application/round-session/createPhysicalRoundSession";
@@ -35,7 +36,7 @@ export type GameDashboardViewModel = Readonly<{
 }>;
 
 const TOLERANCE = 1e-9;
-const BATTERY_LABELS = { idle: "Inactiva", auto: "Automático", charge: "Carga", reserve: "Reserva", discharge: "Descarga" } as const;
+const BATTERY_LABELS = { idle: "Apagada", auto: "Automático", charge: "Cargar", reserve: "Solo cargar", discharge: "Solo entregar" } as const;
 const PRIORITY_LABELS = { critical: "Solo críticas", balanced: "Equilibrada", comfort: "Confort" } as const;
 
 const number = (value: number): string => value.toLocaleString("es-CO", { maximumFractionDigits: 2 });
@@ -78,7 +79,7 @@ function describeLive(host: HostAdapterSnapshot | null, policy: PhysicalHostPoli
       { id: "light", label: "Luz (proxy de juego)", value: `${percent(lightProxy)} %`, detail: `Escenario de ${number(reading.irradianceWm2)} W/m²; no es una medición de irradiancia.` },
       { id: "temperature", label: "Temperatura del aire", value: `${number(reading.airC)} °C`, detail: "Afecta la temperatura y el rendimiento de la célula solar." },
       { id: "hydro", label: "Consigna hidro", value: `${number(reading.requestedM3s)} m³/s`, detail: `${percent(hydroSetpoint)} % del máximo de ${number(policy.maximumRequestedFlowM3s)} m³/s.` },
-      { id: "battery", label: "Modo de batería", value: BATTERY_LABELS[reading.batteryMode], detail: "Cambia con el botón de batería del tablero." },
+      { id: "battery", label: "Modo de batería", value: `${BATTERY_MODE_COPY[reading.batteryMode].icon} ${BATTERY_LABELS[reading.batteryMode]}`, detail: `${BATTERY_MODE_COPY[reading.batteryMode].does} Al pulsar el botón de batería del tablero pasa a «${BATTERY_LABELS[nextBoardBatteryMode(reading.batteryMode)]}».` },
       { id: "priority", label: "Prioridad de cargas", value: PRIORITY_LABELS[reading.loadPriority], detail: `Se atiende hasta el ${percent(reading.nonCriticalFraction)} % de la demanda no crítica; lo recortado cuenta como no atendido.` },
     ],
   };

@@ -1,5 +1,4 @@
-import type { LoadPriority } from "../../infrastructure/device-protocol/protocol.mjs";
-import type { HostInputValues } from "../../infrastructure/host-adapter/hostAdapter.mjs";
+import type { HostInputValues, HostLoadPriority as LoadPriority } from "./hostInputPort";
 
 export type NumericRange = Readonly<{ minimum: number; maximum: number }>;
 export type LightProxyBand = Readonly<{ maximumProxy: number; irradianceWm2: number }>;

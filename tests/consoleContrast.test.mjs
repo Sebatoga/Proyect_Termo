@@ -96,8 +96,6 @@ test("system palettes supply readable disabled controls and visible edges and fo
       [".physical-simulation #physical-error", "color", ".physical-simulation", "background", 4.5],
       ["#physical-confirm:not(:disabled)", "color", "#physical-confirm:not(:disabled)", "background", 4.5],
       ["#physical-reset:not(:disabled)", "color", "#physical-reset:not(:disabled)", "background", 4.5],
-      [":root", "color", ".session-notice", "background", 4.5],
-      [":root", "color", '.session-notice[data-level="blocking"]', "background", 4.5],
       ["button:disabled", "color", "button:disabled", "background", 4.5],
       ["button:focus-visible", "outline", "body", "background", 3],
     ]) {

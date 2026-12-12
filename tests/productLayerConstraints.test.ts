@@ -7,15 +7,27 @@ describe("product layer constraints", () => {
     import: "default",
   });
 
-  it("keeps application and mapper layers independent from presentation runtimes", () => {
+  it("keeps application and infrastructure layers independent from presentation runtimes", () => {
     const nonPresentation = Object.entries(sources)
       .filter(([path]) => path.includes("/application/") || path.includes("/infrastructure/"))
       .map(([, source]) => source)
       .join("\n");
-    const mapper = sources["../src/console/createRoundConsoleViewModel.ts"];
 
-    expect(nonPresentation).not.toMatch(/phaser|document|window|HTMLElement|Canvas|from\s+["']node:|process\.|\bBuffer\b/i);
-    expect(mapper).not.toMatch(/phaser/i);
+    expect(nonPresentation).not.toMatch(/phaser|\bdocument\b|\bwindow\b|HTMLElement|Canvas|from\s+["']node:|process\.|\bBuffer\b/i);
+  });
+
+  it("keeps application and simulation independent from infrastructure and console adapters", () => {
+    const declarations = import.meta.glob<string>("../src/**/*.d.mts", {
+      eager: true,
+      query: "?raw",
+      import: "default",
+    });
+    const offenders = Object.entries({ ...sources, ...declarations })
+      .filter(([path]) => path.includes("/application/") || path.includes("/simulation/"))
+      .filter(([, source]) => /from\s+["'][^"']*\/(infrastructure|console)\//.test(source))
+      .map(([path]) => path);
+
+    expect(offenders).toEqual([]);
   });
 
   it("does not import reference tools or excluded product behavior", () => {
